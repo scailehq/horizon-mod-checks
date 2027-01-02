@@ -1,0 +1,666 @@
+# Twin run of Modonomicon 2.26.0 and our port. All that a server does: research, what it costs and gives, commands, links that run a command,
+# lecterns, wrong files. The players really are on the server, and send what a player's own game sends. What a window shows of a book is not
+# here: MOD.md says how the two real windows were compared.
+tolerance = 0.0
+plain = false  # the books, the commands and the messages are all the mod's own
+channels = [
+  [1, "modonomicon:book_entry_read", "modonomicon", 0], [1, "modonomicon:book_category_read", "modonomicon", 0],
+  [1, "modonomicon:click_command_link", "modonomicon", 0], [1, "modonomicon:click_research_progress_button", "modonomicon", 0],
+  [1, "modonomicon:perform_research_action", "modonomicon", 0], [1, "modonomicon:complete_research_stage", "modonomicon", 0],
+  [1, "modonomicon:grant_research_requirement", "modonomicon", 0], [1, "modonomicon:save_book_state", "modonomicon", 0],
+  [1, "modonomicon:save_category_state", "modonomicon", 0], [1, "modonomicon:save_entry_state", "modonomicon", 0],
+  [1, "modonomicon:reload_resources_done", "modonomicon", 0], [1, "modonomicon:request_sync_research_state", "modonomicon", 0],
+  [1, "modonomicon:add_bookmark", "modonomicon", 0], [1, "modonomicon:remove_bookmark", "modonomicon", 0],
+  [1, "modonomicon:book_closed", "modonomicon", 0], [1, "modonomicon:request_sync_book_states", "modonomicon", 0],
+  [1, "modonomicon:sync_book_data", "modonomicon", 1], [1, "modonomicon:sync_research_data", "modonomicon", 1],
+  [1, "modonomicon:sync_research_state", "modonomicon", 1], [1, "modonomicon:sync_book_visual_states", "modonomicon", 1],
+  [1, "modonomicon:sync_multiblock_data", "modonomicon", 1], [1, "modonomicon:reload_resources_on_client", "modonomicon", 1],
+  [1, "modonomicon:open_book_on_client", "modonomicon", 1], [1, "modonomicon:research_toast", "modonomicon", 1],
+]
+
+# Java has a channel for each message. Ours has one each way, `act` and `told`, and a number in front says which message it is.
+[messages]
+"modonomicon:book_category_read" = { java = "string string", ours = "number string string", ours_channel = "modonomicon:act", ours_first = [2] }
+"modonomicon:book_entry_read" = { java = "string string", ours = "number string string", ours_channel = "modonomicon:act", ours_first = [3] }
+"modonomicon:book_closed" = { java = "number", ours = "number byte", ours_channel = "modonomicon:act", ours_first = [4] }
+"modonomicon:click_command_link" = { java = "string string ?string", ours = "number string string ?string", ours_channel = "modonomicon:act", ours_first = [5] }
+"modonomicon:click_research_progress_button" = { java = "string bool", ours = "number string bool", ours_channel = "modonomicon:act", ours_first = [6] }
+"modonomicon:complete_research_stage" = { java = "string", ours = "number string", ours_channel = "modonomicon:act", ours_first = [7] }
+"modonomicon:perform_research_action" = { java = "string string", ours = "number string string", ours_channel = "modonomicon:act", ours_first = [10] }
+"modonomicon:reload_resources_done" = { java = "", ours = "number", ours_channel = "modonomicon:act", ours_first = [11] }
+"modonomicon:open_book_on_client" = { java = "string", ours = "number string", ours_channel = "modonomicon:told", ours_first = [3] }
+"modonomicon:research_toast" = { java = "[number string number]", ours = "number [number string int]", ours_channel = "modonomicon:told", ours_first = [4] }
+"modonomicon:reload_resources_on_client" = { java = "", ours = "number", ours_channel = "modonomicon:told", ours_first = [5] }
+
+# A book and research of our own. Everything that starts research here starts with another item, so that every situation sees only its own.
+[[world]]
+name = "guide"
+[world.packs.guide]
+"pack.mcmeta" = '{"pack":{"description":"twin","min_format":1,"max_format":9999}}'
+"data/twin/advancement/opened.json" = '{"criteria":{"never":{"trigger":"minecraft:impossible"}}}'
+"data/twin/advancement/shown.json" = '{"display":{"title":"Shown","description":"With a picture","icon":{"id":"minecraft:book"},"background":"minecraft:block/stone"},"criteria":{"never":{"trigger":"minecraft:impossible"}}}'
+"data/twin/function/note.mcfunction" = 'setblock ~2 ~ ~ minecraft:gold_block'
+"data/twin/function/full.mcfunction" = '''
+item replace entity @s container.1 with minecraft:cobblestone 64
+item replace entity @s container.2 with minecraft:cobblestone 64
+item replace entity @s container.3 with minecraft:cobblestone 64
+item replace entity @s container.4 with minecraft:cobblestone 64
+item replace entity @s container.5 with minecraft:cobblestone 64
+item replace entity @s container.6 with minecraft:cobblestone 64
+item replace entity @s container.7 with minecraft:cobblestone 64
+item replace entity @s container.8 with minecraft:cobblestone 64
+item replace entity @s container.9 with minecraft:cobblestone 64
+item replace entity @s container.10 with minecraft:cobblestone 64
+item replace entity @s container.11 with minecraft:cobblestone 64
+item replace entity @s container.12 with minecraft:cobblestone 64
+item replace entity @s container.13 with minecraft:cobblestone 64
+item replace entity @s container.14 with minecraft:cobblestone 64
+item replace entity @s container.15 with minecraft:cobblestone 64
+item replace entity @s container.16 with minecraft:cobblestone 64
+item replace entity @s container.17 with minecraft:cobblestone 64
+item replace entity @s container.18 with minecraft:cobblestone 64
+item replace entity @s container.19 with minecraft:cobblestone 64
+item replace entity @s container.20 with minecraft:cobblestone 64
+item replace entity @s container.21 with minecraft:cobblestone 64
+item replace entity @s container.22 with minecraft:cobblestone 64
+item replace entity @s container.23 with minecraft:cobblestone 64
+item replace entity @s container.24 with minecraft:cobblestone 64
+item replace entity @s container.25 with minecraft:cobblestone 64
+item replace entity @s container.26 with minecraft:cobblestone 64
+item replace entity @s container.27 with minecraft:cobblestone 64
+item replace entity @s container.28 with minecraft:cobblestone 64
+item replace entity @s container.29 with minecraft:cobblestone 64
+item replace entity @s container.30 with minecraft:cobblestone 64
+item replace entity @s container.31 with minecraft:cobblestone 64
+item replace entity @s container.32 with minecraft:cobblestone 64
+item replace entity @s container.33 with minecraft:cobblestone 64
+item replace entity @s container.34 with minecraft:cobblestone 64
+item replace entity @s container.35 with minecraft:cobblestone 64
+'''
+"data/twin/modonomicon/research/things/facts.json" = '''[
+  {"id":"twin:gem","toast":{"title":"gem"}},{"id":"twin:chained","toast":{"title":"chained"}},{"id":"twin:wool","toast":{"title":"wool"}},{"id":"twin:letter","toast":{"title":"letter"}},{"id":"twin:sticks","toast":{"title":"sticks"}},{"id":"twin:feather","toast":{"title":"feather"}},{"id":"twin:opened","toast":{"title":"opened"}},{"id":"twin:shown","toast":{"title":"shown"}},
+  {"id":"twin:read_first","toast":{"title":"read_first"}},{"id":"twin:read_secret","toast":{"title":"read_secret"}},{"id":"twin:read_letters","toast":{"title":"read_letters"}},{"id":"twin:pay","toast":{"title":"pay"}},{"id":"twin:deeds","toast":{"title":"deeds"}},{"id":"twin:next","toast":{"title":"next"}},{"id":"twin:order","toast":{"title":"order"}},{"id":"twin:fire","toast":{"title":"fire"}},{"id":"twin:steps","toast":{"title":"steps"}},
+  {"id":"twin:noted","toast":{"title":"noted"},"display":{"action":{"cost":[{"type":"modonomicon:item","item":{"id":"minecraft:paper"}},{"type":"modonomicon:durability","amount":2,"item":{"id":"minecraft:shears"}}],
+    "effects":[{"type":"modonomicon:give_item","stack":{"id":"minecraft:map"}}],"grants_fact":true,"repeatable":true}}},
+  {"id":"twin:once","toast":{"title":"once"},"display":{"action":{"cost":[{"type":"modonomicon:levels","amount":1}],
+    "effects":[{"type":"modonomicon:give_item","stack":{"id":"minecraft:compass"},"require_absent":true}],"grants_fact":true}}}
+]'''
+"data/twin/modonomicon/research/things/values.json" = '[{"id":"twin:coals","toast":{"title":"coals"}},{"id":"twin:blue","toast":{"title":"blue"}},{"id":"twin:planks","toast":{"title":"planks"}},{"id":"twin:flints","toast":{"title":"flints"}},{"id":"twin:bones","toast":{"title":"bones"}},{"id":"twin:reads","toast":{"title":"reads"}}]'
+"data/twin/modonomicon/research/things/nodes.json" = '''[
+  {"id":"twin:gem","toast":{"title":"gem"},"required_facts":["twin:gem"],"stages":[
+    {"id":"twin:gem/found","toast":{"title":"gem/found"},"required_facts":["twin:gem"],"effects":[{"type":"modonomicon:give_item","stack":{"id":"minecraft:emerald","count":2}},{"type":"modonomicon:experience","amount":7},{"type":"modonomicon:function","function":"twin:note"}]},
+    {"id":"twin:gem/coals","toast":{"title":"gem/coals"},"required_values":[{"value_id":"twin:coals","threshold":3}],"effects":[{"type":"modonomicon:grant_fact","fact":"twin:chained"},{"type":"modonomicon:add_value","value":"twin:blue","amount":2},{"type":"modonomicon:experience","amount":2,"levels":true}]}]},
+  {"id":"twin:after","toast":{"title":"after"},"required_facts":["twin:chained"],"required_values":[{"value_id":"twin:blue","threshold":2}],"required_stages":[{"node_id":"twin:gem","stage_id":"twin:gem/coals"}]},
+  {"id":"twin:pay","toast":{"title":"pay"},"required_facts":["twin:pay"],"stages":[
+    {"id":"twin:pay/one","toast":{"title":"pay/one"},"completion":{"mode":"manual","cost":[{"type":"modonomicon:item","item":{"id":"minecraft:copper_ingot"},"count":3},{"type":"modonomicon:durability","amount":5,"item":{"id":"minecraft:shears"}},{"type":"modonomicon:levels","amount":2}]},"effects":[{"type":"modonomicon:give_item","stack":{"id":"minecraft:gold_ingot"}}]},
+    {"id":"twin:pay/two","toast":{"title":"pay/two"},"completion":{"mode":"manual","cost":[{"type":"modonomicon:item","item":{"tag":"minecraft:planks"},"count":4},{"type":"modonomicon:item","item":{"id":"minecraft:oak_planks"},"count":2}]},"effects":[{"type":"modonomicon:give_item","stack":{"id":"minecraft:clock"}}]}]},
+  {"id":"twin:deeds","toast":{"title":"deeds"},"required_facts":["twin:deeds"],"stages":[{"id":"twin:deeds/one","toast":{"title":"deeds/one"},"required_facts":["twin:noted","twin:once"],"effects":[{"type":"modonomicon:give_item","stack":{"id":"minecraft:spyglass"}}]}]},
+  {"id":"twin:opened","toast":{"title":"opened"},"required_facts":["twin:opened"],"stages":[{"id":"twin:opened/one","toast":{"title":"opened/one"},"required_facts":["twin:opened"],"effects":[{"type":"modonomicon:give_item","stack":{"id":"minecraft:slime_ball"}}]}]},
+  {"id":"twin:secret","toast":{"title":"secret"},"required_facts":["twin:read_first"]},
+  {"id":"minecraft:steps","toast":{"title":"steps"},"required_facts":["twin:steps"],"stages":[{"id":"twin:steps/one","toast":{"title":"steps/one"},"required_facts":["twin:next"],"effects":[{"type":"modonomicon:give_item","stack":{"id":"minecraft:string"}}]},{"id":"twin:steps/two","toast":{"title":"steps/two"},"required_facts":["twin:next"]},{"id":"twin:steps/three","toast":{"title":"steps/three"},"required_facts":["twin:next"],"effects":[{"type":"modonomicon:give_item","stack":{"id":"minecraft:lead"}}]}]}
+]'''
+"data/twin/modonomicon/research/things/hooks.json" = '''[
+  {"id":"twin:h1","trigger_type":"modonomicon:item_acquired","trigger_target":{"id":"minecraft:diamond"},"fact_id":"twin:gem"},
+  {"id":"twin:h2","trigger_type":"modonomicon:item_acquired","trigger_target":{"id":"minecraft:coal"},"value_id":"twin:coals"},
+  {"id":"twin:h3","trigger_type":"modonomicon:item_acquired","trigger_target":{"id":"minecraft:lapis_lazuli"},"value_id":"twin:blue","increment":3},
+  {"id":"twin:h4","trigger_type":"modonomicon:item_acquired","trigger_target":{"tag":"minecraft:wool"},"fact_id":"twin:wool"},
+  {"id":"twin:h5","trigger_type":"modonomicon:item_acquired","trigger_target":{"id":"minecraft:brick","components":{"minecraft:custom_data":{"twin":"letter"}}},"fact_id":"twin:letter"},
+  {"id":"twin:h6","trigger_type":"modonomicon:item_crafted","trigger_target":{"id":"minecraft:birch_planks"},"value_id":"twin:planks"},
+  {"id":"twin:h7","trigger_type":"modonomicon:item_used","trigger_target":{"id":"minecraft:feather"},"fact_id":"twin:feather","consume":2},
+  {"id":"twin:h8","trigger_type":"modonomicon:item_used","trigger_target":{"id":"minecraft:flint"},"value_id":"twin:flints"},
+  {"id":"twin:h9","trigger_type":"modonomicon:item_used","trigger_target":{"id":"minecraft:bone"},"value_id":"twin:bones","consume":1},
+  {"id":"twin:h10","trigger_type":"modonomicon:advancement","trigger_target":"twin:opened","fact_id":"twin:opened"},
+  {"id":"twin:h17","trigger_type":"modonomicon:advancement","trigger_target":"twin:shown","fact_id":"twin:shown"},
+  {"id":"twin:h11","trigger_type":"modonomicon:entry_viewed_once","trigger_target":"twin:first","fact_id":"twin:read_first"},
+  {"id":"twin:h12","trigger_type":"modonomicon:entry_viewed_once","trigger_target":"twin:second","value_id":"twin:reads"},
+  {"id":"twin:h13","trigger_type":"modonomicon:entry_viewed_once","trigger_target":"twin:hidden","fact_id":"twin:read_secret"},
+  {"id":"twin:h18","trigger_type":"modonomicon:entry_viewed_once","trigger_target":"twin:letters","fact_id":"twin:read_letters"},
+  {"id":"twin:h14","trigger_type":"modonomicon:item_acquired","trigger_target":{"id":"minecraft:name_tag"},"fact_id":"twin:pay"},
+  {"id":"twin:h15","trigger_type":"modonomicon:item_acquired","trigger_target":{"id":"minecraft:saddle"},"fact_id":"twin:deeds"},
+  {"id":"twin:h16","trigger_type":"modonomicon:item_acquired","trigger_target":{"id":"minecraft:ladder"},"fact_id":"twin:steps"}
+]'''
+"data/twin/modonomicon/research/letters/facts.json" = '[{"id":"twin:a","toast":{"title":"a"}},{"id":"twin:b","toast":{"title":"b"}}]'
+"data/twin/modonomicon/research/letters/values.json" = '[{"id":"twin:count","toast":{"title":"count"}}]'
+"data/twin/modonomicon/research/letters/nodes.json" = '''[
+  {"id":"twin:letters","toast":{"title":"letters"},"required_facts":["twin:a"],"required_values":[{"value_id":"twin:count","threshold":2}],"stages":[{"id":"twin:letters/b","toast":{"title":"letters/b"},"required_facts":["twin:b"],"effects":[{"type":"modonomicon:give_item","stack":{"id":"minecraft:ink_sac"}}]}]}
+]'''
+"data/twin/modonomicon/books/guide/book.json" = '{"name":"The twin guide","tooltip":"For the twin run","generate_book_item":true}'
+"data/twin/modonomicon/books/guide/categories/all.json" = '{"name":"All of it","icon":{"id":"minecraft:book"},"sort_number":0}'
+"data/twin/modonomicon/books/guide/entries/all/first.json" = '{"type":"modonomicon:content","id":"twin:first","category":"twin:all","name":"First","description":"","icon":{"id":"minecraft:paper"},"x":0,"y":0}'
+"data/twin/modonomicon/books/guide/entries/all/second.json" = '{"type":"modonomicon:content","id":"twin:second","category":"twin:all","name":"Second","description":"","icon":{"id":"minecraft:paper"},"x":2,"y":0}'
+"data/twin/modonomicon/books/guide/entries/all/hidden.json" = '{"type":"modonomicon:content","id":"twin:hidden","category":"twin:all","name":"Hidden","description":"","icon":{"id":"minecraft:paper"},"x":4,"y":0,"condition":{"type":"modonomicon:research_node_unlocked","node_id":"twin:secret"}}'
+"data/twin/modonomicon/books/guide/entries/all/letters.json" = '{"type":"modonomicon:content","id":"twin:letters","category":"twin:all","name":"Letters","description":"","icon":{"id":"minecraft:paper"},"x":6,"y":0,"condition":{"type":"modonomicon:research_node_unlocked","node_id":"twin:letters"}}'
+"data/twin/modonomicon/books/guide/commands/apple.json" = '{"command":"/give @s minecraft:apple 1","max_uses":2,"success_message":"There is your apple","failure_message":"No more apples","allowed_entries":["twin:first"]}'
+"data/twin/modonomicon/books/guide/commands/quiet.json" = '{"command":"give @s minecraft:bread 1","suppress_output":true,"allowed_entries":["twin:first"]}'
+"data/twin/modonomicon/books/guide/commands/fails.json" = '{"command":"kill @e[type=minecraft:wither,distance=..5]","success_message":"It is gone","allowed_entries":["twin:first"]}'
+"data/twin/modonomicon/books/guide/commands/nowhere.json" = '{"command":"give @s minecraft:cookie 1"}'
+
+# Research that a reload changes, and files that it can't read. A reload is for the whole world, so these stand apart.
+[[world]]
+name = "reload"
+[world.packs.steps]
+"pack.mcmeta" = '{"pack":{"description":"twin","min_format":1,"max_format":9999}}'
+"data/twin/modonomicon/research/steps/facts.json" = '[{"id":"twin:one"}]'
+"data/twin/modonomicon/research/steps/hooks.json" = '[{"id":"twin:h1","trigger_type":"modonomicon:item_acquired","trigger_target":{"id":"minecraft:diamond"},"fact_id":"twin:one"}]'
+"data/twin/modonomicon/research/steps/nodes.json" = '[{"id":"twin:first","required_facts":["twin:one"],"stages":[{"id":"twin:first/one","required_facts":["twin:one"],"effects":[{"type":"modonomicon:give_item","stack":{"id":"minecraft:emerald"}}]}]}]'
+
+# One book is wrong and the other isn't
+[[world]]
+name = "a wrong book"
+[world.packs.books]
+"pack.mcmeta" = '{"pack":{"description":"twin","min_format":1,"max_format":9999}}'
+"data/twin/modonomicon/research/things/facts.json" = '[{"id":"twin:read","toast":{"title":"read"}}]'
+"data/twin/modonomicon/research/things/hooks.json" = '[{"id":"twin:h1","trigger_type":"modonomicon:entry_viewed_once","trigger_target":"twin:first","fact_id":"twin:read"}]'
+"data/twin/modonomicon/books/good/book.json" = '{"name":"The good one"}'
+"data/twin/modonomicon/books/good/categories/all.json" = '{"name":"All of it","icon":{"id":"minecraft:book"}}'
+"data/twin/modonomicon/books/good/entries/all/first.json" = '{"type":"modonomicon:content","id":"twin:first","category":"twin:all","name":"First","description":"","icon":{"id":"minecraft:paper"},"x":0,"y":0}'
+"data/twin/modonomicon/books/good/commands/apple.json" = '{"command":"give @s minecraft:apple 1","allowed_entries":["twin:first"]}'
+"data/twin/modonomicon/books/bad/book.json" = '{"name":"The bad one"}'
+"data/twin/modonomicon/books/bad/categories/all.json" = '{"name":"All of it","icon":{"id":"minecraft:book"}}'
+"data/twin/modonomicon/books/bad/entries/all/lost.json" = '{"type":"modonomicon:content","id":"twin:lost","category":"twin:nowhere","name":"Lost","description":"","icon":{"id":"minecraft:paper"},"x":0,"y":0}'
+
+[files.more]
+java = { "world/datapacks/steps/data/twin/modonomicon/research/steps/nodes.json" = '[{"id":"twin:first","required_facts":["twin:one"],"stages":[{"id":"twin:first/one","required_facts":["twin:one"],"effects":[{"type":"modonomicon:give_item","stack":{"id":"minecraft:emerald"}}]},{"id":"twin:first/two","required_facts":["twin:one"],"effects":[{"type":"modonomicon:give_item","stack":{"id":"minecraft:clock"}}]}]}]' }
+horizon = { "world/datapacks/steps/data/twin/modonomicon/research/steps/nodes.json" = '[{"id":"twin:first","required_facts":["twin:one"],"stages":[{"id":"twin:first/one","required_facts":["twin:one"],"effects":[{"type":"modonomicon:give_item","stack":{"id":"minecraft:emerald"}}]},{"id":"twin:first/two","required_facts":["twin:one"],"effects":[{"type":"modonomicon:give_item","stack":{"id":"minecraft:clock"}}]}]}]' }
+
+# An effect that isn't there
+[files.broken]
+java = { "world/datapacks/wrong/pack.mcmeta" = '{"pack":{"description":"twin","min_format":1,"max_format":9999}}', "world/datapacks/wrong/data/twin/modonomicon/research/wrong/nodes.json" = '[{"id":"twin:wrong","stages":[{"id":"twin:wrong/one","effects":[{"type":"modonomicon:make_rain"}]}]}]' }
+horizon = { "world/datapacks/wrong/pack.mcmeta" = '{"pack":{"description":"twin","min_format":1,"max_format":9999}}', "world/datapacks/wrong/data/twin/modonomicon/research/wrong/nodes.json" = '[{"id":"twin:wrong","stages":[{"id":"twin:wrong/one","effects":[{"type":"modonomicon:make_rain"}]}]}]' }
+
+# B24. A step opens, its first stage gives a thing, experience and a function, and the second waits for a number
+[[case]]
+world = "guide"
+name = "picking things up opens steps"
+players = ["Anna"]
+ticks = 10
+do = ["give @@Anna@@ minecraft:diamond 1"]
+watch = ["player Anna", "heard Anna", "command execute if block ~2 ~ ~ minecraft:gold_block", "items all"]
+expect_text = ["twin:gem/found", "twin:after", "minecraft:emerald", "Test passed"]
+step = [
+  { at = 2, do = ["give @@Anna@@ minecraft:coal 1"] },
+  { at = 3, do = ["give @@Anna@@ minecraft:coal 5"] },
+  { at = 5, do = ["give @@Anna@@ minecraft:diamond 1"] },
+  { at = 6, do = ["give @@Anna@@ minecraft:coal 1"] },
+]
+
+# B24. The number is there before the step is
+[[case]]
+world = "guide"
+name = "in another order"
+players = ["Anna"]
+ticks = 8
+do = ["give @@Anna@@ minecraft:coal 1", "give @@Anna@@ minecraft:coal 1", "give @@Anna@@ minecraft:coal 1", "give @@Anna@@ minecraft:lapis_lazuli 1"]
+watch = ["player Anna", "heard Anna", "command execute if block ~2 ~ ~ minecraft:gold_block", "items all"]
+expect_text = ["twin:gem/found", "twin:gem/coals", "twin:after"]
+step = [{ at = 3, do = ["give @@Anna@@ minecraft:diamond 1"] }]
+
+# B24. A tag, and data that has to be right
+[[case]]
+world = "guide"
+name = "a thing of a tag, and one with the right data"
+players = ["Anna"]
+ticks = 8
+do = ["give @@Anna@@ minecraft:brick", "give @@Anna@@ minecraft:brick[minecraft:custom_data={twin:\"other\"}]"]
+watch = ["player Anna", "heard Anna"]
+expect_text = ["twin:wool", "twin:letter"]
+step = [
+  { at = 2, do = ["give @@Anna@@ minecraft:red_wool 3"] },
+  { at = 3, do = ["give @@Anna@@ minecraft:blue_wool 3"] },
+  { at = 4, do = ["give @@Anna@@ minecraft:brick[minecraft:custom_data={twin:\"letter\",more:1b}]"] },
+  { at = 6, do = ["give @@Anna@@ minecraft:brick[minecraft:custom_data={twin:\"letter\"}]"] },
+]
+
+# B24. Moving a thing about isn't getting it, and an open chest counts everything again
+[[case]]
+world = "guide"
+name = "what a chest does to the count"
+players = ["Anna"]
+ticks = 14
+do = ["setblock ~2 ~ ~ minecraft:chest{Items:[{Slot:0b,id:\"minecraft:coal\",count:4}]}", "give @@Anna@@ minecraft:coal 2"]
+watch = ["player Anna", "heard Anna", "items all"]
+expect_text = ["twin:coals"]
+step = [
+  { at = 2, do = ["!Anna click 36 0 click", "!Anna click 20 0 click"] },
+  { at = 4, do = ["!Anna use_on 2 0 0 1"] },
+  { at = 6, do = ["!Anna click 0 0 shift"] },
+  { at = 8, do = ["!Anna close"] },
+  { at = 10, do = ["give @@Anna@@ minecraft:coal 1"] },
+]
+
+# B24. Crafting, one at a time and all at once
+[[case]]
+world = "guide"
+name = "crafting"
+players = ["Anna"]
+ticks = 10
+do = ["item replace entity @@Anna@@ container.0 with minecraft:birch_log 4"]
+watch = ["player Anna", "heard Anna", "items all"]
+expect_text = ["twin:planks", "minecraft:birch_planks"]
+step = [
+  { at = 2, do = ["!Anna click 36 0 click", "!Anna click 1 0 click"] },
+  { at = 3, do = ["!Anna click 0 0 click", "!Anna click 10 0 click"] },
+  { at = 5, do = ["!Anna click 0 0 shift"] },
+]
+
+# B24. Using a thing: it's taken only when it counts and there are enough
+[[case]]
+world = "guide"
+name = "using things"
+players = ["Anna"]
+ticks = 12
+do = [
+  "item replace entity @@Anna@@ container.0 with minecraft:feather 1", "item replace entity @@Anna@@ container.1 with minecraft:feather 5",
+  "item replace entity @@Anna@@ container.2 with minecraft:flint 2", "item replace entity @@Anna@@ container.3 with minecraft:bone 3",
+]
+watch = ["player Anna", "heard Anna", "items all"]
+expect_text = ["twin:feather", "twin:flints", "twin:bones"]
+step = [
+  { at = 1, do = ["!Anna hold 0", "!Anna use"] },
+  { at = 3, do = ["!Anna hold 1", "!Anna use"] },
+  { at = 5, do = ["!Anna use"] },
+  { at = 6, do = ["!Anna hold 2", "!Anna use"] },
+  { at = 8, do = ["!Anna hold 3", "!Anna use"] },
+  { at = 10, do = ["!Anna use"] },
+]
+
+# B24. In creative nothing is taken
+[[case]]
+world = "guide"
+name = "using things in creative"
+players = ["Anna"]
+mode = "creative"
+not_survival = "In creative research costs nothing, in both games"
+ticks = 8
+do = ["item replace entity @@Anna@@ container.0 with minecraft:feather 2", "item replace entity @@Anna@@ container.1 with minecraft:name_tag"]
+watch = ["player Anna", "heard Anna", "above Anna", "items all"]
+expect_text = ["twin:feather", "minecraft:gold_ingot"]
+step = [
+  { at = 2, do = ["!Anna hold 0", "!Anna use"] },
+  { at = 4, do = ['!Anna message modonomicon:complete_research_stage ["twin:pay"]'] },
+]
+
+# B24. One with a title and a picture counts at once, one without only when the player joins again
+[[case]]
+world = "guide"
+name = "an advancement"
+players = ["Anna", "Bert"]
+ticks = 6
+do = ["advancement grant @@Anna@@ only twin:opened"]
+watch = ["heard Anna", "heard Bert", "items all", "command execute if entity @a[name=@@Anna@@,advancements={twin:opened=true}]"]
+expect_text = ["twin:shown", "Test passed"]
+step = [{ at = 3, do = ["advancement grant @@Anna@@ only twin:shown"] }]
+
+# B23, B24. An entry counts once for a fact, and each time for a number. One that isn't there counts for nothing
+[[case]]
+world = "guide"
+name = "reading entries"
+players = ["Anna", "Bert"]
+ticks = 10
+do = ['!Anna message modonomicon:book_entry_read ["twin:guide", "twin:first"]']
+watch = ["heard Anna", "heard Bert"]
+expect_text = ["twin:read_first", "twin:reads"]
+step = [
+  { at = 2, do = ['!Anna message modonomicon:book_entry_read ["twin:guide", "twin:first"]', '!Anna message modonomicon:book_entry_read ["twin:guide", "twin:second"]'] },
+  { at = 4, do = ['!Anna message modonomicon:book_entry_read ["twin:guide", "twin:second"]', '!Anna message modonomicon:book_category_read ["twin:guide", "twin:all"]'] },
+  { at = 6, do = ['!Bert message modonomicon:book_entry_read ["twin:guide", "twin:second"]'] },
+]
+
+# B12, B24. The button that reads all: only what the player sees, or everything
+[[case]]
+world = "guide"
+name = "the button that reads all"
+nothing_left = "only messages, and what a player heard before the restart is gone"
+players = ["Anna", "Bert"]
+ticks = 8
+do = ['!Anna message modonomicon:click_research_progress_button ["twin:guide", false]']
+watch = ["heard Anna", "heard Bert"]
+expect_text = ["twin:read_first", "twin:read_secret", "twin:secret", "twin:read_letters"]
+step = [
+  { at = 2, do = ['!Bert message modonomicon:click_research_progress_button ["twin:guide", true]'] },
+  { at = 4, do = ['!Anna message modonomicon:click_research_progress_button ["twin:guide", false]', '!Anna message modonomicon:click_research_progress_button ["twin:nowhere", true]'] },
+]
+
+# B24. What a stage costs: too little, then enough, from several places
+[[case]]
+world = "guide"
+name = "paying for a stage"
+players = ["Anna"]
+ticks = 14
+do = ["give @@Anna@@ minecraft:name_tag", "!Anna message modonomicon:complete_research_stage [\"twin:pay\"]"]
+watch = ["player Anna", "heard Anna", "above Anna", "items all"]
+expect_text = ["modonomicon.gui.scholarship", "twin:pay/one", "minecraft:gold_ingot"]
+step = [
+  { at = 2, do = ["item replace entity @@Anna@@ container.3 with minecraft:copper_ingot 2", "item replace entity @@Anna@@ container.20 with minecraft:copper_ingot 2", "item replace entity @@Anna@@ weapon.offhand with minecraft:shears[minecraft:damage=10]"] },
+  { at = 4, do = ['!Anna message modonomicon:complete_research_stage ["twin:pay"]'] },
+  { at = 6, do = ["experience add @@Anna@@ 5 levels"] },
+  { at = 8, do = ['!Anna message modonomicon:complete_research_stage ["twin:pay"]'] },
+]
+
+# B24. The thing that has to pay breaks with it
+[[case]]
+world = "guide"
+name = "paying with the last of the shears"
+players = ["Anna"]
+ticks = 10
+do = ["give @@Anna@@ minecraft:name_tag", "item replace entity @@Anna@@ container.5 with minecraft:shears[minecraft:damage=233]", "item replace entity @@Anna@@ container.6 with minecraft:copper_ingot 3", "experience add @@Anna@@ 2 levels"]
+watch = ["player Anna", "heard Anna", "above Anna", "items all"]
+expect_text = ["twin:pay/one"]
+step = [{ at = 4, do = ['!Anna message modonomicon:complete_research_stage ["twin:pay"]'] }]
+
+# B24. Two costs that want the same planks
+[[case]]
+world = "guide"
+name = "two costs that want the same thing"
+players = ["Anna"]
+ticks = 14
+do = ["give @@Anna@@ minecraft:name_tag", "item replace entity @@Anna@@ container.5 with minecraft:shears", "item replace entity @@Anna@@ container.6 with minecraft:copper_ingot 3", "experience add @@Anna@@ 2 levels"]
+watch = ["player Anna", "heard Anna", "above Anna", "items all"]
+expect_text = ["twin:pay/two", "minecraft:clock"]
+step = [
+  { at = 2, do = ['!Anna message modonomicon:complete_research_stage ["twin:pay"]', "item replace entity @@Anna@@ container.10 with minecraft:oak_planks 5"] },
+  { at = 4, do = ['!Anna message modonomicon:complete_research_stage ["twin:pay"]'] },
+  { at = 6, do = ["item replace entity @@Anna@@ container.11 with minecraft:spruce_planks 2"] },
+  { at = 8, do = ['!Anna message modonomicon:complete_research_stage ["twin:pay"]'] },
+  { at = 10, do = ['!Anna message modonomicon:complete_research_stage ["twin:pay"]'] },
+]
+
+# B25. A button of a row: too poor, done, again, and not while the thing is there
+[[case]]
+world = "guide"
+name = "the button of a row"
+players = ["Anna"]
+ticks = 18
+do = ['!Anna message modonomicon:perform_research_action ["twin:deeds", "twin:noted"]']
+watch = ["player Anna", "heard Anna", "above Anna", "items all"]
+expect_text = ["twin:noted", "twin:deeds/one", "minecraft:map", "minecraft:spyglass"]
+step = [
+  { at = 2, do = ["give @@Anna@@ minecraft:saddle", '!Anna message modonomicon:perform_research_action ["twin:deeds", "twin:noted"]'] },
+  { at = 4, do = ["give @@Anna@@ minecraft:paper 3", "give @@Anna@@ minecraft:shears"] },
+  { at = 5, do = ['!Anna message modonomicon:perform_research_action ["twin:deeds", "twin:noted"]'] },
+  { at = 7, do = ['!Anna message modonomicon:perform_research_action ["twin:deeds", "twin:noted"]'] },
+  { at = 9, do = ["experience add @@Anna@@ 3 levels", "give @@Anna@@ minecraft:compass"] },
+  { at = 10, do = ['!Anna message modonomicon:perform_research_action ["twin:deeds", "twin:once"]'] },
+  { at = 12, do = ["clear @@Anna@@ minecraft:compass"] },
+  { at = 13, do = ['!Anna message modonomicon:perform_research_action ["twin:deeds", "twin:once"]'] },
+  { at = 15, do = ['!Anna message modonomicon:perform_research_action ["twin:deeds", "twin:once"]'] },
+]
+
+# B25. A button that works once, while its step still waits for another one
+[[case]]
+world = "guide"
+name = "a button of a row that works once"
+players = ["Anna"]
+ticks = 10
+do = ["give @@Anna@@ minecraft:saddle", "experience add @@Anna@@ 3 levels"]
+watch = ["player Anna", "heard Anna", "above Anna", "items all"]
+expect_text = ["twin:once", "minecraft:compass"]
+step = [
+  { at = 2, do = ['!Anna message modonomicon:perform_research_action ["twin:deeds", "twin:once"]'] },
+  { at = 4, do = ["clear @@Anna@@ minecraft:compass"] },
+  { at = 5, do = ['!Anna message modonomicon:perform_research_action ["twin:deeds", "twin:once"]'] },
+  { at = 7, do = ['!Anna message modonomicon:perform_research_action ["twin:deeds", "twin:once"]'] },
+]
+
+# B24. No room left: it falls on the ground
+[[case]]
+world = "guide"
+name = "a reward for a full bag"
+players = ["Anna"]
+ticks = 10
+do = ["execute as @@Anna@@ run function twin:full"]
+watch = ["command execute if entity @e[type=item,distance=..6]", "player Anna", "heard Anna", "items all"]
+expect_text = ["twin:gem/found", "minecraft:emerald"]
+step = [{ at = 2, do = ["item replace entity @@Anna@@ container.0 with minecraft:diamond"] }]
+
+# B27
+[[case]]
+world = "guide"
+name = "commands for facts, steps and numbers"
+players = ["Anna"]
+ticks = 24
+do = ["op @@Anna@@"]
+watch = ["heard Anna", "player Anna", "items all"]
+expect_text = ["modonomicon.command.success", "minecraft:ink_sac"]
+step = [
+  { at = 2, do = ["!wait 1", "!Anna say modonomicon research grant fact twin:a", "!Anna say modonomicon research set value twin:count 2"] },
+  { at = 4, do = ["!Anna say modonomicon research grant fact twin:b"] },
+  { at = 6, do = ["!Anna say modonomicon research revoke fact twin:b", "!Anna say modonomicon research grant fact twin:b"] },
+  { at = 8, do = ["!Anna say modonomicon research lock node twin:letters", "!Anna say modonomicon research grant fact twin:a"] },
+  { at = 10, do = ["!Anna say modonomicon research set value twin:count 7"] },
+  { at = 12, do = ["!Anna say modonomicon research unlock node twin:secret", "!Anna say modonomicon research unlock node twin:pay"] },
+  { at = 14, do = ["!Anna say modonomicon research set value twin:count -1", "!Anna say modonomicon research", "!Anna say modonomicon"] },
+]
+
+# B27, B49. Names that aren't there
+[[case]]
+world = "guide"
+name = "commands with a wrong name"
+nothing_left = "only messages, and what a player heard before the restart is gone"
+players = ["Anna"]
+ticks = 8
+do = ["op @@Anna@@"]
+watch = ["heard Anna"]
+expect_text = ["Unknown graph"]
+on_purpose = [
+  { watch = "heard Anna", port = [
+    [["modonomicon.command.error.unknown_fact", { color = "red" }, [[["twin:nothing", { color = "red" }]]]]],
+    [["modonomicon.command.error.unknown_book", { color = "red" }, [[["twin:nothing", { color = "red" }]]]]],
+    [["Unknown graph: twin:nothing", { color = "red" }]],
+  ], row = "B49", why = "the error itself reaches the player. The original's own can't be sent on a server" },
+]
+step = [
+  { at = 2, do = ["!wait 1", "!Anna say modonomicon research grant fact twin:nothing", "!Anna say modonomicon research reset book twin:nothing", "!Anna say modonomicon research reset graph twin:nothing"] },
+]
+
+# B27. After each reset the same things count again
+[[case]]
+world = "guide"
+name = "commands that reset"
+players = ["Anna"]
+ticks = 30
+do = ["op @@Anna@@", "advancement grant @@Anna@@ only twin:opened"]
+watch = ["heard Anna", "player Anna", "items all"]
+expect_text = ["modonomicon.command.success", "minecraft:ink_sac", "twin:gem/found"]
+step = [
+  { at = 2, do = ["!wait 1", "give @@Anna@@ minecraft:diamond", "!Anna say modonomicon research grant fact twin:a", "!Anna say modonomicon research grant fact twin:b"] },
+  { at = 4, do = ["!Anna say modonomicon research set value twin:count 4"] },
+  { at = 6, do = ["!Anna say modonomicon research reset graph twin:letters", "!Anna say modonomicon research grant fact twin:a"] },
+  { at = 8, do = ["!Anna say modonomicon research grant fact twin:b", "!Anna say modonomicon research set value twin:count 2"] },
+  { at = 10, do = ["!Anna say modonomicon research reset book twin:guide", "give @@Anna@@ minecraft:diamond"] },
+  { at = 12, do = ["!Anna say modonomicon research grant fact twin:a", "!Anna say modonomicon research set value twin:count 2"] },
+  { at = 14, do = ["!Anna say modonomicon research reset", "give @@Anna@@ minecraft:diamond"] },
+  { at = 16, do = ["advancement revoke @@Anna@@ only twin:opened", "advancement grant @@Anna@@ only twin:opened"] },
+  { at = 18, do = ["!Anna say modonomicon reload"] },
+]
+
+# B27. The word stands there twice in the original, and a node of another mod can't be named
+[[case]]
+world = "guide"
+name = "the command for a stage"
+players = ["Anna", "Bert"]
+ticks = 14
+do = ["op @@Bert@@", "give @@Bert@@ minecraft:ladder"]
+watch = [
+  "heard Bert", "items all", "command modonomicon research set stage stage @@Anna@@ steps 0",
+  "command modonomicon research set stage stage Nobody steps 1", "command modonomicon research set stage stage @@Anna@@ stairs 1",
+]
+expect_text = ["modonomicon.command.stage.set", "commands.player.unknown", "modonomicon.command.error.unknown_node", "minecraft:lead"]
+step = [
+  { at = 2, do = ["modonomicon research set stage stage @@Bert@@ steps 2", "!Bert say modonomicon research set stage stage Nobody steps -1"] },
+  { at = 4, do = ["!Bert say modonomicon research grant fact twin:next"] },
+  { at = 8, do = ["modonomicon research set stage stage @@Bert@@ steps 0"] },
+  { at = 10, do = ["!Bert say modonomicon research revoke fact twin:next", "!Bert say modonomicon research grant fact twin:next"] },
+]
+
+# B27. Who isn't an operator sees that there is such a command, but may not use it
+[[case]]
+world = "guide"
+name = "commands of somebody who may not"
+nothing_left = "only messages, and what a player heard before the restart is gone"
+players = ["Anna"]
+ticks = 8
+do = ["!Anna say modonomicon", "!Anna say modonomicon research grant fact twin:a"]
+watch = ["heard Anna"]
+expect_text = ["command.unknown.argument", "command.unknown.command"]
+step = [
+  { at = 2, do = ["!Anna say modonomicon research reset", "!Anna say modonomicon reload", "!Anna say modonomicon nothing"] },
+]
+
+# B7, B23. A link that runs a command: only from its own entry, and only so many times
+[[case]]
+world = "guide"
+name = "links that run a command"
+players = ["Anna", "Bert"]
+ticks = 20
+do = ['!Anna message modonomicon:click_command_link ["twin:guide", "twin:apple", "twin:first"]']
+watch = ["heard Anna", "heard Bert", "player Anna", "player Bert", "items all"]
+expect_text = ["There is your apple", "No more apples", "modonomicon.command", "minecraft:bread"]
+step = [
+  { at = 2, do = ['!Anna message modonomicon:click_command_link ["twin:guide", "twin:apple", "twin:second"]', '!Anna message modonomicon:click_command_link ["twin:guide", "twin:apple", null]'] },
+  { at = 4, do = ['!Anna message modonomicon:click_command_link ["twin:guide", "twin:apple", "twin:first"]', '!Anna message modonomicon:click_command_link ["twin:guide", "twin:apple", "twin:first"]'] },
+  { at = 6, do = ['!Anna message modonomicon:click_command_link ["twin:guide", "twin:quiet", "twin:first"]', '!Anna message modonomicon:click_command_link ["twin:guide", "twin:quiet", "twin:first"]'] },
+  { at = 8, do = ['!Anna message modonomicon:click_command_link ["twin:guide", "twin:nowhere", "twin:first"]', '!Anna message modonomicon:click_command_link ["twin:guide", "twin:nothing", "twin:first"]'] },
+  { at = 10, do = ['!Bert message modonomicon:click_command_link ["twin:guide", "twin:apple", "twin:first"]', '!Bert message modonomicon:click_command_link ["twin:nowhere", "twin:apple", "twin:first"]'] },
+  { at = 12, do = ['!Anna message modonomicon:click_command_link ["twin:guide", "twin:fails", "twin:first"]', '!Anna message modonomicon:click_command_link ["twin:guide", "twin:fails", "twin:first"]'] },
+]
+
+# B8, B28. A closed book looks closed again. Another thing in the hand stays as it is
+[[case]]
+world = "guide"
+name = "putting a book away"
+players = ["Anna"]
+ticks = 10
+do = [
+  "item replace entity @@Anna@@ container.0 with modonomicon:modonomicon[modonomicon:book_id=\"twin:guide\",modonomicon:book_open=true]",
+  "item replace entity @@Anna@@ weapon.offhand with modonomicon:modonomicon[modonomicon:book_id=\"twin:guide\",modonomicon:book_open=true]",
+  "item replace entity @@Anna@@ container.1 with minecraft:book",
+]
+watch = ["player Anna", "items all"]
+expect_text = ["modonomicon:book_open"]
+step = [
+  { at = 2, do = ["!Anna hold 0", "!Anna message modonomicon:book_closed [0]"] },
+  { at = 4, do = ["!Anna message modonomicon:book_closed [1]"] },
+  { at = 6, do = ["!Anna hold 1", "!Anna message modonomicon:book_closed [0]"] },
+]
+
+# B30. Onto a lectern, read by somebody else, and off it again
+[[case]]
+world = "guide"
+name = "a book on a lectern"
+players = ["Anna", "Bert"]
+ticks = 14
+do = ["setblock ~2 ~ ~ minecraft:lectern[facing=west]", "item replace entity @@Anna@@ container.0 with modonomicon:modonomicon[modonomicon:book_id=\"twin:guide\"]"]
+watch = ["block ~2 ~ ~", "command execute if block ~2 ~ ~ minecraft:lectern[has_book=true]", "command execute if block ~2 ~ ~ minecraft:lectern[has_book=false]", "player Anna", "player Bert", "heard Anna", "heard Bert", "items all"]
+expect_text = ["Test passed", "modonomicon:open_book_on_client", "twin:guide"]
+step = [
+  { at = 2, do = ["!Anna hold 0", "!Anna use_on 2 0 0 1"] },
+  { at = 4, do = ["!Bert use_on 2 0 0 1"] },
+  { at = 6, do = ["!Bert sneak on", "!Bert use_on 2 0 0 1", "!Bert sneak off"] },
+  { at = 9, do = ["!Bert use_on 2 0 0 1"] },
+]
+
+# B30. The game's own books still do what they do
+[[case]]
+world = "guide"
+name = "the game's own book on a lectern"
+ignore = [{ path = "block ~2 ~ ~.Page", why = "Horizon itself reads the page of a book without pages as 0 when the world opens again, and Minecraft as -1. Nobody sees it, and the book is not ours" }]
+players = ["Anna"]
+ticks = 10
+do = ["setblock ~2 ~ ~ minecraft:lectern[facing=west]", "item replace entity @@Anna@@ container.0 with minecraft:writable_book"]
+watch = ["block ~2 ~ ~", "command execute if block ~2 ~ ~ minecraft:lectern[has_book=true]", "player Anna", "heard Anna", "menu Anna", "items all"]
+expect_text = ["Test passed"]
+step = [
+  { at = 2, do = ["!Anna hold 0", "!Anna use_on 2 0 0 1"] },
+  { at = 5, do = ["!Anna use_on 2 0 0 1"] },
+]
+
+# B30
+[[case]]
+world = "guide"
+name = "a book in a bookshelf"
+players = ["Anna"]
+ticks = 8
+do = ["setblock ~ ~ ~2 minecraft:chiseled_bookshelf[facing=north]", "item replace entity @@Anna@@ container.0 with modonomicon:modonomicon[modonomicon:book_id=\"twin:guide\"]"]
+watch = ["block ~ ~ ~2", "player Anna", "items all"]
+expect_text = ["modonomicon:modonomicon"]
+step = [{ at = 2, do = ["!Anna hold 0", "!Anna use_on 0 0 2 2"] }]
+
+# B23, B24. What a player found out stays, also after they died and came back
+[[case]]
+world = "guide"
+name = "dying and coming back"
+players = ["Anna"]
+ticks = 24
+ignore = [{ path = "player Anna.Pos[*]", why = "With regions on, Horizon doesn't take a place to come back to that the console sets, so Anna comes back somewhere at the middle of the world" }]
+do = ["spawnpoint @@Anna@@ ~ ~ ~", "give @@Anna@@ minecraft:diamond", "give @@Anna@@ minecraft:coal", "give @@Anna@@ minecraft:coal"]
+watch = ["player Anna", "items all"]
+expect_text = ["minecraft:apple"]
+step = [
+  { at = 3, do = ['!Anna message modonomicon:click_command_link ["twin:guide", "twin:apple", "twin:first"]'] },
+  { at = 4, do = ["clear @@Anna@@", "experience set @@Anna@@ 0 levels", "experience set @@Anna@@ 0 points"] },
+  { at = 6, do = ["kill @@Anna@@"] },
+  { at = 8, do = ["!Anna respawn"] },
+  { at = 11, do = ["give @@Anna@@ minecraft:diamond", "give @@Anna@@ minecraft:coal"] },
+  { at = 14, do = ["!Anna leave", "!wait 1", "!Anna join"] },
+  { at = 18, do = ['!Anna message modonomicon:click_command_link ["twin:guide", "twin:apple", "twin:first"]', '!Anna message modonomicon:click_command_link ["twin:guide", "twin:apple", "twin:first"]', "give @@Anna@@ minecraft:diamond"] },
+]
+
+# B24. An advancement that somebody got while the research was reset is found again when they join
+[[case]]
+world = "guide"
+name = "joining again finds what is done"
+players = ["Anna"]
+ticks = 16
+do = ["give @@Anna@@ minecraft:coal", "give @@Anna@@ minecraft:coal", "give @@Anna@@ minecraft:diamond", "advancement grant @@Anna@@ only twin:opened"]
+watch = ["player Anna", "items all"]
+expect_text = ["minecraft:slime_ball"]
+step = [
+  { at = 3, do = ["clear @@Anna@@", "!Anna leave", "!wait 1", "!Anna join"] },
+  { at = 7, do = ["give @@Anna@@ minecraft:coal"] },
+]
+
+# B2, B24. New files count at once, also for who found something out before
+[[case]]
+world = "reload"
+name = "a reload with a new stage"
+alone = true
+players = ["Anna"]
+ticks = 14
+do = ["give @@Anna@@ minecraft:diamond"]
+watch = ["player Anna", "items all"]
+expect_text = ["minecraft:emerald", "minecraft:clock"]
+step = [
+  { at = 3, do = ["!files more", "!reload"] },
+  { at = 6, do = ["give @@Anna@@ minecraft:stick"] },
+]
+
+# B3. A file that can't be read: the reload is off, and all stays as it was
+[[case]]
+world = "reload"
+name = "a reload with a wrong file"
+alone = true
+players = ["Anna"]
+ticks = 14
+do = ["!files broken", "!reload"]
+watch = ["player Anna", "items all"]
+expect_text = ["minecraft:emerald"]
+step = [
+  { at = 4, do = ["give @@Anna@@ minecraft:diamond"] },
+  { at = 7, do = ["!gone broken", "!reload"] },
+  { at = 10, do = ["give @@Anna@@ minecraft:stick"] },
+]
+
+# B4
+[[case]]
+world = "a wrong book"
+name = "the other book still works"
+players = ["Anna"]
+ticks = 8
+do = ['!Anna message modonomicon:book_entry_read ["twin:good", "twin:first"]']
+watch = ["heard Anna", "player Anna"]
+expect_text = ["twin:read", "minecraft:apple"]
+step = [
+  { at = 2, do = ['!Anna message modonomicon:click_command_link ["twin:good", "twin:apple", "twin:first"]'] },
+  { at = 4, do = ["give @@Anna@@ modonomicon:modonomicon[modonomicon:book_id=\"twin:bad\"]"] },
+]

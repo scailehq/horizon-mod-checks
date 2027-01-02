@@ -1,9 +1,0 @@
-{
-  "template": "minecraft:flint",
-  "components": {
-    "minecraft:item_model": "geore:nickel_spyglass",
-    "minecraft:item_name": {
-      "translate": "item.geore.nickel_spyglass"
-    }
-  }
-}

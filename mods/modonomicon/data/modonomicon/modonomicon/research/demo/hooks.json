@@ -1,0 +1,87 @@
+[
+  {
+    "fact_id": "modonomicon:demo/advancement_mine_stone_completed",
+    "id": "modonomicon:demo/advancement_mine_stone_completed_hook",
+    "trigger_target": "minecraft:story/mine_stone",
+    "trigger_type": "modonomicon:advancement"
+  },
+  {
+    "fact_id": "modonomicon:demo/advancement_ride_boat_with_goat_completed",
+    "id": "modonomicon:demo/advancement_ride_boat_with_goat_completed_hook",
+    "trigger_target": "minecraft:husbandry/ride_a_boat_with_a_goat",
+    "trigger_type": "modonomicon:advancement"
+  },
+  {
+    "id": "modonomicon:demo/research/source_hook",
+    "trigger_target": "modonomicon:scholarship/sources",
+    "trigger_type": "modonomicon:entry_viewed_once",
+    "value_id": "modonomicon:demo/research/sources_consulted"
+  },
+  {
+    "fact_id": "modonomicon:demo/marker_index_viewed",
+    "id": "modonomicon:demo/marker_index_viewed_hook",
+    "trigger_target": "modonomicon:scholarship/placed_pages",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "modonomicon:demo/research/note_crafted",
+    "id": "modonomicon:demo/research/note_crafted_hook",
+    "trigger_target": {
+      "components": {
+        "minecraft:custom_data": {
+          "modonomicon_demo": "research_note"
+        },
+        "minecraft:custom_name": "Research Note"
+      },
+      "id": "minecraft:paper"
+    },
+    "trigger_type": "modonomicon:item_crafted"
+  },
+  {
+    "consume": 1,
+    "fact_id": "modonomicon:demo/research/note_studied",
+    "id": "modonomicon:demo/research/note_studied_hook",
+    "trigger_target": {
+      "components": {
+        "minecraft:custom_data": {
+          "modonomicon_demo": "research_note"
+        },
+        "minecraft:custom_name": "Research Note"
+      },
+      "id": "minecraft:paper"
+    },
+    "trigger_type": "modonomicon:item_used"
+  },
+  {
+    "id": "modonomicon:demo/writable_books_hook",
+    "trigger_target": {
+      "id": "minecraft:writable_book"
+    },
+    "trigger_type": "modonomicon:item_crafted",
+    "value_id": "modonomicon:demo/writable_books_crafted"
+  },
+  {
+    "fact_id": "modonomicon:demo/research/ink_sac_acquired",
+    "id": "modonomicon:demo/research/ink_sac_acquired_hook",
+    "trigger_target": {
+      "id": "minecraft:ink_sac"
+    },
+    "trigger_type": "modonomicon:item_acquired"
+  },
+  {
+    "fact_id": "modonomicon:demo/research/iron_ingot_acquired",
+    "id": "modonomicon:demo/research/iron_ingot_acquired_hook",
+    "trigger_target": {
+      "id": "minecraft:iron_ingot"
+    },
+    "trigger_type": "modonomicon:item_acquired"
+  },
+  {
+    "id": "modonomicon:demo/research/paper_hook",
+    "trigger_target": {
+      "id": "minecraft:paper"
+    },
+    "trigger_type": "modonomicon:item_acquired",
+    "value_id": "modonomicon:demo/research/paper_collected"
+  }
+]

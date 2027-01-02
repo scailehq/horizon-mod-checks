@@ -1,0 +1,254 @@
+# Mistakes made on purpose, one at a time, to see whether the twin run notices them. `by` is where it should show.
+
+[[break]]
+name = "a closed chest counts what the player took out once more"
+by = ["what a chest does to the count"]
+side = "horizon"
+file = "src/server/mod.rs"
+find = '''                *own = seen;'''
+put = '''                let _ = (own, seen);'''
+
+[[break]]
+name = "an open chest doesn't count the inventory again"
+by = ["what a chest does to the count"]
+side = "horizon"
+file = "src/server/mod.rs"
+find = '''            self.compare(host, player, &stacks, true);'''
+put = '''            let _ = stacks;'''
+
+[[break]]
+name = "one of the same thing more doesn't count"
+by = ["picking things up opens steps"]
+side = "horizon"
+file = "src/server/mod.rs"
+find = '''old.is_none_or(|old| old.same_item(stack) && stack.count() > old.count())'''
+put = '''old.is_none()'''
+
+[[break]]
+name = "an advancement without a picture counts at once"
+by = ["an advancement"]
+side = "horizon"
+file = "src/server/mod.rs"
+find = '''.is_some_and(|found| found.display.is_some());'''
+put = '''.is_some();'''
+
+[[break]]
+name = "what was done before joining isn't looked at"
+by = ["joining again finds what is done"]
+side = "horizon"
+file = "src/server/mod.rs"
+find = '''        if hooks.any(|hook| hook.waits(&state)) {'''
+put = '''        if hooks.any(|hook| hook.waits(&state)) && host.player(0).is_some() {'''
+
+[[break]]
+name = "a thing that is used is never taken"
+by = ["using things"]
+side = "horizon"
+file = "src/server/mod.rs"
+find = '''        if consume > 0 && !player'''
+put = '''        if consume > 64 && !player'''
+
+[[break]]
+name = "using a thing with too few of it counts"
+by = ["using things"]
+side = "horizon"
+file = "src/server/mod.rs"
+find = '''        if consume > stack.count() as i32 {'''
+put = '''        if consume > 64 + stack.count() as i32 {'''
+
+[[break]]
+name = "no pop-up when something is found out"
+by = ["reading entries"]
+side = "horizon"
+file = "src/server/mod.rs"
+find = '''        if how.toasts && !news.is_empty() {'''
+put = '''        if how.toasts && news.len() > 9 {'''
+
+[[break]]
+name = "the button that reads all also reads what is hidden"
+by = ["the button that reads all"]
+side = "horizon"
+file = "src/server/messages.rs"
+find = '''hidden_too || made.shelf.eyes(&book, &state).sees_entry(entry)'''
+put = '''hidden_too || made.shelf.eyes(&book, &state).sees_entry(entry) || !entry.id.is_empty()'''
+
+[[break]]
+name = "a link's command runs from any entry"
+by = ["links that run a command"]
+side = "horizon"
+file = "src/server/messages.rs"
+find = '''entry.is_some_and(|entry| command.entries.contains(&entry))'''
+put = '''entry.is_some()'''
+
+[[break]]
+name = "a link's command runs as often as you like"
+by = ["links that run a command"]
+side = "horizon"
+file = "src/server/messages.rs"
+find = '''*used = used.saturating_add(1);'''
+put = '''*used = used.saturating_mul(1);'''
+
+[[break]]
+name = "a stage is free"
+by = ["paying for a stage"]
+side = "horizon"
+file = "src/server/messages.rs"
+find = '''                pay::pay(host, player, costs, reserved);
+            }'''
+put = '''                let _ = reserved;
+            }'''
+
+[[break]]
+name = "a button of a row works again and again"
+by = ["a button of a row that works once"]
+side = "horizon"
+file = "src/server/messages.rs"
+find = '''false => needs(index as usize - 1) && !state.facts.contains(fact),'''
+put = '''false => needs(index as usize - 1),'''
+
+[[break]]
+name = "a reward is given while the thing is there"
+by = ["the button of a row"]
+side = "horizon"
+file = "src/server/pay.rs"
+find = '''            !there.iter().flatten().any(|there|'''
+put = '''            there.is_empty() || there.iter().flatten().any(|there|'''
+
+[[break]]
+name = "a reward for a full bag is lost"
+by = ["a reward for a full bag"]
+side = "horizon"
+file = "src/server/pay.rs"
+find = '''        toss(host, player, left);
+    }
+}'''
+put = '''        let _ = left;
+    }
+}'''
+
+[[break]]
+name = "one level too few is taken"
+by = ["paying for a stage"]
+side = "horizon"
+file = "src/server/pay.rs"
+find = '''player.give_levels(host, -amount);'''
+put = '''player.give_levels(host, 1 - amount);'''
+
+[[break]]
+name = "tools don't wear"
+by = ["paying for a stage", "paying with the last of the shears"]
+side = "horizon"
+file = "src/server/pay.rs"
+find = '''Taken::Wear { slot, amount } => wear(host, player, slot, amount, selected),'''
+put = '''Taken::Wear { slot, amount } => wear(host, player, slot, amount.min(0), selected),'''
+
+[[break]]
+name = "two costs take the same planks"
+by = ["two costs that want the same thing"]
+side = "horizon"
+file = "src/research/cost.rs"
+find = '''                self.left[slot] -= 1;'''
+put = '''                self.left[slot] -= i32::from(self.taken.len() < 2);'''
+
+[[break]]
+name = "a stage opens with one too few"
+by = ["picking things up opens steps"]
+side = "horizon"
+file = "src/research/state.rs"
+find = '''self.value(&value.value) >= value.threshold)'''
+put = '''self.value(&value.value) >= value.threshold - 1)'''
+
+[[break]]
+name = "a stage gives its things each time"
+by = ["the command for a stage"]
+side = "horizon"
+file = "src/research/state.rs"
+find = '''                self.granted.remove(&stage.id);'''
+put = '''                self.granted.insert(stage.id.clone());'''
+
+[[break]]
+name = "only the first stage that is ready opens"
+by = ["in another order"]
+side = "horizon"
+file = "src/research/state.rs"
+find = '''            self.complete(&node.id, stage);
+            changed = true;'''
+put = '''            self.complete(&node.id, stage);
+            return false;'''
+
+[[break]]
+name = "resetting a graph leaves its facts"
+by = ["commands that reset"]
+side = "horizon"
+file = "src/server/commands.rs"
+find = '''    change.state.facts.retain(|fact| !graph.facts.contains(fact));'''
+put = '''    change.state.facts.retain(|fact| !graph.facts.contains(fact) || !fact.is_empty());'''
+
+[[break]]
+name = "everybody may use the commands"
+by = ["commands of somebody who may not"]
+side = "horizon"
+file = "src/server/commands.rs"
+find = '''const MODERATORS: u8 = 1;'''
+put = '''const MODERATORS: u8 = 0;'''
+
+[[break]]
+name = "a book on a lectern opens for nobody"
+by = ["a book on a lectern"]
+side = "horizon"
+file = "src/server/lectern.rs"
+find = '''                self.tell(host, player, &Told::OpenBook { book: id });'''
+put = '''                let _ = id;'''
+
+[[break]]
+name = "a book taken off a lectern stays there too"
+by = ["a book on a lectern"]
+side = "horizon"
+file = "src/server/lectern.rs"
+find = '''            if lectern.set_book(host, player, None)
+'''
+put = '''            if !player.is_spectator(host).unwrap_or(true)
+'''
+
+[[break]]
+name = "a book on a lectern stays in the hand too"
+by = ["a book on a lectern"]
+side = "horizon"
+file = "src/server/lectern.rs"
+find = '''held.clone().shrink(1));'''
+put = '''Some(held.clone()));'''
+
+[[break]]
+name = "a closed book still looks open"
+by = ["putting a book away"]
+side = "horizon"
+file = "src/server/messages.rs"
+find = '''stack.set(&crate::item::BOOK_OPEN, false);'''
+put = '''stack.set(&crate::item::BOOK_OPEN, true);'''
+
+[[break]]
+name = "a reload keeps the old research"
+by = ["a reload with a new stage"]
+side = "horizon"
+file = "src/server/files.rs"
+find = '''            *lock(&read.made) = None;'''
+put = '''            drop(lock(&read.made));'''
+
+[[break]]
+name = "a wrong file doesn't stop a reload"
+by = ["a reload with a wrong file"]
+side = "horizon"
+file = "src/server/files.rs"
+find = '''self.2.check_research(&files).map_err(|why| stop(&folder("research"), why))?;'''
+put = '''let _ = self.2.check_research(&files).map_err(|why| stop(&folder("research"), why));'''
+
+[[break]]
+name = "with regions on, a command for a player far away is forgotten"
+by = ["the command for a stage"]
+threads = true
+side = "horizon"
+file = "src/server/commands.rs"
+find = '''            self.obey(host, player, order);
+        }'''
+put = '''            let _ = (player, order);
+        }'''

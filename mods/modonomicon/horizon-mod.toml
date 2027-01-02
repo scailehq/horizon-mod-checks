@@ -1,0 +1,199 @@
+id = "modonomicon"
+name = "Modonomicon-H"
+version = "0.7"
+description = "Guide books in the game that show your progress."
+authors = ["Kli Kli (original mod)", "scaileflorida"]
+license = "MIT AND CC-BY-4.0"
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+ported_from = { id = "modonomicon", version = "2.26.0", license = "MIT AND CC-BY-4.0", url = "https://github.com/klikli-dev/modonomicon" }
+
+[dependencies]
+# For the recipes of what a book shows. Without JEI the books work too.
+jei = { version = "^0.1", optional = true }
+
+[native]
+game = "26.4.1"
+horizon = "fbf1ec3bd1fa6b7749fb4e9c66f58f94a2e6c5b6"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"
+
+# Whether the game counts a block as solid, for structures that want a place without one. The mod API has no question for it,
+# so ours comes in place of another one about blocks. Every other question is left alone.
+[[native.mixin]]
+id = "solid"
+target = "horizon_client::game::native_block_states::BlockTables::block_state_has_block_entity"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/solid.rs"
+bindings = [
+    { name = "tables", ty = "&BlockTables<'_>", value = "self" },
+    { name = "state", ty = "BlockStateId", value = "state" },
+]
+
+# A structure that shows through in the world. Horizon has no way to draw chests, heads and the like there without the block,
+# and its way for other blocks wants a number that mods don't get. Without a structure to show, this does nothing.
+[[native.mixin]]
+id = "ghosts"
+target = "horizon_client::game::native_custom_geometry::Game::commit_model_instances"
+kind = "HEAD"
+helper = "src/mixins/ghosts.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "camera", ty = "DVec3", value = "camera" },
+    { name = "out", ty = "&mut Vec<Vertex>", value = "&mut *entities" },
+]
+
+# The messages about research. Horizon lets a mod show its own yellow and white ones only, without a picture. These go in the
+# same row as those about advancements, and the game slides them in and out.
+[[native.mixin]]
+id = "toasts"
+target = "horizon_client::game::advancements::Game::draw_toasts"
+kind = "HEAD"
+helper = "src/mixins/toasts.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+[[native.mixin]]
+id = "toast"
+target = "horizon_client::game::advancements::Game::draw_toast"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/toast.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "self" },
+    { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+    { name = "index", ty = "usize", value = "index" },
+    { name = "y", ty = "f32", value = "y" },
+]
+
+# The item of a book looks as the book's own file says, which can name the look of any item in the game. A mod can only choose
+# among looks that stand in the item's own file.
+[[native.mixin]]
+id = "look"
+target = "horizon_client::game::item_draw::Game::resolve_item_uncached_into"
+kind = "MODIFY_EXPRESSION_VALUE"
+selector = "item_render::stack_view_shared(stack)"
+require = 1
+ordinal = 0
+helper = "src/mixins/look.rs"
+bindings = [
+    { name = "value", ty = "std::sync::Arc<horizon_assets::item_model::StackView>", value = "$value" },
+]
+
+# A single-player game stands still behind a book, when the settings say so. Horizon never does that for a mod's own screen.
+[[native.mixin]]
+id = "pausing"
+target = "horizon_client::game::pointer_capture::Game::pauses_game"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/pausing.rs"
+bindings = [{ name = "game", ty = "&Game<'_>", value = "self" }]
+
+# The narrator reads the buttons of a book aloud as it does any button in Java. Horizon tells it nothing of what a mod draws.
+[[native.mixin]]
+id = "narrated"
+target = "horizon_client::game::native_hooks::base::Game::native_screen_render_post"
+kind = "HEAD"
+helper = "src/mixins/narrated.rs"
+bindings = [{ name = "game", ty = "&Game<'_>", value = "self" }]
+
+[[native.mixin]]
+id = "narrating"
+target = "horizon_client::game::native_hooks::base::Game::native_screen_render_post"
+kind = "RETURN"
+helper = "src/mixins/narrating.rs"
+bindings = [
+    { name = "value", ty = "()", value = "$value" },
+    { name = "game", ty = "&Game<'_>", value = "self" },
+]
+
+# A structure on a page has the light of Java's menus: full bright, and darker on the sides that face away from two lamps.
+# Horizon shades it only as blocks in the world. Without a structure of ours, the game's own shade stays.
+[[native.mixin]]
+id = "shade"
+target = "horizon_client::game::native_scene::face_shade"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/shade.rs"
+bindings = [{ name = "normal", ty = "Vec3", value = "normal" }]
+
+# The game asks for the way a face looks only for models, and for the light of a place only for what it draws beside them.
+[[native.mixin]]
+id = "model"
+target = "horizon_client::game::native_scene::step"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/model.rs"
+bindings = [{ name = "direction", ty = "horizon_assets::model::Direction", value = "direction" }]
+
+[[native.mixin]]
+id = "neighbour"
+target = "horizon_client::game::native_scene::neighbour_pos"
+kind = "HEAD"
+helper = "src/mixins/neighbour.rs"
+bindings = []
+
+[[native.mixin]]
+id = "beside"
+target = "horizon_client::game::native_scene::packed_light"
+kind = "HEAD"
+helper = "src/mixins/beside.rs"
+bindings = []
+
+# A banner in a structure on a page waves. Horizon keeps the time at zero there.
+[[native.mixin]]
+id = "waving"
+target = "horizon_client::game::native_scene_live::Game::native_draw_scene"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/waving.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "self" },
+    { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+    { name = "blocks", ty = "&SceneBlocks<'_, '_>", value = "blocks" },
+    { name = "frame", ty = "&SceneFrame", value = "&frame" },
+]
+
+# Grass and leaves in a structure are as green as they are at the same place in the world. Horizon has one green for all of them.
+[[native.mixin]]
+id = "mark"
+target = "horizon_client::game::native_scene::shaded"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/mark.rs"
+bindings = [{ name = "color", ty = "u32", value = "color" }, { name = "shade", ty = "f32", value = "shade" }]
+
+# The whole function: the game's mixins can't reach the color inside it (a `color,` in a new struct is passed over without a
+# word), and a helper can't return a `Self`.
+[[native.mixin]]
+id = "colored"
+target = "horizon_client::game::native_scene::ProjectedQuad::new"
+kind = "OVERWRITE"
+fingerprint = "efca8422b051a2136d151189341cc64aa321ba9bdf5b5434241732bbfcffba72"
+helper = "src/mixins/colored.rs"
+bindings = [
+    { name = "m", ty = "Mat4", value = "m" },
+    { name = "corners", ty = "[Vec3; 4]", value = "corners" },
+    { name = "uv", ty = "[[f32; 2]; 4]", value = "uv" },
+    { name = "color", ty = "u32", value = "color" },
+]
+
+# An animal on a page looks to a side, as in the original. Horizon only lets a mod turn a whole animal.
+[[native.mixin]]
+id = "posing"
+target = "horizon_client::game::gui_entity::pose"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/posing.rs"
+bindings = [
+    { name = "mob", ty = "&mut Mob", value = "&mut *mob" },
+    { name = "body", ty = "f32", value = "body" },
+]
+
+# What a book says about itself is broken into lines when it doesn't fit beside the mouse, as NeoForge does.
+[[native.mixin]]
+id = "place"
+target = "horizon_client::game::stations::tooltip::Game::draw_stack_tooltip_with"
+kind = "HEAD"
+helper = "src/mixins/place.rs"
+bindings = [{ name = "x", ty = "f32", value = "x" }]

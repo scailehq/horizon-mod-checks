@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "modonomicon:modonomicon",
+    "models": {
+      "usual": {
+        "type": "minecraft:model",
+        "model": "modonomicon:item/modonomicon"
+      }
+    }
+  }
+}

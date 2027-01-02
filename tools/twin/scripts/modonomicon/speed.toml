@@ -1,0 +1,12 @@
+# How much the mod costs, see tools/twin/speed.py. On the server it only works when a player does something: picks a thing up, opens a chest,
+# reads. No scene has players who do that, so what one costs isn't measured. This shows what the mod costs all the time.
+# How fast a book opens is something of the player's own window: MOD.md says what was measured there.
+
+[[scene]]
+name = "books lying about"
+copies = [1000]
+hour = 200
+apart = 2
+do = ['summon item ~ ~ ~ {Item:{id:"modonomicon:modonomicon",count:1,components:{"modonomicon:book_id":"modonomicon:demo"}},Motion:[0.0d,0.0d,0.0d],PickupDelay:32767s,Age:-32768s}']
+plain_do = ['summon item ~ ~ ~ {Item:{id:"minecraft:book",count:1},Motion:[0.0d,0.0d,0.0d],PickupDelay:32767s,Age:-32768s}']
+count = "item"

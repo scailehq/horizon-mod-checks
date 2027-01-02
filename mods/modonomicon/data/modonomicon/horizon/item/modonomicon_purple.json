@@ -1,0 +1,10 @@
+{
+  "template": "minecraft:stick",
+  "components": {
+    "minecraft:item_model": "modonomicon:modonomicon_purple",
+    "minecraft:item_name": {
+      "translate": "item.modonomicon.modonomicon_purple"
+    },
+    "!minecraft:cooking_fuel": {}
+  }
+}

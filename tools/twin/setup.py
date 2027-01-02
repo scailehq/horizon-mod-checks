@@ -80,11 +80,12 @@ def original_jar(original, folder, kept=None):
     return jar
 
 
-def helper_jar(folder, java, neoforge, made):
-    """The NeoForge half of a test mod of our own, such as tools/test-machines, as a jar. Made again each time: it takes seconds."""
+def helper_jar(folder, java, neoforge, made, originals=()):
+    """The NeoForge half of a test mod of our own, such as tools/test-machines, as a jar. Made again each time: it takes seconds. It can call
+    the code of `originals`, the mods it is played beside."""
     source, classes, jar = folder / 'neoforge', made / f'{folder.name}-classes', made / f'{folder.name}.jar'
     shutil.rmtree(classes, ignore_errors=True)
-    call(java.with_name('javac'), '-proc:none', '-nowarn', '-d', classes, '-cp', ':'.join(map(str, sorted(neoforge.glob('libraries/**/*.jar')))),
+    call(java.with_name('javac'), '-proc:none', '-nowarn', '-d', classes, '-cp', ':'.join(map(str, [*sorted(neoforge.glob('libraries/**/*.jar')), *originals])),
          *sorted(source.rglob('*.java')))
     with zipfile.ZipFile(jar, 'w') as new:
         for path in sorted(p for p in classes.rglob('*') if p.is_file()):
@@ -225,7 +226,7 @@ def main():
 
     # A test mod of ours that is played beside this one, in both games
     helper = Path(__file__).resolve().parents[2] / original['helper'] if 'helper' in original else None
-    jars += [helper_jar(helper, java, neoforge, root / 'mods')] if helper else []
+    jars += [helper_jar(helper, java, neoforge, root / 'mods', jars)] if helper else []
 
     # Our mods that every game with this one needs too. checks.py has the same list for the sound game, see Mod.beside
     port = args.port.resolve()

@@ -1,0 +1,141 @@
+# Everything in this mod that all regions share, and why that is safe. tools/twin/shared.py finds what is missing here.
+
+[[shared]]
+file = "src/api.rs"
+name = "PAGES"
+why = "Kinds of pages that other mods add when the game starts, read when books are made. A new kind is put in as a whole under one lock"
+
+[[shared]]
+file = "src/api.rs"
+name = "RUNNING"
+why = "Where the mod's own server and player's part are, put there once when the game starts. Other mods only read it"
+
+[[shared]]
+file = "src/client/mod.rs"
+name = "desk"
+why = "Only in the player's own game: the open book, under one lock. A server never touches it"
+
+[[shared]]
+file = "src/client/mod.rs"
+name = "shelf"
+why = "Only in the player's own game: all books, replaced as a whole. Who already holds the old ones goes on with those"
+
+[[shared]]
+file = "src/client/mod.rs"
+name = "covered"
+why = "Only in the player's own game: one yes or no, whether another mod's window lies over the book"
+
+[[shared]]
+file = "src/client/room.rs"
+name = "ASKED"
+why = "Only in the player's own game. A counter that only goes up, for a sound that is a little different each time"
+
+[[shared]]
+file = "src/client/rows.rs"
+name = "UNKNOWN"
+why = "Only in the player's own game: names of groups that were told already, so that each is told once. Under one lock"
+
+[[shared]]
+file = "src/client/settings.rs"
+name = "NOW"
+why = "The settings of the player's own game, read and replaced as a whole. On a server nothing looks at them"
+
+[[shared]]
+file = "src/client/settings.rs"
+name = "STALE"
+why = "Only for the settings page of the player's own game. One yes or no: set when the file changed, taken back when the page has shown it"
+
+[[shared]]
+file = "src/engine.rs"
+name = "TOASTS"
+why = "Only in the player's own game: the pop-ups in the corner. Added and taken out under one lock"
+
+[[shared]]
+file = "src/engine.rs"
+name = "NEW"
+why = "Only in the player's own game: pop-ups that the game doesn't have yet. All are taken out at once under one lock, so each comes once"
+
+[[shared]]
+file = "src/engine.rs"
+name = "LAST"
+why = "Only in the player's own game. A counter that only goes up, so two pop-ups can never get the same number"
+
+[[shared]]
+file = "src/engine.rs"
+name = "RELOAD"
+why = "Only in the player's own game: one yes or no, taken back by whoever reads it, so pictures are loaded again once"
+
+[[shared]]
+file = "src/engine.rs"
+name = "LOOKS"
+why = "Only in the player's own game: which look the item of each book has, replaced as a whole when books arrive"
+
+[[shared]]
+file = "src/json.rs"
+name = "EMPTY"
+why = "An empty list, made once and never changed"
+
+[[shared]]
+file = "src/log.rs"
+name = "LINES"
+why = "Lines for the log. Each is added under one lock, and whoever writes takes all of them out at once, so none is lost or written twice"
+
+[[shared]]
+file = "src/marks.rs"
+name = "MARKS"
+why = "Only the name and the form of what the game keeps for each player. The game holds the values, one for each player, and a player is in one region at a time"
+
+[[shared]]
+file = "src/marks.rs"
+name = "RESEARCH"
+why = "Only the name and the form of what the game keeps for each player. The game holds the values, one for each player, and a player is in one region at a time"
+
+[[shared]]
+file = "src/network.rs"
+name = "Puzzle"
+why = "Only in the player's own game: the pieces of all books that came so far, under one lock. One connection brings them, in order"
+
+[[shared]]
+file = "src/server/mod.rs"
+name = "raw"
+why = "What the data packs say, replaced as a whole under one lock by a reload. Whoever makes the books takes a copy"
+
+[[shared]]
+file = "src/server/mod.rs"
+name = "functions"
+why = "The names of all functions, replaced as a whole under one lock by a reload. Whoever needs them takes a copy"
+
+[[shared]]
+file = "src/server/mod.rs"
+name = "made"
+why = "The books and research, made once by whoever needs them first while the others wait. Nobody changes them after that, and a reload first replaces the files and then empties this, so old ones can't come back"
+
+[[shared]]
+file = "src/server/mod.rs"
+name = "players"
+why = "What was last seen of each player's things, under one lock and by the player's own number. It's never held while the game is asked something, and only what happens to that player writes it"
+
+[[shared]]
+file = "src/server/mod.rs"
+name = "to_players"
+why = "The way to tell a player something, put there once when the game starts"
+
+[[shared]]
+file = "src/server/pay.rs"
+name = "CRUMBS"
+why = "The name of the crumbs of a broken tool, put there once when the game starts"
+
+[[shared]]
+file = "src/shelf.rs"
+name = "problems"
+why = "The mistakes in each book, written while the books are made, by the one who makes them. After that they are only read, but for problems found while drawing in the player's own game, under one lock"
+
+[[shared]]
+file = "src/spoken.rs"
+name = "PAUSES"
+why = "Only in the player's own game: one yes or no, whether the open book holds the game still"
+
+[[shared]]
+file = "src/server/mod.rs"
+name = "orders"
+why = "What a command wants from a player in another region, under one lock and each with a number of its own. That region takes its own number out and does it"

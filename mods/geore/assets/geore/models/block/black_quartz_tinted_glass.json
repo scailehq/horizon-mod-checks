@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "geore:block/black_quartz_tinted_glass"
-  }
-}

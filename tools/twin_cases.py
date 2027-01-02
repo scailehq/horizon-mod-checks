@@ -11,7 +11,9 @@ def spots(things, step, low=-20, high=22):
 
 
 def table(values):
-    return "{ " + ", ".join(f"{key} = {json.dumps(value)}" for key, value in values.items()) + " }"
+    """A table in one line. One inside it can have any names, such as those of items."""
+    return "{ " + ", ".join(f"{key} = " + (table({json.dumps(name): one for name, one in value.items()}) if isinstance(value, dict) else json.dumps(value))
+                            for key, value in values.items()) + " }"
 
 
 def at(x, y, z):
@@ -99,13 +101,14 @@ class Script:
         self.cases = []
 
     def case(self, name, do, watch, text, ticks=1, read=None, kind="flat", **more):
-        """One situation. `text` is what the answers of the original have to be one of."""
+        """One situation. `text` is what the answers of the original have to be one of. With `alone=False` it's played beside the others, which
+        is much faster: for one that asks little, and that neither slows the others down nor changes the clock."""
         # Each command waits for a tick, so the situations are shared out over servers that run side by side.
         load = self.load[kind]
         world = min(load, key=load.get)
         steps = more.pop("step", [])
         load[world] += len(do) + sum(len(s["do"]) for s in steps) + len(watch) * (1 + len(read or range(ticks)))
-        lines = ["[[case]]", f'world = "{world}"', f"name = {json.dumps(name)}", f"ticks = {ticks}", "alone = true"]
+        lines = ["[[case]]", f'world = "{world}"', f"name = {json.dumps(name)}", f"ticks = {ticks}", *(["alone = true"] if more.pop("alone", True) else [])]
         if read:
             lines.append(f"read = {read}")
         for key, values in [("do", do), ("watch", watch), ("expect_text", text)]:

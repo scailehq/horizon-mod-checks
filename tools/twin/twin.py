@@ -23,9 +23,12 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import breaks
+import apart
 import compare
 import cut
+import land
 import messages
+import odd_settings
 import players
 import recorded
 import room
@@ -51,12 +54,18 @@ AFTER = 45  # ticks a reopened world gets after its last case: things at rest on
 SETTLED = 1.5  # seconds a running world gets once nobody flies any more, before it is read
 FLOOR = -61  # the top of a flat world's grass; things stand at y = -60
 CANARY = 'twin_canary'
+CLOCK = 'area_effect_cloud'  # says how many ticks it had
 SCORES = 'twindone'  # the scoreboard that says which lists of commands got to their end, with regions on
 DIMENSIONS = 'minecraft:overworld', 'minecraft:the_nether', 'minecraft:the_end'
 # What the land of the other dimensions drops by itself now and then, such as vines without a hold
 FROM_THE_LAND = {f'minecraft:{name}' for name in (
     'twisting_vines', 'weeping_vines', 'crimson_fungus', 'warped_fungus', 'crimson_roots', 'warped_roots', 'nether_sprouts',
     'red_mushroom', 'brown_mushroom', 'chorus_fruit', 'chorus_flower')}
+# What animals leave that came with new land, and may die far from anybody. A situation that names the thing or the animal keeps it
+FROM_ANIMALS = {f'minecraft:{thing}': animals for thing, animals in {
+    'porkchop': ('pig', 'hoglin'), 'beef': ('cow', 'mooshroom'), 'mutton': ('sheep',), 'white_wool': ('sheep',), 'chicken': ('chicken',), 'feather': ('chicken',),
+    'egg': ('chicken',), 'leather': ('cow', 'mooshroom', 'horse', 'donkey', 'llama', 'hoglin'), 'rabbit': ('rabbit',), 'rabbit_hide': ('rabbit',)}.items()}
+LATER = 5000  # ticks at most that Java goes on after its reading, in a second look. Things on the ground are gone after 6000
 JAVA_MORE = 4  # further plays of the original for a situation where chance decides, to know more of what chance can do
 # How far apart two games may be with the clock running, where Java too is a bit different each time
 CLOSE = {'x': 6, 'y': 2, 'z': 6, 'age': 400, 'pickup delay': 400}
@@ -64,7 +73,7 @@ FOREVER = {'Age': -32768, 'PickupDelay': 32767}
 ALONE = 'reload', 'stop', 'tick ', '!', 'op ', 'deop ', 'kick ', 'ban', 'pardon', 'whitelist ', 'save-'  # these can't be in a list that the game does at once
 ONLY_ASKS = 'data get ', 'execute if ', 'execute unless ', 'scoreboard players get ', 'time query '
 REFUSED = 'Unknown or incomplete', 'Incorrect argument', 'Expected ', '<--[HERE]', 'not loaded'
-WATCHES = ('entities', 'block', 'command', 'player', 'menu', 'numbers', 'heard', 'above', 'items')
+WATCHES = ('entities', 'block', 'command', 'player', 'menu', 'numbers', 'heard', 'chat', 'above', 'items', 'land', 'settings')
 
 
 class ScriptError(ValueError):
@@ -101,6 +110,11 @@ def load_script(path):
         for watch in case['watch']:
             if watch.partition(' ')[0] not in WATCHES or ' ' not in watch:
                 raise ScriptError(f'{case["name"]}: cannot watch {watch!r}')
+            if watch.startswith('land '):
+                try:
+                    land.size(watch.removeprefix('land '))
+                except ValueError as error:
+                    raise ScriptError(f'{case["name"]}: {error}') from error
         if case['ticks'] not in case.get('read', [case['ticks']]):
             raise ScriptError(f'{case["name"]}: the last tick has to be read')
         if len({step['at'] for step in case.get('step', [])}) != len(case.get('step', [])):
@@ -114,7 +128,7 @@ def load_script(path):
             raise ScriptError(f'{case["name"]}: not_with takes parallel, regions or reopen')
         if not isinstance(case.get('cannot_tell', 'x'), str) or not case.get('cannot_tell', 'x'):
             raise ScriptError(f'{case["name"]}: cannot_tell takes a reason')
-        for key in ('may_fail', 'nothing_left', 'can_not_read', 'saves_late', 'keeps_old'):
+        for key in ('may_fail', 'by_chance', 'nothing_left', 'can_not_read', 'saves_late', 'keeps_old'):
             if not isinstance(case.get(key, 'x'), str) or not case.get(key, 'x').strip():
                 raise ScriptError(f'{case["name"]}: {key} takes a reason')
         if 'stop_loses' in case and (set(case['stop_loses']) != {'items', 'why'} or not case['stop_loses']['items'] or not case['stop_loses']['why'].strip()):
@@ -151,14 +165,14 @@ def label_uuid(slot, number):
 
 
 def masked(value, patterns):
-    """Text without what `patterns` match, such as the time of day, however deep it is."""
+    """Text without what `patterns` match, such as the time of day, however deep it is. One can also be (pattern, what stands there then)."""
     if isinstance(value, dict):
         return {k: masked(v, patterns) for k, v in value.items()}
     if isinstance(value, list):
         return [masked(v, patterns) for v in value]
     if isinstance(value, str):
         for pattern in patterns:
-            value = re.sub(pattern, '', value)
+            value = re.sub(*(pattern if isinstance(pattern, tuple) else (pattern, '')), value)
     return value
 
 
@@ -292,9 +306,12 @@ def at_rest(entities, middle):
 class Player:
     """Plays the cases of one world on one running server."""
 
+    read_last = frozenset()  # which of those that play now were read for the last time
+
     def __init__(self, server, world, with_mod, running=False):
         self.server, self.world, self.with_mod = server, world, with_mod
         self.running, self.reopens = running is True, running == REOPEN
+        self.settings = {}  # what a mod's settings files said at first
         self.spacing = FAR if self.running else SPACING
         self.never_ended = set()
 
@@ -309,23 +326,23 @@ class Player:
         run = self.server.run
         if self.server.regions:
             run(f'scoreboard objectives add {SCORES} dummy')
-        for rule in ('doMobSpawning false', 'spawn_mobs false', 'doWeatherCycle false',
-                     'advance_weather false', 'randomTickSpeed 0', 'random_tick_speed 0',
-                     'show_advancement_messages false'):
-            run('gamerule ' + rule)  # the names changed between versions; the unknown ones do nothing
-        for case in cases:
-            x = case['slot'] * self.spacing
-            run(f'forceload add {x - 16} -16 {x + 31} 31')
-        deadline = time.time() + 120
-        for slot in (case['slot'] for case in cases):
-            while True:
-                run(self.at(slot, f'summon marker ~ ~ ~ {{Tags:["{CANARY}"]}}'))
-                found = run(self.at(slot, f'execute if entity @e[tag={CANARY},distance=..2]'))
-                run(f'kill @e[tag={CANARY}]')
-                if 'passed' in found.lower():
-                    break
+        rules = ('doMobSpawning false', 'spawn_mobs false', 'doWeatherCycle false',
+                 'advance_weather false', 'randomTickSpeed 0', 'random_tick_speed 0',
+                 'show_advancement_messages false')
+        # The clock still runs as in a real game, so one after another each of these would take a tick. Here it doesn't matter which is first
+        self.server.ask(['gamerule ' + rule for rule in rules])  # the names changed between versions; the unknown ones do nothing
+        corners = [case['slot'] * self.spacing for case in cases]
+        self.server.ask([f'forceload add {x - 16} -16 {x + 31} 31' for x in corners])
+        deadline, left = time.time() + 120, [case['slot'] for case in cases]
+        while left:
+            self.server.ask([self.at(slot, f'summon marker ~ ~ ~ {{Tags:["{CANARY}"]}}') for slot in left])
+            there = {slot: self.at(slot, f'execute if entity @e[tag={CANARY},distance=..2]') for slot in left}
+            said = self.server.ask(there.values())
+            run(f'kill @e[tag={CANARY}]')
+            left = [slot for slot in left if 'passed' not in said[there[slot]].lower()]
+            if left:
                 if time.time() > deadline:
-                    raise ServerError(f'the ground of case {slot} never loaded')
+                    raise ServerError(f'the ground of case {left[0]} never loaded')
                 time.sleep(0.1)
         for case in cases:
             self.do(case, 'before')
@@ -425,6 +442,10 @@ class Player:
             if self.with_mod:
                 for made in self.files(self.script['files'][command.split(None, 1)[1]]):
                     (self.server.folder / made).unlink(missing_ok=True)
+        elif command.startswith('!settings '):
+            _, mod, way = command.split(None, 2)
+            if self.with_mod:
+                odd_settings.change(self.server.folder, mod, way, self.settings)
         elif command == '!reload':
             self.reload()
         elif command.startswith('!'):
@@ -439,6 +460,8 @@ class Player:
                     self.never_ended.add((slot, name, number))
             else:
                 answer = self.server.run(self.at(slot, noting(slot, name, number, told)))
+            if command.startswith(('op ', 'deop ')):
+                self.server.look_again()
             if any(bad in answer for bad in REFUSED):
                 raise ScriptError(f'{self.server.engine} refused {command!r}: {answer}')
 
@@ -473,6 +496,8 @@ class Player:
             for number, command in enumerate(commands):
                 state = noted.get(f'{name}_{number}')
                 if state == 0 and command.startswith('gamerule '):  # Horizon says so when the rule was set to that already, Java doesn't
+                    continue
+                if state is None and 'by_chance' in case:
                     continue
                 if not command.startswith('!') and state != 1:
                     out[f'{name} {number + 1}: {in_words(command)}'] = 'never ran' if state is None else 'did not work'
@@ -516,7 +541,7 @@ class Player:
         questions = self.things(self.kinds(batch), True)
         found = self.found(questions, self.server.ask(questions.values()))
         slots = {play['slot'] for play in batch}
-        self.over, self.now = (self.over | self.now) - slots, slots
+        self.over, self.now, self.read_last = (self.over | self.now) - slots, slots, set()
         self.strays = {tuple(e['UUID']) for some in found.values() for e in some if self.slot_of(e) not in slots}
 
     def slot_of(self, entity):
@@ -531,13 +556,19 @@ class Player:
             looking = [play['slot'] for play in batch if kind in self.kinds([play])]
             for entity in some:
                 slot = self.slot_of(entity)
+                lies = entity['Item'].get('id') if isinstance(entity.get('Item'), dict) else None
+                if lies in FROM_ANIMALS and not any(word in str(play['case']) for play in batch for word in (lies, *FROM_ANIMALS[lies])):
+                    continue
+                if slot in self.over and entity['UUID'][0] != 0x7717:
+                    # Who leaves lets things fall, and a region that lags behind does that after all was cleared. And land that isn't loaded can't
+                    # be looked at, so what an earlier situation left there turns up later
+                    continue
                 if entity['in'] != DIMENSIONS[0] and entity['UUID'][0] != 0x7717:
-                    # Land that isn't loaded can't be looked at, so what an earlier situation left there turns up later
-                    lies = entity['Item'].get('id') if isinstance(entity.get('Item'), dict) else None
-                    if slot in self.over or lies in FROM_THE_LAND and not any(lies in str(play['case']) for play in batch):
+                    if lies in FROM_THE_LAND and not any(lies in str(play['case']) for play in batch):
                         continue
                 if slot not in own:
-                    if entity['UUID'][0] == 0x7717 or tuple(entity['UUID']) in self.strays:
+                    # Its own situation isn't read at this tick: what lies there isn't lost, so it's nobody else's
+                    if slot in self.now - self.read_last or entity['UUID'][0] == 0x7717 or tuple(entity['UUID']) in self.strays:
                         continue
                     slot = min(looking, key=lambda s: abs(s - slot))
                 near.setdefault((slot, kind), []).append(entity)
@@ -576,13 +607,27 @@ class Player:
         things = self.things(self.kinds(batch), False) | self.things(self.kinds(last), True)
         own = {play['slot']: self.questions(play, play in last) for play in batch}
         together = [play for play in batch if only_ask(play['watch'])]
-        said = self.server.ask([*things.values(), *(q for play in together for q in own[play['slot']].values())])
-        answers = {play['slot']: {what: said[question] if play in together else self.server.run(question)
-                                  for what, question in own[play['slot']].items()} for play in batch}
+
+        def asked():
+            said = self.server.ask([*things.values(), *(q for play in together for q in own[play['slot']].values())])
+            return said, {play['slot']: {what: said[question] if play in together else self.server.run(question)
+                                         for what, question in own[play['slot']].items()} for play in batch}
+
+        def lying(said, answers):
+            """Every item there is, on the ground and on players."""
+            return count_items([self.found(things, said), *(self.players.held(answer) for some in answers.values() for (what, _), answer in some.items() if what == 'person')], {})
+        said, answers = asked()
+        # While the clock runs, a player can pick something up between two of these questions: then it lies there and is in the bag too
+        for _ in range(4 if self.running and last else 0):
+            before, (said, answers) = lying(said, answers), asked()
+            if lying(said, answers) == before:
+                break
+        ground = self.ground([play for play in last if any(kind == 'land' for kind, _ in play['watch'])])
         found = self.found(things, said)
         near = self.share_out(batch, found)
         # What a situation leaves on its own ground isn't its neighbour's once it's over
         ended = {play['slot'] for play in last}
+        self.read_last = self.read_last | ended
         self.strays |= {tuple(e['UUID']) for some in found.values() for e in some if self.slot_of(e) in ended}
         for play in batch:
             slot, out, heard = play['slot'], {}, answers[play['slot']]
@@ -603,6 +648,11 @@ class Player:
                         out['items in an open menu'] = opened
                 elif kind == 'player':
                     out[f'{kind} {rest}'] = self.players.kept(slot, rest, heard['person', rest])
+                elif kind == 'settings':
+                    out |= {f'settings {file}': lines for file, lines in odd_settings.said(self.server.folder, rest).items()}
+                elif kind == 'land':
+                    if play in last:
+                        out[f'land {rest}'] = ground[slot, rest]
                 elif kind != 'command':
                     out[f'{kind} {rest}'] = self.players.read(slot, kind, rest)
                 else:
@@ -613,7 +663,16 @@ class Player:
                         out[f'command {rest_filled}'] = {'about': int(left[1]), 'within': FIRE[timer]}
             if play in last and (not_well := self.ended(play['case']) if self.server.regions else self.worked(play['case'], heard['worked', ''])):
                 out['commands that did nothing'] = not_well
-            play['readings'].append(masked(out, [m['pattern'] for m in self.script.get('mask', [])]))
+            play['readings'].append(masked(out, [(m['pattern'], m.get('to', '')) for m in self.script.get('mask', [])]))
+
+    def ground(self, plays):
+        """{(slot, size): every block there}, for the situations that watch `land`."""
+        spots = {}
+        for play in plays:
+            x, y, z = (int(at // 1) for at in self.middle(play['slot']))
+            spots |= {(play['slot'], rest): (x, y, z, *land.size(rest)) for kind, rest in play['watch'] if kind == 'land'}
+        found = land.read(self.server, list(dict.fromkeys(spots.values()))) if spots else {}
+        return {who: found[spot] for who, spot in spots.items()}
 
     @staticmethod
     def named(slot, entities, labels):
@@ -664,11 +723,34 @@ class Player:
                     self.do(play['case'], f'tick{tick}')
             self.read_all([play for play in batch if tick <= play['case']['ticks'] and tick in play['case'].get('read', [tick])],
                           [play for play in batch if tick == play['case']['ticks']])
-        for play in batch:
-            self.server.run(self.at(play['slot'], 'kill @e[type=!player,distance=..31]'))
-        self.players.leave({play['slot'] for play in batch})
+            if 'after_reading' in script:  # someone may have seen enough, see Enough
+                script['after_reading'](batch)
+        self.clear(batch, 31)
         return {play['case']['name']: {'readings': play['readings']} for play in batch}
 
+    def ages(self):
+        """How many ticks the ground of each situation has had."""
+        return [int(age) for age in re.findall(r'entity data: (-?\d+)', self.server.run(f'execute as @e[type={CLOCK},tag=twin_clock] run data get entity @s Age'))]
+
+    def caught_up(self, ticks):
+        """Waits until the ground of every situation has had so many ticks. On a busy computer one region lags behind the others, and then
+        a machine there looks as if it did less than in Java. A cloud counts for its own region. One that is gone counts for nobody."""
+        end = time.time() + PATIENCE
+        while self.server.regions and time.time() < end:
+            if all(age >= ticks for age in self.ages()):
+                return
+            time.sleep(0.05)
+
+    def clear(self, batch, far):
+        """Who played leaves, and then everything goes that lies there, so also what they let fall while they left."""
+        slots = {play['slot'] for play in batch}
+        if any(slot in slots for slot, _ in self.players.bots):
+            self.players.leave(slots)
+            self.server.turns(2)
+            if self.server.regions:
+                self.caught_up(max(self.ages(), default=0) + 2)
+        for slot in sorted(slots):
+            self.server.run(self.at(slot, f'kill @e[type=!player,distance=..{far}]'))
 
     def play_reopening(self, batch):
         """Plays the batch, but saves, stops and starts the server when every case is halfway, and reads it
@@ -724,6 +806,7 @@ class Player:
             self.server.step()
         for slot, label in here:
             self.players.join(slot, label, None)
+        self.players.say_where()
         self.players.everyone_quiet()
 
     def play_running(self, batch):
@@ -774,13 +857,20 @@ class Player:
             time.sleep(1.5)  # the first regions form
             self.players.everyone_quiet()
             until_regions(lambda split, joined: split or joined)
+            since = self.server.game_time()
             for play in batch:
                 self.do(play['case'], 'do')
+            if self.server.regions:
+                self.server.run(f'kill @e[type={CLOCK},tag=twin_clock]')
+                for play in batch:
+                    self.server.run(self.at(play['slot'], f'summon {CLOCK} ~ ~60 ~ {{Tags:["twin_clock"],Radius:1f,Duration:999999,WaitTime:999998,Age:0}}'))
             begin, last = self.server.game_time(), max(play['case']['ticks'] for play in batch)
             stretch = max(1, LASTS / last)
             for tick in sorted({at for play in batch for at in play['later']} | {last}):
                 while self.server.game_time() < begin + tick * stretch:
                     time.sleep(0.02)
+                if tick == last:  # asking takes some ticks itself
+                    self.caught_up(tick * stretch)
                 for play in batch:
                     self.do(play['case'], f'tick{tick}')
             until_regions(lambda split, joined: split and joined)
@@ -805,12 +895,21 @@ class Player:
         restless = {play['slot'] for play in batch if not calm(play)}
         for play in batch:
             play['readings'] = play['readings'][-1:]
+        ticks = self.server.game_time() - since
+        if late := max(play['case'].get('late', 0) for play in batch) if self.server.engine != 'Horizon' else 0:
+            goal = self.server.game_time() + late
+            self.server.run(f'tick sprint {late}')
+            end = time.time() + PATIENCE
+            while self.server.game_time() < goal and time.time() < end:
+                time.sleep(0.1)
+            self.read_all(batch, batch)
+            for play in batch:
+                play['long after'] = play['readings'].pop()
         self.all_there()
-        for play in batch:
-            self.server.run(self.at(play['slot'], 'kill @e[type=!player,distance=..99]'))
+        self.clear(batch, 99)
         self.players.leave({slot for slot, _ in self.players.bots})
         self.players.bots.clear()
-        return {play['case']['name']: {'readings': play['readings'], 'on the way': on_the_way[play['slot']], **({'restless': True} if play['slot'] in restless else {}),
+        return {play['case']['name']: {'readings': play['readings'], 'on the way': on_the_way[play['slot']], 'ticks': ticks, **({'later': play['long after']} if 'long after' in play else {}), **({'restless': True} if play['slot'] in restless else {}),
                                        **({'regions': True} if self.server.regions else {})} for play in batch}
 
 
@@ -852,21 +951,37 @@ def started(server):
         server.__exit__(None, None, None)
 
 
-def play_world(script, cases, name, make_server, with_mod, folder):
-    """The cases of one world, on a server of its own."""
-    out, world = {}, script['worlds'][name]
+class Enough(Exception):
+    """Ends a play before its time, because the answer is known already: raised by `after_reading` in a script. Everything until then was
+    played as always, with the same neighbours on the same ground."""
+
+
+def world_of(script, folder):
+    """The world that was played in a folder with this name, which can hold only a part of it, see cut.lanes."""
+    return folder if folder in script['worlds'] else cut.read(folder)[0]
+
+
+def play_world(*args, **kwargs):
+    """The cases of one world, see play_here, in a program of its own."""
+    return apart.run(play_here, *args, **kwargs)
+
+
+def play_here(script, cases, name, make_server, with_mod, folder, part=None):
+    """The cases of one world, on a server of its own. `part` is the folder's name when others play the rest of that world beside it."""
+    out, world, folder = {}, script['worlds'][name], folder / (part or name)
     chosen = [c for c in cases if c['world'] == name]
     world = {**world, 'packs': {**world.get('packs', {}), 'twinlist': command_lists(chosen, FAR if script.get('running') is True else SPACING, script.get('running') is True)}}
-    with started(make_server(world, with_mod, folder / name)) as server:
+    with started(make_server(world, with_mod, folder)) as server:
         player = Player(server, world, with_mod, script.get('running', False))
         together = [c for c in chosen if not c.get('alone')]
         alone = [[c] for c in chosen if c.get('alone')]
         player.ready(script, together + [c for group in alone for c in group])
         for group in filter(None, cut.batches(chosen) if player.running else [together, *alone]):
             out |= player.play(script, group)
-    (folder / name / 'took').write_text(f'{time.time() - server.began:.0f}')  # seconds, see tools/workshop/split.py
+    if not part:
+        (folder / 'took').write_text(f'{time.time() - server.began:.0f}')  # seconds, see tools/workshop/split.py
     for made in ('world', '.horizon-cache'):  # hundreds of played worlds would fill the disk; what was read is in `out`
-        shutil.rmtree(folder / name / made, ignore_errors=True)
+        shutil.rmtree(folder / made, ignore_errors=True)
     return out
 
 
@@ -877,20 +992,36 @@ def play_sets(script, cases, sets, at_once=6, go_on=False, few=(), waiting=(), r
     that stops with an error only costs its own cases, which then have an `error`. Java's worlds get a
     second try, with nothing beside them: a busy computer makes Java throw its players out. The sets in `few` only play
     the situations where chance decides. Those in `waiting` pause most of the time, so they have a queue of their own beside the others.
-    `recorded` knows what the games without our mod said in an earlier run, see recorded.py."""
-    def play(able, world, how, where, one=None):
+    `recorded` knows what the games without our mod said in an earlier run, see recorded.py. With the clock running several servers share
+    a big world, see cut.lanes: in its own folder there is then only how long all of them took."""
+    began, adding = {}, threading.Lock()
+
+    def play_part(able, world, how, where, one, part):
+        """One of the parts that are played beside each other."""
+        place = how[2] / world
+        with where:
+            with adding:
+                since = began.setdefault(place, time.time())
+            try:
+                return play(able, world, how, contextlib.nullcontext(), one, part)
+            finally:
+                with adding:
+                    place.mkdir(parents=True, exist_ok=True)
+                    (place / 'took').write_text(f'{time.time() - since:.0f}')
+
+    def play(able, world, how, where, one=None, part=None):
         try:
-            if recorded and one and (said := recorded.find(one, able, world, how[2] / world)) is not None:
+            if recorded and one and (said := recorded.find(one, able, world, how[2] / (part or world))) is not None:
                 return said
             with where:
-                said = play_world(script, able, world, *how)
+                said = play_world(script, able, world, *how, **({'part': part} if part else {}))
             if recorded and one:
-                recorded.keep(one, able, world, how[2] / world, said)
+                recorded.keep(one, able, world, how[2] / (part or world), said)
             return said
         except (RuntimeError, ValueError, OSError) as error:  # ours are all one of these
             if not go_on:
                 raise
-            place = how[2] / world
+            place = how[2] / (part or world)
             died = [*crashes(place.parent), *ways_of_ending(place)] if place.exists() else []
             if (text := script['worlds'][world].get('stops_because', {}).get('java' if one and one.startswith('java') else 'ours')) and how[1]:
                 logs = '\n'.join(log.read_text(errors='replace') for log in (place / 'twin-server.log', place / 'logs/latest.log') if log.exists())
@@ -901,7 +1032,7 @@ def play_sets(script, cases, sets, at_once=6, go_on=False, few=(), waiting=(), r
     def empty(world, how):
         return play([], world, how, room.place('server'), 'port_plain')
 
-    with ThreadPoolExecutor(at_once) as busy, ThreadPoolExecutor(at_once) as beside:
+    with ThreadPoolExecutor(at_once) as busy, ThreadPoolExecutor(room.PLACES['pausing']) as beside:
         jobs = []
         for one, how in sets.items():
             pool = beside if one in waiting else busy
@@ -909,7 +1040,13 @@ def play_sets(script, cases, sets, at_once=6, go_on=False, few=(), waiting=(), r
             able = [c for c in cases if (how[1] or c['plain']) and (one not in few or 'cannot_tell' in c)]
             used = [world for world in script['worlds'] if any(c['world'] == world for c in able)]
             kind = 'pausing' if one in waiting else 'server'
-            jobs += [(one, pool.submit(play, able, world, how, room.place(kind), one)) for world in used]
+            several = script.get('running') is True and how[1]
+            for world in used:
+                parts = cut.lanes([c for c in able if c['world'] == world], cut.JAVAS_LANE if one.startswith('java') else cut.LANE) if several else ()
+                if len(parts) < 2:
+                    jobs.append((one, pool.submit(play, able, world, how, room.place(kind), one)))
+                jobs += [(one, pool.submit(play_part, own, world, how, room.place(kind), one, cut.named(world, n, len(parts))))
+                         for n, own in enumerate(parts, 1) if len(parts) > 1]
             if one == 'port_plain':  # its log still says what Horizon always complains about, which is something else on another ground
                 grounds = {json.dumps(script['worlds'][c['world']].get('properties', {}), sort_keys=True): c['world'] for c in reversed(cases)}
                 seen = {json.dumps(script['worlds'][world].get('properties', {}), sort_keys=True) for world in used}
@@ -996,7 +1133,7 @@ def refused(readings, spoils=()):
 
 
 # The two games say in words of their own that they don't know something
-NOT_KNOWN = re.compile(r"Unknown |Can't find element|Can't get value|Can't resolve|<--\[HERE\]")
+NOT_KNOWN = re.compile(r"Unknown |recipe\.notFound|Can't find element|Can't get value|Can't resolve|<--\[HERE\]")
 
 
 def while_spoiled(port, java, spoils, keeps_old):
@@ -1044,6 +1181,23 @@ def stopped_alike(why, runs, decided):
     return {'verdict': 'same', 'why': f'the original stops and ours goes on, as decided ({why["row"]})'}
 
 
+def as_read(one, reading):
+    """A wanted difference with the names as they are in the readings: `@@Anna@@` was filled in there before the game was asked."""
+    names, seen = one['watch'].split('@@')[1::2], {}
+    if not names:
+        return one
+    pattern = ''.join(re.escape(part) if i % 2 == 0 else f'(?P<n{names.index(part)}>.+?)' if names.index(part) == i // 2 else f'(?P=n{names.index(part)})'
+                      for i, part in enumerate(one['watch'].split('@@')))
+    for watch in reading:
+        if found := re.fullmatch(pattern, watch):
+            seen = {f'@@{name}@@': found[f'n{names.index(name)}'] for name in names}
+            port = one['port']
+            for name, filled in seen.items():
+                port = port.replace(name, filled) if isinstance(port, str) else port
+            return one | {'watch': watch, 'port': port}
+    return one
+
+
 def judge(case, runs, ignore, tolerance, running=False, decided=None, mod=None):
     """One case's verdict from all its runs. Anything uncertain is never called the same. A difference that the script calls
     wanted only passes when its row is in `decided`, {row of PORT.md: the owner's decision}.
@@ -1068,6 +1222,7 @@ def judge(case, runs, ignore, tolerance, running=False, decided=None, mod=None):
     if case.get('spoils'):
         port = while_spoiled(port, java[0], case['spoils'], 'keeps_old' in case)
     # A difference made on purpose has to be exactly the one that is written down
+    case = case | {'on_purpose': [as_read(one, port[-1]) for one in case.get('on_purpose', [])]}
     wanted = [{**d, 'java': next((java[0][i][d['watch']] for i, now in enumerate(port[:len(java[0])])
                                   if now.get(d['watch']) == d['port'] != java[0][i].get(d['watch'])), None)} for d in case.get('on_purpose', [])]
     wanted, decided = [d for d in wanted if d['java'] is not None], decided or {}
@@ -1127,6 +1282,11 @@ def judge(case, runs, ignore, tolerance, running=False, decided=None, mod=None):
                           'why': f'Java differs from itself, but in none of its {len(java)} plays the same is left at the end as in ours'}
         what, one, other = (unsteady['at_first'] or [('?', '?', '?')])[0]
         return out | {'verdict': 'cannot tell', 'why': f'Java differs from itself. {what}: once {str(one)[:300]!r}, once {str(other)[:300]!r}', 'compare': unsteady, 'chance': True}
+    if running is True and (slow := next((one for one in runs['java'] if one and 'later' in one), None)):
+        # A slow computer is read later. What Java itself has changed by then may be as at its first reading or as at its second
+        early, later = slow['readings'][-1], slow['later']
+        port = [*port[:-1], {what: early[what] if what in early and what in later and against([{what: early[what]}], [{what: later[what]}])['first'] is not None
+                             and against([{what: later[what]}], [{what: found}])['first'] is None else found for what, found in port[-1].items()}]
     result = against(java[0], port)
     plain = against(runs['java_plain']['readings'], runs['port_plain']['readings']) if case.get('plain', True) else NOT_PLAYED
     out |= {'compare': result, 'plain': plain}
@@ -1150,6 +1310,12 @@ def judge(case, runs, ignore, tolerance, running=False, decided=None, mod=None):
 # A build with pauses at what regions share spends most of a long tick waiting. Horizon tells of a tick after 5 seconds, and again
 # every 5 seconds, so one that is really stuck says more than this
 PAUSED = re.compile(r'region \d+ near chunk \S+ has ticked for [5-9]\.\d s ')
+
+
+def without_the_stops(lines, worlds):
+    """The lines without those of a world where ours has to stop with an error, as `stops_because` says: that situation itself looks whether it does."""
+    stops = tuple(name + end for name, world in worlds.items() if 'ours' in world.get('stops_because', {}) for end in (': ', ' ('))
+    return [line for line in lines if not line.startswith(stops)]
 
 
 def without_pauses(lines):
@@ -1235,7 +1401,7 @@ def other_mode(case):
 def tool_version():
     """Changes with anything that decides what a server is told and how it is read."""
     here = Path(__file__).parent
-    names = ('twin.py', 'cut.py', 'recorded.py', 'players.py', 'messages.py', 'bot.py', 'rcon.py', 'servers.py', 'snbt.py')
+    names = ('twin.py', 'apart.py', 'cut.py', 'recorded.py', 'players.py', 'messages.py', 'bot.py', 'rcon.py', 'servers.py', 'snbt.py', 'until.py', 'land.py', 'old_world.py')
     return hashlib.sha256(b''.join((here / name).read_bytes() for name in names)).hexdigest()
 
 
@@ -1293,6 +1459,70 @@ def conclude(results, left_out, lines, quiet):
             'unsure': [f'{r["name"]}: {r["why"]}' for r in results
                        if r['verdict'] not in ('same', 'same end', 'different') and r not in known],
             'known': {r['name']: r['known'] for r in known}, 'left_out': left_out, 'log': lines, 'proves_nothing': quiet}
+
+
+def broke_off(runs, case):
+    """Whether our side of a case stopped with an error, without a sign that our server broke down: then it's trouble of this computer or of the test."""
+    sides = runs['port'] if isinstance(runs['port'], list) else [runs['port']]
+    return any('error' in said and 'died' not in said and 'because' not in said for said in (side.get(case['name'], {}) for side in sides))
+
+
+def how_late(runs, cases, world):
+    """How many ticks later than Java ours was read at most, with the clock running. A computer that is slow because of planted pauses needs
+    thousands, and by then a furnace has burned out. Java then goes on for as long in the second look, and shows that too."""
+    def ticks(one):
+        return [said['ticks'] for c in cases if c['world'] == world and 'ticks' in (said := one.get(c['name'], {}))]
+    ours = [n for one in (runs['port'] if isinstance(runs['port'], list) else [runs['port']]) for n in ticks(one)]
+    late = max(ours, default=0) - min(ticks(runs['java'][0]), default=0)
+    return min(LATER, -(-late // 500) * 500) if late > 100 else 0
+
+
+def second_look(script, cases, runs, unclear, java_runs, java, horizon, out, earlier):
+    """Most situations are the same the first time, and then one play of each game says it all. Where ours isn't like Java, both play that world
+    once more: Java, because by chance it may differ from itself, and ours, to know who is to blame, see `blamed`."""
+    worlds = {c['world'] for c in unclear}
+    own = [c | {'late': late} if (late := how_late(runs, cases, c['world'])) else c for c in cases if c['world'] in worlds]
+    print(f'Not the same the first time in {", ".join(sorted(worlds))}, so that is played once more', flush=True)
+    sets = {f'java-{n + 1}': (java, True, out / f'java-{n + 1}' / 'second look') for n in range(1, java_runs)
+            if any(c['name'] not in (runs['java'][n] if n < len(runs['java']) else {}) for c in own)}
+    if script.get('running') is not True:  # with the clock running it was played several times already
+        sets['again'] = horizon, True, out / 'port-again'
+    said = play_sets(script, own, sets, go_on=True, recorded=earlier)
+    for name, one in said.items():
+        if name == 'again':
+            runs['again'] = one
+            for c in own:  # nothing was said the first time
+                if broke_off(runs, c) and 'error' not in one.get(c['name'], {'error': ''}):
+                    print(f'{c["name"]}: its first play broke off, the second one counts: {runs["port"][c["name"]]["error"][-200:]}', flush=True)
+                    runs['port'][c['name']] = one[c['name']]
+        else:
+            number = int(name.partition('-')[2])
+            while len(runs['java']) < number:
+                runs['java'].append({})
+            runs['java'][number - 1] = one | runs['java'][number - 1]
+    play_java_again(script, own, runs['java'][:java_runs], java, out, earlier)
+
+
+def judge_or_say(case, *others):
+    """As `judge`. Where a game left out an answer there's nothing to compare, and the other situations still get their verdict."""
+    try:
+        return judge(case, *others)
+    except (KeyError, IndexError, TypeError) as error:
+        return {'name': case['name'], 'verdict': 'not played', 'why': f'an answer of a game is missing: {error!r}', 'java_end': None, 'port_end': None, 'wanted': []}
+
+
+def blamed(result, script, case, runs, decided):
+    """A verdict with who is to blame for it. Twice the same is our mod. What differed from Java once, and the other time didn't, can't be told:
+    the test read at a wrong moment, or our mod has a bug that comes and goes. It never counts as good, and somebody has to look."""
+    again = json.loads(json.dumps(runs.get('again', {}).get(case['name'])))
+    if result['verdict'] != 'different' or not again or 'error' in again or isinstance(runs['port'], list) or 'died' in runs['port'][case['name']]:
+        return result  # a server that broke down once is bad enough
+    sides = {'java': [r.get(case['name']) for r in runs['java']], 'port': again, 'java_plain': runs['java_plain'].get(case['name']), 'port_plain': runs['port_plain'].get(case['name'])}
+    second = judge(case, json.loads(json.dumps(sides)), script.get('ignore', []), script.get('tolerance', 0.0), script.get('running', False), decided, script.get('mod'))
+    if second['verdict'] in ('same', 'same end'):
+        return result | {'verdict': 'cannot tell', 'why': 'ours was different once and like Java the second time. The test reads it at a wrong moment, or our mod has '
+                                                          f'a bug that comes and goes. The first time: {result["why"]}'}
+    return result | {'why': f'{result["why"]}. Ours said so twice, so it\'s no chance'}
 
 
 def play_java_again(script, cases, plays, java, out, earlier):
@@ -1362,20 +1592,25 @@ def run(script, setup, out, only=(), java_runs=2, reuse=None, port_runs=1, decid
         again = {} if old['played'].get('threads') == played['threads'] else {'port_plain': sets['port_plain']}
         runs = {**old, **(late or play_sets(script, cases, ports | again, go_on=True, waiting=waiting, recorded=earlier)), 'played': played}
     else:
-        runs = play_sets(script, cases, sets, go_on=True, waiting=waiting, recorded=earlier, few=[name for name in sets if re.fullmatch(r'java-\d+', name)][java_runs:])
+        runs = play_sets(script, cases, sets, go_on=True, waiting=waiting, recorded=earlier, few=[name for name in sets if re.fullmatch(r'java-\d+', name)][1:])
         runs['java'] = [runs.pop(name) for name in sets if re.fullmatch(r'java-\d+', name)]
-        play_java_again(script, cases, runs['java'][:java_runs], java, out, earlier)
         runs['played'] = played
     if port_runs > 1:
         runs['port'] = [runs.pop(name) for name in ports]
+
+    def judged():
+        """The same whether just played or read back with `reuse`."""
+        sides = {k: v for k, v in json.loads(json.dumps(runs)).items() if k not in ('played', 'again')}
+        return [judge_or_say(case, {k: [r.get(case['name']) for r in v] if isinstance(v, list) else v.get(case['name']) for k, v in sides.items()},
+                      script.get('ignore', []), script.get('tolerance', 0.0), script.get('running', False), decided, script.get('mod')) for case in cases]
+    results = judged()
+    if unclear := [c for r, c in zip(results, cases) if r['verdict'] == 'different' or r['verdict'] == 'cannot tell' and 'cannot_tell' not in c or broke_off(runs, c)]:
+        second_look(script, cases, runs, unclear, java_runs, java, horizon, out, earlier)
+        results = [blamed(r, script, c, runs, decided) for r, c in zip(judged(), cases)]
     if any('error' in case and 'because' not in case for side in ('java', 'java_plain', 'port_plain')
            for one in (runs[side] if side == 'java' else [runs[side]]) for case in one.values()):
         runs['played'] = {}  # so that nobody reuses it
-    runs = json.loads(json.dumps(runs))  # the same whether just played or read back with --reuse
     (out / 'runs.json').write_text(json.dumps(runs))
-    results = [judge(case, {k: [r.get(case['name']) for r in v] if isinstance(v, list) else v.get(case['name'])
-                            for k, v in runs.items() if k != 'played'},
-                     script.get('ignore', []), script.get('tolerance', 0.0), script.get('running', False), decided, script.get('mod')) for case in cases]
     # The reason in the script is about chance and what the games do by themselves, so it excuses nothing else
     results = [r | ({'known': c['cannot_tell']} if 'cannot_tell' in c and r.get('chance') else {}) for r, c in zip(results, cases)]
     if earlier:
@@ -1552,8 +1787,13 @@ def main():
     if args.reopen and (args.running or args.threads != 'off'):
         parser.error('--reopen plays with the clock stopped, on one thread')
     decided = dict(one.split('=', 1) for one in args.decided)
+    if args.world and left_out and not script['case']:  # each has its written reason, so there's nothing to say about our mod
+        (out / 'result.json').write_text('[]')
+        (out / 'summary.json').write_text(json.dumps(conclude([], left_out, [], []) | {'conclusion': 'pass', 'listed': listed(script, [], left_out, [], decided)}, indent=1))
+        print('\n'.join(f'NOT PLAYED    {name}: {why}' for name, why in left_out.items()))
+        return 0
     results = run(script, setup, out, args.only, args.java_runs, args.reuse,
-                  args.port_runs or (PORT_RUNS if script['running'] is True else 1), decided, args.paused and args.paused.resolve(), args.later)
+                  args.port_runs or (script.get('port_runs', PORT_RUNS) if script['running'] is True else 1), decided, args.paused and args.paused.resolve(), args.later)
     (out / 'result.json').write_text(json.dumps(results, indent=1))
     print(report(results))
     for name, why in left_out.items():
@@ -1561,14 +1801,15 @@ def main():
     plain, java = (out if (out / side).exists() else args.reuse.resolve() for side in ('port-plain', 'java-1'))
     lines = sorted({line for port in out.glob('port*') if port.name != 'port-plain'
                     for line in (without_pauses if args.paused and port.name != 'port' else list)(new_complaints(port, plain / 'port-plain', java / 'java-1'))})
+    lines = without_the_stops(lines, script['worlds'])
     # What a script spoils itself is complained about in each game's own words
-    lines = [line for line in unexpected(lines, setup)[0] if not any(name in line for name in script.get('spoils', []))]
+    lines = [line for line in unexpected(lines, setup)[0] if not any(name in line for name in script.get('spoils', [])) and not any(re.search(one['says'], line) for one in script.get('complains', []))]
     quiet = []
     if args.threads == 'regions':
         for log in sorted(out.glob('port*/*/twin-server.log')):
             split, joined = moved(log.read_text(errors='replace'))
             print(f'{log.parent.relative_to(out)}: regions split {split} times and joined {joined} times')
-            stops = 'ours' in script['worlds'].get(log.parent.name, {}).get('stops_because', {})
+            stops = 'ours' in script['worlds'].get(world_of(script, log.parent.name), {}).get('stops_because', {})
             if not (split and joined) and not stops and not log.is_relative_to(out / 'port-plain'):
                 quiet.append(str(log.parent.relative_to(out)))
         if quiet:

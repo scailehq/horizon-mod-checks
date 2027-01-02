@@ -1,0 +1,27 @@
+[package]
+name = "mod-modonomicon"
+version = "0.7.0"
+edition = "2024"
+license = "MIT AND CC-BY-4.0"
+
+[dependencies]
+comrak = { version = "1.5.0", default-features = false }
+# The pinned SDK's API crate, fetched into .horizon/sdk/ by any `cargo horizon-mod` command (the
+# launcher builds against its own copy of the same build).
+finl_unicode = { version = "1.5", default-features = false, features = ["categories"] }
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+miniz_oxide = "0.8"
+serde_json = { version = "1", features = ["preserve_order"] }
+toml_edit = "0.25"
+
+[dev-dependencies]
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api", features = ["testing"] }
+
+# Buttons, screens and answers are made a few at a time: their size costs nothing here, and boxes would only be in the way.
+[lints.clippy]
+large_enum_variant = "allow"
+result_large_err = "allow"
+
+[lints.rust]
+# The launcher adds this one when JEI is there too.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("jei"))'] }

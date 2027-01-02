@@ -1,0 +1,11 @@
+{
+  "template": "minecraft:stick",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:item_model": "modonomicon:leaflet",
+    "minecraft:item_name": {
+      "translate": "item.modonomicon.leaflet"
+    },
+    "!minecraft:cooking_fuel": {}
+  }
+}

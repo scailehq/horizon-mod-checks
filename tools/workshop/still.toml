@@ -1,0 +1,11 @@
+# The checks that all mods share stand still as soon as one mod has used them (map, D192): the twin run, the test players, the planted mistakes,
+# everything in tools/ that more than one mod's result depends on. They have a number, and each result says which one it passed. What passed
+# stays passed, whatever joins main later. When all mods are done, everything plays the newest one once.
+#
+# Do you want something in them changed? Don't. Tell the thread "Build checks that compare our mods with Java": it goes on the list on the map
+# (P2CQ) and in the next test together with the rest. Your own mod's lists, scripts and programs may change at any time.
+#
+# Only when a check gives a wrong answer does that thread repair it, and names in tools/map/not-trusted.toml which mods play which check again.
+test = 2
+# Everything shared, as `python3 tools/workshop/still.py` counts it. test_still.py compares it
+files = "c7a421a4ab4cf329209ebc17016f2fb539e6d2568a7b6aea6f68e6991f90148b"

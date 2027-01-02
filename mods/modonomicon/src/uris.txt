@@ -1,0 +1,296 @@
+	
+a	
+https://example.com	
+https://example.com/a[1]	Illegal character in path at index 21: https://example.com/a[1]
+https://example.com/?a[1]=2	
+https://example.com/#a[1]	
+http:	Expected scheme-specific part at index 5: http:
+http://	Expected authority at index 7: http://
+http:///a	
+:a	Expected scheme name at index 0: :a
+1a:b	Illegal character in scheme name at index 0: 1a:b
+a b:c	Illegal character in scheme name at index 1: a b:c
+mailto:a@b[c	
+https://a[1].com	Illegal character in hostname at index 9: https://a[1].com
+https://[::1]/	
+https://[::1]:80/a	
+https://[::1	Expected closing bracket for IPv6 address at index 12: https://[::1
+https://[]/	Expected closing bracket for IPv6 address at index 9: https://[]/
+https://[1:2]/	IPv6 address too short at index 9: https://[1:2]/
+https://a_b.com/%zz	Malformed escape pair at index 16: https://a_b.com/%zz
+https://a.com/%2	Malformed escape pair at index 14: https://a.com/%2
+https://a.com/é/日本	
+https://a.com/😀 b	Illegal character in path at index 16: https://a.com/😀 b
+https://a@[::1]:x/	Illegal character in port number at index 16: https://a@[::1]:x/
+https://a[@b/	Illegal character in user info at index 9: https://a[@b/
+https://a.b-[/	Illegal character in hostname at index 11: https://a.b-[/
+https://1.2.3.4[/	Illegal character in hostname at index 15: https://1.2.3.4[/
+https://a.1[/	Illegal character in hostname at index 11: https://a.1[/
+//	Expected authority at index 2: //
+//a	
+#a#b	Illegal character in fragment at index 2: #a#b
+?a?b	
+a#	
+x:#	Expected scheme-specific part at index 2: x:#
+x:/	
+https://a.com:99999999999/[	Illegal character in path at index 26: https://a.com:99999999999/[
+https://[::1]:99999999999/	Malformed port number at index 14: https://[::1]:99999999999/
+https://[::1%eth0]/	
+https://[::1%]/	scope id expected: https://[::1%]/
+https://[::1]a/	Expected port number at index 13: https://[::1]a/
+a{b}	Illegal character in path at index 1: a{b}
+https://a.com/|	Illegal character in path at index 14: https://a.com/|
+https://a{b}.com/	Illegal character in authority at index 9: https://a{b}.com/
+https://_http[80::1 	Illegal character in authority at index 13: https://_http[80::1 
+https://%201/-%20	
+https://-	
+https://b1	
+_\😀%41+😀	Illegal character in path at index 1: _\😀%41+😀
+"%4+_#	Illegal character in path at index 0: "%4+_#
+https://%80%20b1:::1#	
+-_//{%4a😀+	Illegal character in path at index 4: -_//{%4a😀+
+https😀%é%20?@	Malformed escape pair at index 7: https😀%é%20?@
+https:///.	
+https://a,???	
+https://{++	Illegal character in authority at index 8: https://{++
+-é://180:{	Illegal character in scheme name at index 0: -é://180:{
+https://+,-	
+{/%4..[https%20	Illegal character in path at index 0: {/%4..[https%20
+%a:_/é,%4	Illegal character in scheme name at index 0: %a:_/é,%4
+https://@/@@%%4https	Malformed escape pair at index 12: https://@/@@%%4https
+https://?]80	
+https://,%20:#//	
+:,a😀	Expected scheme name at index 0: :,a😀
+https://#%4"httpa	Malformed escape pair at index 9: https://#%4"httpa
+%4@+http:é%	Illegal character in scheme name at index 0: %4@+http:é%
+-/https\	Illegal character in path at index 7: -/https\
+_80#%4@	Malformed escape pair at index 4: _80#%4@
+https://%4-:https	Malformed escape pair at index 8: https://%4-:https
+a.	
+https://%4 	Malformed escape pair at index 8: https://%4 
+https://https{:\_//@	Illegal character in authority at index 13: https://https{:\_//@
+:,?.	Expected scheme name at index 0: :,?.
+\: 80//	Illegal character in scheme name at index 0: \: 80//
+{//-[	Illegal character in path at index 0: {//-[
+https://b1\	Illegal character in authority at index 10: https://b1\
+%4//😀	Malformed escape pair at index 0: %4//😀
+:"1-.	Expected scheme name at index 0: :"1-.
+https://_", é	Illegal character in authority at index 9: https://_", é
+.%4"%😀	Malformed escape pair at index 1: .%4"%😀
+https://😀 ::1	Illegal character in authority at index 10: https://😀 ::1
+https://"["_%20😀	Illegal character in authority at index 8: https://"["_%20😀
+https://-%20]1[	Illegal character in hostname at index 8: https://-%20]1[
+-{a///	Illegal character in path at index 1: -{a///
+https://"_	Illegal character in authority at index 8: https://"_
+https://%b1@]https@@a	Illegal character in hostname at index 12: https://%b1@]https@@a
+https:///,##[%	Illegal character in fragment at index 11: https:///,##[%
+https://{	Illegal character in authority at index 8: https://{
+https://%4[1// ::1#	Malformed escape pair at index 8: https://%4[1// ::1#
+https://\//#	Illegal character in authority at index 8: https://\//#
+https://::1.-@%20{80http	Illegal character in authority at index 17: https://::1.-@%20{80http
+https://_::1].]%4ahttps	Illegal character in hostname at index 8: https://_::1].]%4ahttps
+]	Illegal character in path at index 0: ]
+{//?"://	Illegal character in path at index 0: {//?"://
+."ab1%20https_a	Illegal character in path at index 1: ."ab1%20https_a
+[?::1https_?😀	Illegal character in path at index 0: [?::1https_?😀
+https://?180é\@	Illegal character in query at index 13: https://?180é\@
+\@::1]11?b1	Illegal character in scheme name at index 0: \@::1]11?b1
+https:// ///]https	Illegal character in authority at index 8: https:// ///]https
+{##	Illegal character in path at index 0: {##
+,_]%20%20 	Illegal character in path at index 2: ,_]%20%20 
+https://80httpsé.%20%4::11	Malformed escape pair at index 20: https://80httpsé.%20%4::11
+https://#]/%%20.https	Malformed escape pair at index 11: https://#]/%%20.https
+https:///http\%20?	Illegal character in path at index 13: https:///http\%20?
+:	Expected scheme name at index 0: :
+https://@a,%4%%4	Malformed escape pair at index 11: https://@a,%4%%4
+https://:[é	Expected hostname at index 8: https://:[é
+https://%+ab1::1#]	Malformed escape pair at index 8: https://%+ab1::1#]
+https://b1[	Illegal character in hostname at index 10: https://b1[
+https://\1 80%20::1	Illegal character in authority at index 8: https://\1 80%20::1
+https://1%[:80	Malformed escape pair at index 9: https://1%[:80
+https://\_	Illegal character in authority at index 8: https://\_
+]https@"80	Illegal character in path at index 0: ]https@"80
+https://@https%\::1	Malformed escape pair at index 14: https://@https%\::1
+https://+{,{.	Illegal character in authority at index 9: https://+{,{.
+https:////"é1	Illegal character in path at index 10: https:////"é1
+.@[{%20.b1	Illegal character in path at index 2: .@[{%20.b1
+https://::1https[\,:é%	Illegal character in authority at index 16: https://::1https[\,:é%
+::1{/\%	Expected scheme name at index 0: ::1{/\%
+\_,-// \.	Illegal character in path at index 0: \_,-// \.
+"😀,[ab180	Illegal character in path at index 0: "😀,[ab180
+https://é@, +	Illegal character in authority at index 11: https://é@, +
+b180.{%20	Illegal character in path at index 5: b180.{%20
+https://b1,::1%20{a	Illegal character in authority at index 17: https://b1,::1%20{a
+ ,.:%20	Illegal character in scheme name at index 0:  ,.:%20
+https://{?.///	Illegal character in authority at index 8: https://{?.///
+%4é@]%4.%4	Malformed escape pair at index 0: %4é@]%4.%4
+%480::1#80.	Illegal character in scheme name at index 0: %480::1#80.
+a:{httpsé	Illegal character in opaque part at index 2: a:{httpsé
+https://:1"/ 80/::1	Illegal character in authority at index 10: https://:1"/ 80/::1
+https://%4//	Malformed escape pair at index 8: https://%4//
+https://.+.%4%::1{https	Malformed escape pair at index 11: https://.+.%4%::1{https
+https://].	Illegal character in hostname at index 8: https://].
+https://é"1b1 1%20	Illegal character in authority at index 9: https://é"1b1 1%20
+]😀\80::1	Illegal character in scheme name at index 0: ]😀\80::1
+https://? b1+//::1],	Illegal character in query at index 9: https://? b1+//::1],
+::1%@_a?_/	Expected scheme name at index 0: ::1%@_a?_/
+https://80/.😀%4//b1	Malformed escape pair at index 14: https://80/.😀%4//b1
+https://:-%20?%é 	Malformed escape pair at index 14: https://:-%20?%é 
+https://%4%?	Malformed escape pair at index 8: https://%4%?
+https://é::1@%4?/{%20	Malformed escape pair at index 13: https://é::1@%4?/{%20
+https:// ]	Illegal character in authority at index 8: https:// ]
+https://\ ?,]	Illegal character in authority at index 8: https://\ ?,]
+https://:%-.  1[	Malformed escape pair at index 9: https://:%-.  1[
+:é	Expected scheme name at index 0: :é
+@httpsb1:."	Illegal character in scheme name at index 0: @httpsb1:."
+https://::1a1#a%20 	Illegal character in fragment at index 18: https://::1a1#a%20 
+https://b1"%20-80,,1	Illegal character in authority at index 10: https://b1"%20-80,,1
+https://]#	Illegal character in hostname at index 8: https://]#
+https://b1@::1_]_?	Expected hostname at index 11: https://b1@::1_]_?
+@[:,"	Illegal character in scheme name at index 0: @[:,"
+1@:	Illegal character in scheme name at index 0: 1@:
+https:////,?\\-	Illegal character in query at index 12: https:////,?\\-
+_+?http1\%	Illegal character in query at index 8: _+?http1\%
+https://#b1\_https😀	Illegal character in fragment at index 11: https://#b1\_https😀
+https://é::1]:	Illegal character in hostname at index 8: https://é::1]:
+https://],-b1	Illegal character in hostname at index 8: https://],-b1
+1b1::1	Illegal character in scheme name at index 0: 1b1::1
+ é%4"::1::1http:	Illegal character in scheme name at index 0:  é%4"::1::1http:
+80%😀::1	Illegal character in scheme name at index 0: 80%😀::1
+:%20https	Expected scheme name at index 0: :%20https
+https://http80::1[-/b1	Illegal character in port number at index 15: https://http80::1[-/b1
+https://b180[%4[	Illegal character in hostname at index 12: https://b180[%4[
+https://]😀	Illegal character in hostname at index 8: https://]😀
+https://::1[1/	Expected hostname at index 8: https://::1[1/
+# ?%	Illegal character in fragment at index 1: # ?%
+:%20__%20	Expected scheme name at index 0: :%20__%20
+https://b1a?{https//::1-	Illegal character in query at index 12: https://b1a?{https//::1-
+,## ,::1http_	Illegal character in fragment at index 2: ,## ,::1http_
+https://😀https.?{/	Illegal character in query at index 17: https://😀https.?{/
+1😀https_::1	Illegal character in scheme name at index 0: 1😀https_::1
+::1_\é	Expected scheme name at index 0: ::1_\é
+_]::1a	Illegal character in scheme name at index 0: _]::1a
+ 80:é\+	Illegal character in scheme name at index 0:  80:é\+
+https://http😀#https#["	Illegal character in fragment at index 20: https://http😀#https#["
+https://[é-:/	Expected closing bracket for IPv6 address at index 12: https://[é-:/
+[:+	Illegal character in scheme name at index 0: [:+
+%ahttp%20%20,http::1	Illegal character in scheme name at index 0: %ahttp%20%20,http::1
+{😀:,	Illegal character in scheme name at index 0: {😀:,
+:?	Expected scheme name at index 0: :?
+https://http%20]	Illegal character in hostname at index 12: https://http%20]
+https://[]]?,	Expected closing bracket for IPv6 address at index 9: https://[]]?,
+"https:😀\	Illegal character in scheme name at index 0: "https:😀\
+https://?\_a@/	Illegal character in query at index 9: https://?\_a@/
+::1	Expected scheme name at index 0: ::1
+:[+é::1?]@	Expected scheme name at index 0: :[+é::1?]@
+https://:https?"http+/	Illegal character in query at index 15: https://:https?"http+/
+{::1	Illegal character in scheme name at index 0: {::1
+%20b11::1+%4é	Illegal character in scheme name at index 0: %20b11::1+%4é
+https://1https?/\http_	Illegal character in query at index 16: https://1https?/\http_
+https://[[//-::1\	Expected closing bracket for IPv6 address at index 10: https://[[//-::1\
+?[ ?http?@.	Illegal character in query at index 2: ?[ ?http?@.
+@_-##"%20	Illegal character in fragment at index 4: @_-##"%20
+@?+.\	Illegal character in query at index 4: @?+.\
+:_"	Expected scheme name at index 0: :_"
+https://+? %20??%20/	Illegal character in query at index 10: https://+? %20??%20/
+?b1[:@"{	Illegal character in query at index 6: ?b1[:@"{
+https://]/%20.	Illegal character in hostname at index 8: https://]/%20.
+https://https]]b1:@]	Illegal character in user info at index 13: https://https]]b1:@]
+https://]#%4% 	Illegal character in hostname at index 8: https://]#%4% 
+https://#//\{ b1	Illegal character in fragment at index 11: https://#//\{ b1
+/?-\	Illegal character in query at index 3: /?-\
+https://]80[%20//::180	Illegal character in hostname at index 8: https://]80[%20//::180
+@80#b1aa\http	Illegal character in fragment at index 8: @80#b1aa\http
+https://[	Expected closing bracket for IPv6 address at index 9: https://[
+:::1\b1+	Expected scheme name at index 0: :::1\b1+
+?😀/{😀{	Illegal character in query at index 4: ?😀/{😀{
+?-#{\[	Illegal character in fragment at index 3: ?-#{\[
+a::1-:1"	Illegal character in opaque part at index 7: a::1-:1"
+:😀 #]http	Expected scheme name at index 0: :😀 #]http
+https://? aé,/http::1	Illegal character in query at index 9: https://? aé,/http::1
+https://#"	Illegal character in fragment at index 9: https://#"
+:😀	Expected scheme name at index 0: :😀
+https://😀?http\"80_%4	Illegal character in query at index 15: https://😀?http\"80_%4
+https://::1a]_	Expected hostname at index 8: https://::1a]_
+%20?😀80{]#@	Illegal character in query at index 8: %20?😀80{]#@
+#,\é]	Illegal character in fragment at index 2: #,\é]
+https://-[.a[é	Illegal character in hostname at index 8: https://-[.a[é
+https://][	Illegal character in hostname at index 8: https://][
+https://_[::1//.	Illegal character in hostname at index 8: https://_[::1//.
+https://é##. + 80	Illegal character in fragment at index 10: https://é##. + 80
+,80@#_%20http"	Illegal character in fragment at index 13: ,80@#_%20http"
+https://+#. .,	Illegal character in fragment at index 11: https://+#. .,
+https://]@b1	Illegal character in user info at index 8: https://]@b1
+%20#😀?- %	Illegal character in fragment at index 8: %20#😀?- %
+https://http.]http	Illegal character in hostname at index 13: https://http.]http
+a::1 :{::1	Illegal character in opaque part at index 4: a::1 :{::1
+https:////#.#a,	Illegal character in fragment at index 12: https:////#.#a,
+https://]+a/%20\_80	Illegal character in hostname at index 8: https://]+a/%20\_80
+https://,?[{.+	Illegal character in query at index 11: https://,?[{.+
+?"{+,]	Illegal character in query at index 1: ?"{+,]
+#//#b180	Illegal character in fragment at index 3: #//#b180
+https://]:1%20	Illegal character in hostname at index 8: https://]:1%20
+::1"	Expected scheme name at index 0: ::1"
+https://-@:#{	Illegal character in fragment at index 12: https://-@:#{
+https://:[httpb1]a	Expected hostname at index 8: https://:[httpb1]a
+:https{1[@ a	Expected scheme name at index 0: :https{1[@ a
+1@?b1httpshttp/"	Illegal character in query at index 15: 1@?b1httpshttp/"
+https://]http.//+?@"	Illegal character in hostname at index 8: https://]http.//+?@"
+a?,{http.	Illegal character in query at index 3: a?,{http.
+?"//httpsb1	Illegal character in query at index 1: ?"//httpsb1
+::1http%4%4 	Expected scheme name at index 0: ::1http%4%4 
+::1]//[:	Expected scheme name at index 0: ::1]//[:
+:[@:{:	Expected scheme name at index 0: :[@:{:
+https://+]@-	Illegal character in user info at index 9: https://+]@-
+https://#\::1-%4-%{	Illegal character in fragment at index 9: https://#\::1-%4-%{
+https://:http]httpsb1%20	Expected hostname at index 8: https://:http]httpsb1%20
+:[😀http	Expected scheme name at index 0: :[😀http
+://+	Expected scheme name at index 0: ://+
+_?{:80	Illegal character in query at index 2: _?{:80
+https://+?{80%_%::1	Illegal character in query at index 10: https://+?{80%_%::1
+#+/ ,+	Illegal character in fragment at index 3: #+/ ,+
+https://[::1+/]	Expected closing bracket for IPv6 address at index 13: https://[::1+/]
+http#{😀-"	Illegal character in fragment at index 5: http#{😀-"
+//##	Illegal character in fragment at index 3: //##
+#-"	Illegal character in fragment at index 2: #-"
+https://-b1]@é]+	Illegal character in user info at index 11: https://-b1]@é]+
+https://[-/	Expected closing bracket for IPv6 address at index 10: https://[-/
+https://[80	Expected closing bracket for IPv6 address at index 11: https://[80
+https://[/%20@\,//	Expected closing bracket for IPv6 address at index 9: https://[/%20@\,//
+https://:_[https	Expected hostname at index 8: https://:_[https
+https://[😀	Expected closing bracket for IPv6 address at index 11: https://[😀
+https://[-é+#?[\	Expected closing bracket for IPv6 address at index 12: https://[-é+#?[\
+https://[//	Expected closing bracket for IPv6 address at index 9: https://[//
+https://[:/\http,::1	Expected closing bracket for IPv6 address at index 10: https://[:/\http,::1
+https://[.1http	Expected closing bracket for IPv6 address at index 15: https://[.1http
+https://::1:].	Expected hostname at index 8: https://::1:].
+https://[.	Expected closing bracket for IPv6 address at index 10: https://[.
+https://b1]]@.a	Illegal character in user info at index 10: https://b1]]@.a
+https://[@#\[a@+	Illegal character in user info at index 8: https://[@#\[a@+
+https://[https%20,#b1	Expected closing bracket for IPv6 address at index 18: https://[https%20,#b1
+//:[//+a%	Expected hostname at index 2: //:[//+a%
+https://a]80.@-	Illegal character in user info at index 9: https://a]80.@-
+https:b1,😀{"	Illegal character in opaque part at index 11: https:b1,😀{"
+https://😀httphttp-[@//	Illegal character in user info at index 19: https://😀httphttp-[@//
+https://[https[80+😀	Expected closing bracket for IPv6 address at index 20: https://[https[80+😀
+https://[aa1	Expected closing bracket for IPv6 address at index 12: https://[aa1
+https://[_	Expected closing bracket for IPv6 address at index 10: https://[_
+https://[%20@	Illegal character in user info at index 8: https://[%20@
+https://[//1 	Expected closing bracket for IPv6 address at index 9: https://[//1 
+a::1 	Illegal character in opaque part at index 4: a::1 
+https://[%::1	Expected closing bracket for IPv6 address at index 13: https://[%::1
+https://[a80/?:,	Expected closing bracket for IPv6 address at index 12: https://[a80/?:,
+http:-+"]	Illegal character in opaque part at index 7: http:-+"]
+https://[]	Expected closing bracket for IPv6 address at index 9: https://[]
+https://é:%20[[b1.@	Illegal character in user info at index 13: https://é:%20[[b1.@
+https://::1b1].😀_	Expected hostname at index 8: https://::1b1].😀_
+https://[1+1+80😀	Expected closing bracket for IPv6 address at index 17: https://[1+1+80😀
+https://b1::1-[[	Illegal character in port number at index 11: https://b1::1-[[
+//[b1-]@?_	Illegal character in user info at index 2: //[b1-]@?_
+https://:80[,	Expected hostname at index 8: https://:80[,
+https://::1]//https:%20{https	Expected hostname at index 8: https://::1]//https:%20{https
+https://:]é	Expected hostname at index 8: https://:]é
+b1:	Expected scheme-specific part at index 3: b1:
+https://8080@:,[	Expected hostname at index 13: https://8080@:,[
+https:	Expected scheme-specific part at index 6: https:
+https://:[	Expected hostname at index 8: https://:[

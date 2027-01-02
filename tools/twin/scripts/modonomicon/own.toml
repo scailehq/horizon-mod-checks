@@ -1,0 +1,33 @@
+# Settings that no server test can play: all eight are only read by the player's own window. See tools/twin/README.md and docs/checks.md.
+
+[[setting]]
+name = "enableSmoothZoom"
+why = "only the player's own window reads it: how the map of a category zooms (B9). Looked at in the real game beside Java"
+
+[[setting]]
+name = "storeLastOpenPageWhenClosingEntry"
+why = "only the player's own window reads it: which page of an entry opens next time (B8). Looked at in the real game beside Java"
+
+[[setting]]
+name = "showResearchToasts"
+why = "only the player's own window reads it: whether the player's own game shows pop-ups for research (B26). The server sends them all the same. Looked at in the real game beside Java"
+
+[[setting]]
+name = "fontFallbackLocales"
+why = "only the player's own window reads it: in which languages a book uses the game's own letters (B6). Looked at in the real game beside Java"
+
+[[setting]]
+name = "pauseGameWhenOpen"
+why = "only the player's own window reads it: whether the game stands still behind a book, only for who plays alone (B8). Looked at in the real game beside Java"
+
+[[setting]]
+name = "showRecipeLookupHints"
+why = "only the player's own window reads it: a line under the name of an item in a book (B43). Looked at in the real game beside Java"
+
+[[setting]]
+name = "associatedItemsHoldDurationMs"
+why = "only the player's own window reads it: how long the key has to be held to open the page of an item (B29). Looked at in the real game beside Java"
+
+[[setting]]
+name = "debugOverlay"
+why = "only the player's own window reads it: lines on the screen for who makes a book (B12). Looked at in the real game beside Java"

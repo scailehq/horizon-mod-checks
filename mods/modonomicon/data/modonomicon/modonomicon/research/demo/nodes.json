@@ -1,0 +1,89 @@
+[
+  {
+    "id": "modonomicon:demo/advancement_mine_stone",
+    "required_facts": [
+      "modonomicon:demo/advancement_mine_stone_completed"
+    ]
+  },
+  {
+    "id": "modonomicon:demo/advancement_ride_boat_with_goat",
+    "required_facts": [
+      "modonomicon:demo/advancement_ride_boat_with_goat_completed"
+    ]
+  },
+  {
+    "id": "modonomicon:demo/marker_explicit",
+    "required_facts": [
+      "modonomicon:demo/marker_index_viewed"
+    ]
+  },
+  {
+    "id": "modonomicon:demo/writable_books",
+    "stages": [
+      {
+        "id": "modonomicon:demo/writable_books_stage_1",
+        "required_values": [
+          {
+            "threshold": 1,
+            "value_id": "modonomicon:demo/writable_books_crafted"
+          }
+        ],
+        "toast": {
+          "description": "research_toast.modonomicon.writable_books_stage_1.title",
+          "icon": {
+            "id": "minecraft:writable_book"
+          },
+          "title": "research_toast.modonomicon.stage_progress"
+        }
+      },
+      {
+        "id": "modonomicon:demo/writable_books_stage_2",
+        "required_values": [
+          {
+            "threshold": 3,
+            "value_id": "modonomicon:demo/writable_books_crafted"
+          }
+        ]
+      },
+      {
+        "id": "modonomicon:demo/writable_books_stage_3",
+        "required_values": [
+          {
+            "threshold": 5,
+            "value_id": "modonomicon:demo/writable_books_crafted"
+          }
+        ],
+        "toast": {
+          "description": "research_toast.modonomicon.writable_books_stage_3.title",
+          "icon": {
+            "id": "minecraft:enchanted_book"
+          },
+          "title": "research_toast.modonomicon.stage_complete"
+        }
+      }
+    ]
+  },
+  {
+    "id": "modonomicon:demo/hand_authored",
+    "stages": [
+      {
+        "id": "modonomicon:demo/hand_authored_stage_1",
+        "required_facts": [
+          "modonomicon:demo/research/ink_sac_acquired"
+        ]
+      },
+      {
+        "id": "modonomicon:demo/hand_authored_stage_2",
+        "required_facts": [
+          "modonomicon:demo/research/iron_ingot_acquired"
+        ],
+        "required_values": [
+          {
+            "threshold": 5,
+            "value_id": "modonomicon:demo/research/paper_collected"
+          }
+        ]
+      }
+    ]
+  }
+]

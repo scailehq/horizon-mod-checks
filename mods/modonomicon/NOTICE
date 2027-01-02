@@ -1,0 +1,25 @@
+Modonomicon for Horizon is a port of Modonomicon 2.26.0 (Minecraft 26.1.2) to Horizon.
+
+Original author: Kli Kli (klikli-dev)
+Original project: https://github.com/klikli-dev/modonomicon
+Original licence: MIT, reproduced in LICENSE
+The translations, models, pictures, sounds, functions and icon.png are the original's.
+
+Parts of the original that this port follows were made by others, also under MIT:
+- the structures and how they show in the world: the authors of Patchouli, 2021 and 2022, https://github.com/VazkiiMods/Patchouli
+- how a structure is drawn on a page: XFactHD, 2025 and 2026
+- parts of the map with entries and the lines between them: the authors of Arcana, 2021, https://github.com/ArcanaMod/Arcana, and DaFuqs, 2024
+And under BSD-2-Clause, reproduced in LICENSE:
+- how lists in a text are counted and moved in: Atlassian Pty Ltd, 2015, https://github.com/commonmark/commonmark-java
+
+Pictures by others:
+- textures/font: Kristiāns Micītis, 2022, MIT, https://github.com/latvian-dev/slightly-improved-font
+- under CC-BY-4.0, reproduced in LICENSE, by the Arcana Team, 2022, https://github.com/ArcanaMod/Arcana, not changed by us:
+  textures/gui/parallax/flow and nightsky, and in textures/gui/sprites/modonomicon/themes/default: frame, and in content/buttons
+  category/category_button_normal and _golden, collection/collection_button_normal and _golden, entry_tab/entry_tab_right,
+  _right_active, _left, _left_active, tab_close_button_normal and _hover, collection/search_icon, unlocked_icon,
+  show_bookmarks_icon, add_bookmarks_icon and remove_bookmarks_icon
+
+Libraries in it: comrak (BSD-2-Clause), finl_unicode (MIT and Unicode-DFS-2016), miniz_oxide and toml_edit (MIT). Each has its licence in its own package.
+
+The author did not make or support this version. Report its problems to whoever gave you this pack.

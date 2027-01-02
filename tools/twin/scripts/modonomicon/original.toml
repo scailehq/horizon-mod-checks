@@ -1,0 +1,8 @@
+# The original mod, exactly as All the Mods 11 has it, and the NeoForge it runs on.
+neoforge = "26.1.2.130"
+url = "https://cdn.modrinth.com/data/692GClaE/versions/VkLb3glA/modonomicon-26.1.2-neoforge-2.26.0.jar"
+sha512 = "50d5a7c4f189e26e4a9e3423cbe942de5e4988665328e20c89e3a42de5eea310d134651391c778061a1572ba7028fe43563ccd58ece7ee0b33f69f60d0499baa"
+# Its source (MIT).
+repository = "https://github.com/klikli-dev/modonomicon"
+commit = "ce5750c3994fe8ee665ea82f6cac289e928cd316"
+source_roots = ["common/src/main/java", "neo/src/main/java"]

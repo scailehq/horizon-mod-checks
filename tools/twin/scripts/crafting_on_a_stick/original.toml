@@ -1,7 +1,0 @@
-# Crafting On A Stick for NeoForge 26.1.2, the version All the Mods 11 uses.
-neoforge = "26.1.2.130"
-url = "https://cdn.modrinth.com/data/Tg5fXO1x/versions/fPpwvoHK/crafting_on_a_stick-neoforge-26.1-1.1.jar"
-sha512 = "7f78b4ed874ce1ecb0d157f46a2eabd3ac918620ba98e2305bedc3676967639f48c3c057f38e0a7509c43a77b0dc921861843f2373391464d9cf61e20d883a8b"
-repository = "https://github.com/OfekN-mods/crafting-on-a-stick"
-commit = "fa2f0470bbca0528046583fc8d1c58b95f390f5e"
-source_roots = ["common/src/main/java", "neoforge/src/main/java"]

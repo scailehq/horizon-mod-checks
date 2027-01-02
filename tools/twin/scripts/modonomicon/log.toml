@@ -1,0 +1,25 @@
+# Lines in Horizon's log that are expected. Java says each of them too, in the same words.
+
+[[line]]
+says = "Failed to load entry 'twin:bad/entries/all/lost': category 'twin:nowhere' not found in book 'twin:bad'"
+why = "The world `a wrong book` has an entry in a category that isn't there. Java writes the same in a longer line about the book's mistakes"
+most = 4
+situation = "the other book still works"
+
+[[line]]
+says = "Reset book research for twin:guide: graphs="
+why = "What the command did, with the same words in Java's log, there as INFO"
+most = 4
+situation = "commands that reset"
+
+[[line]]
+says = "Reset graph research for twin:letters: nodes="
+why = "What the command did, with the same words in Java's log, there as INFO"
+most = 4
+situation = "commands that reset"
+
+[[line]]
+says = "Unknown research effect type modonomicon:make_rain"
+why = "The file is wrong on purpose. Java refuses the reload with the same reason"
+most = 8
+situation = "a reload with a wrong file"

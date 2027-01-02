@@ -1,0 +1,367 @@
+# Written by tools/broken_data.py. Don't edit.
+# A data file of the mod breaks while its things are in use, and is mended again.
+spoils = ["Failed to execute reload", "data/minecraft/tags/item/lectern_books.json", "data/modonomicon/blocks/bedrock.json", "data/modonomicon/modonomicon/research/generated/demo/facts.json", "minecraft:lectern_books", "minecraft:twin_not_there", "modonomicon:bedrock", "modonomicon:generated/demo/facts", "modonomicon:research/generated/demo/facts"]
+channels = [[1, "modonomicon:book_entry_read", "modonomicon", 0], [1, "modonomicon:book_category_read", "modonomicon", 0], [1, "modonomicon:click_command_link", "modonomicon", 0], [1, "modonomicon:click_research_progress_button", "modonomicon", 0], [1, "modonomicon:perform_research_action", "modonomicon", 0], [1, "modonomicon:complete_research_stage", "modonomicon", 0], [1, "modonomicon:grant_research_requirement", "modonomicon", 0], [1, "modonomicon:save_book_state", "modonomicon", 0], [1, "modonomicon:save_category_state", "modonomicon", 0], [1, "modonomicon:save_entry_state", "modonomicon", 0], [1, "modonomicon:reload_resources_done", "modonomicon", 0], [1, "modonomicon:request_sync_research_state", "modonomicon", 0], [1, "modonomicon:add_bookmark", "modonomicon", 0], [1, "modonomicon:remove_bookmark", "modonomicon", 0], [1, "modonomicon:book_closed", "modonomicon", 0], [1, "modonomicon:request_sync_book_states", "modonomicon", 0], [1, "modonomicon:sync_book_data", "modonomicon", 1], [1, "modonomicon:sync_research_data", "modonomicon", 1], [1, "modonomicon:sync_research_state", "modonomicon", 1], [1, "modonomicon:sync_book_visual_states", "modonomicon", 1], [1, "modonomicon:sync_multiblock_data", "modonomicon", 1], [1, "modonomicon:reload_resources_on_client", "modonomicon", 1], [1, "modonomicon:open_book_on_client", "modonomicon", 1], [1, "modonomicon:research_toast", "modonomicon", 1]]
+[files.spoiled_0.java]
+"world/datapacks/spoiled_0/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_0/data/minecraft/tags/item/lectern_books.json" = "{ \"broken\": "
+[files.spoiled_0.horizon]
+"world/datapacks/spoiled_0/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_0/data/minecraft/tags/item/lectern_books.json" = "{ \"broken\": "
+[files.spoiled_1.java]
+"world/datapacks/spoiled_1/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_1/data/minecraft/tags/item/lectern_books.json" = "{\"values\": [\"modonomicon:modonomicon\", \"minecraft:twin_not_there\"]}"
+[files.spoiled_1.horizon]
+"world/datapacks/spoiled_1/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_1/data/minecraft/tags/item/lectern_books.json" = "{\"values\": [\"modonomicon:modonomicon\", \"minecraft:twin_not_there\"]}"
+[files.spoiled_2.java]
+"world/datapacks/spoiled_2/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^minecraft$\", \"path\": \"^tags/item/lectern_books\\\\.json$\"}]}}"
+[files.spoiled_2.horizon]
+"world/datapacks/spoiled_2/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^minecraft$\", \"path\": \"^tags/item/lectern_books\\\\.json$\"}]}}"
+[files.spoiled_3.java]
+"world/datapacks/spoiled_3/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_3/data/modonomicon/blocks/bedrock.json" = "{ \"broken\": "
+[files.spoiled_3.horizon]
+"world/datapacks/spoiled_3/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_3/data/modonomicon/blocks/bedrock.json" = "{ \"broken\": "
+[files.spoiled_4.java]
+"world/datapacks/spoiled_4/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_4/data/modonomicon/blocks/bedrock.json" = "{\"values\": [\"minecraft:bedrock\", \"minecraft:twin_not_there\"]}"
+[files.spoiled_4.horizon]
+"world/datapacks/spoiled_4/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_4/data/modonomicon/blocks/bedrock.json" = "{\"values\": [\"minecraft:bedrock\", \"minecraft:twin_not_there\"]}"
+[files.spoiled_5.java]
+"world/datapacks/spoiled_5/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^modonomicon$\", \"path\": \"^blocks/bedrock\\\\.json$\"}]}}"
+[files.spoiled_5.horizon]
+"world/datapacks/spoiled_5/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^modonomicon$\", \"path\": \"^blocks/bedrock\\\\.json$\"}]}}"
+[files.spoiled_6.java]
+"world/datapacks/spoiled_6/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_6/data/modonomicon/modonomicon/research/generated/demo/facts.json" = "{ \"broken\": "
+[files.spoiled_6.horizon]
+"world/datapacks/spoiled_6/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_6/data/modonomicon/modonomicon/research/generated/demo/facts.json" = "{ \"broken\": "
+[files.spoiled_7.java]
+"world/datapacks/spoiled_7/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_7/data/modonomicon/modonomicon/research/generated/demo/facts.json" = "[{\"id\": \"minecraft:twin_not_there\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/scholarship_sources\"}, {\"id\": \"modonomicon:generated/demo/facts/item_crafted/minecraft/crafting_table\"}, {\"id\": \"modonomicon:generated/demo/facts/item_crafted/minecraft/writable_book\"}, {\"id\": \"modonomicon:generated/demo/facts/item_acquired/tag_minecraft/logs\"}, {\"id\": \"modonomicon:generated/demo/facts/item_acquired/minecraft/diamond\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/scholarship_notes\"}, {\"display\": {\"action\": {\"cost\": [{\"type\": \"modonomicon:item\", \"item\": {\"id\": \"minecraft:paper\"}}], \"grants_fact\": true}, \"title\": {\"translate\": \"book.modonomicon.demo.scholarship.notes.stage.observation.action.observation.title\"}}, \"id\": \"modonomicon:generated/demo/nodes/entry_research/scholarship_notes/stages/observation/observation\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/scholarship_first_page_display\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/scholarship_placed_pages\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/scholarship_two_parents\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/scholarship_condition_advancement\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/features_recipe\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/features_spotlight\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/features_empty\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/features_image\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/formatting_basic\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/formatting_advanced\"}]"
+[files.spoiled_7.horizon]
+"world/datapacks/spoiled_7/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_7/data/modonomicon/modonomicon/research/generated/demo/facts.json" = "[{\"id\": \"minecraft:twin_not_there\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/scholarship_sources\"}, {\"id\": \"modonomicon:generated/demo/facts/item_crafted/minecraft/crafting_table\"}, {\"id\": \"modonomicon:generated/demo/facts/item_crafted/minecraft/writable_book\"}, {\"id\": \"modonomicon:generated/demo/facts/item_acquired/tag_minecraft/logs\"}, {\"id\": \"modonomicon:generated/demo/facts/item_acquired/minecraft/diamond\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/scholarship_notes\"}, {\"display\": {\"action\": {\"cost\": [{\"type\": \"modonomicon:item\", \"item\": {\"id\": \"minecraft:paper\"}}], \"grants_fact\": true}, \"title\": {\"translate\": \"book.modonomicon.demo.scholarship.notes.stage.observation.action.observation.title\"}}, \"id\": \"modonomicon:generated/demo/nodes/entry_research/scholarship_notes/stages/observation/observation\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/scholarship_first_page_display\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/scholarship_placed_pages\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/scholarship_two_parents\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/scholarship_condition_advancement\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/features_recipe\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/features_spotlight\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/features_empty\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/features_image\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/formatting_basic\"}, {\"id\": \"modonomicon:generated/demo/facts/entry_viewed_once/formatting_advanced\"}]"
+[files.spoiled_8.java]
+"world/datapacks/spoiled_8/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^modonomicon$\", \"path\": \"^modonomicon/research/generated/demo/facts\\\\.json$\"}]}}"
+[files.spoiled_8.horizon]
+"world/datapacks/spoiled_8/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^modonomicon$\", \"path\": \"^modonomicon/research/generated/demo/facts\\\\.json$\"}]}}"
+
+[[world]]
+name = "broken"
+
+[[case]]
+world = "broken"
+name = "tags/item: a file can not be read"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ minecraft:stone",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with modonomicon:modonomicon 1",
+  "item replace entity @@Anna@@ weapon.mainhand with modonomicon:modonomicon 1",
+]
+watch = [
+  "command execute if items entity @@Anna@@ weapon.mainhand #minecraft:lectern_books",
+  "command execute if items block ~3 ~ ~3 container.* #minecraft:lectern_books",
+  "command execute if block ~2 ~ ~ minecraft:stone",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_0", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_0", "!reload"]
+
+[[case]]
+world = "broken"
+name = "tags/item: a file names something unknown"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ minecraft:stone",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with modonomicon:modonomicon 1",
+  "item replace entity @@Anna@@ weapon.mainhand with modonomicon:modonomicon 1",
+]
+watch = [
+  "command execute if items entity @@Anna@@ weapon.mainhand #minecraft:lectern_books",
+  "command execute if items block ~3 ~ ~3 container.* #minecraft:lectern_books",
+  "command execute if block ~2 ~ ~ minecraft:stone",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_1", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_1", "!reload"]
+
+[[case]]
+world = "broken"
+name = "tags/item: a file is gone"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ minecraft:stone",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with modonomicon:modonomicon 1",
+  "item replace entity @@Anna@@ weapon.mainhand with modonomicon:modonomicon 1",
+]
+watch = [
+  "command execute if items entity @@Anna@@ weapon.mainhand #minecraft:lectern_books",
+  "command execute if items block ~3 ~ ~3 container.* #minecraft:lectern_books",
+  "command execute if block ~2 ~ ~ minecraft:stone",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_2", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_2", "!reload"]
+
+[[case]]
+world = "broken"
+name = "blocks: a file can not be read"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ minecraft:stone",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with modonomicon:leaflet 1",
+  "item replace entity @@Anna@@ weapon.mainhand with modonomicon:leaflet 1",
+]
+watch = [
+  "command execute if block ~2 ~ ~ minecraft:stone",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_3", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_3", "!reload"]
+
+[[case]]
+world = "broken"
+name = "blocks: a file names something unknown"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ minecraft:stone",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with modonomicon:leaflet 1",
+  "item replace entity @@Anna@@ weapon.mainhand with modonomicon:leaflet 1",
+]
+watch = [
+  "command execute if block ~2 ~ ~ minecraft:stone",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_4", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_4", "!reload"]
+
+[[case]]
+world = "broken"
+name = "blocks: a file is gone"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ minecraft:stone",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with modonomicon:leaflet 1",
+  "item replace entity @@Anna@@ weapon.mainhand with modonomicon:leaflet 1",
+]
+watch = [
+  "command execute if block ~2 ~ ~ minecraft:stone",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_5", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_5", "!reload"]
+
+[[case]]
+world = "broken"
+name = "modonomicon: a file can not be read"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ minecraft:stone",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with modonomicon:leaflet 1",
+  "item replace entity @@Anna@@ weapon.mainhand with modonomicon:leaflet 1",
+]
+watch = [
+  "command execute if block ~2 ~ ~ minecraft:stone",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server", reopen = "the original refuses to start with such a file, and ours too: both say which name is unknown" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_6", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_6", "!reload"]
+
+[[case]]
+world = "broken"
+name = "modonomicon: a file names something unknown"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ minecraft:stone",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with modonomicon:leaflet 1",
+  "item replace entity @@Anna@@ weapon.mainhand with modonomicon:leaflet 1",
+]
+watch = [
+  "command execute if block ~2 ~ ~ minecraft:stone",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server", reopen = "the original refuses to start with such a file, and ours too: both say which name is unknown" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_7", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_7", "!reload"]
+
+[[case]]
+world = "broken"
+name = "modonomicon: a file is gone"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ minecraft:stone",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with modonomicon:leaflet 1",
+  "item replace entity @@Anna@@ weapon.mainhand with modonomicon:leaflet 1",
+]
+watch = [
+  "command execute if block ~2 ~ ~ minecraft:stone",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server", reopen = "the original refuses to start with such a file, and ours too: both say which name is unknown" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_8", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_8", "!reload"]

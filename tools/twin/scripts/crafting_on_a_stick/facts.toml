@@ -1,9 +1,0 @@
-# What facts.py finds different, each with its reason.
-
-[[different]]
-fact = "tag curios:crafting_on_a_stick"
-ids = "crafting_on_a_stick:*"
-java = true
-port = "(nothing)"
-shown_by = "what each is called, and the tag they are in"
-why = "Not a difference in the game: the mod's code adds this tag when the server starts, because Horizon takes no file for the tag of a mod that isn't there"
