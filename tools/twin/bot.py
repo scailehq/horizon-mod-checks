@@ -5,6 +5,7 @@ an item, click a slot, close a menu, walk, die, leave. It draws nothing and pred
 packets are the same in both games' versions, only their numbers differ; those come from the
 report Mojang's own server writes (`packets.json`).
 """
+import base64
 import hashlib
 import socket
 import struct
@@ -18,8 +19,22 @@ class BotError(RuntimeError):
     pass
 
 
+# A public chat key that belongs to nobody, and a signature that is none. A server that looks at either throws the player out.
+CHAT_KEY = base64.b64decode(
+    'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxhgRQGIQN+Ax3uJP4yVpnczXfUy+Ckeqw0RUhtUtKGb5I677zmEtlKz6NhBX2gJyhldIPyBhI6/17Ea0ntvRRX'
+    'TIpSTe227fXiN62uHJk76YF4reAdQM7yj7Wmc4J8psdDDOEUKB74gzcrSJloVwJ3vGBX5Y2HV11AAwRV3CN7V2x6Ar5klpYW9x0XkLMNxK35cH5tMGDlTGCGlLKNnhkm4m'
+    'Ih8gjZVFd/IKuE5Qu3MfMFao3GsllaJMko3pmIqJxIYVmI4yyxE2K38DYLbGH9+YiXWAiIFf41RFSTMjvyNr6qp63Mjp0GD7fn9KOzcQy4BxfwqCwhDUkdwTnXhrAQIDAQ'
+    'AB')
+NO_SIGNATURE = b'\7' * 256
+SEEN_NOTHING = b'\0' * 5  # which lines of others it saw; 0 as the sum says that it isn't told
+
+
 class UnreadItem(Exception):
     """An item with data this file doesn't know the length of. Carries what is known of it."""
+
+
+class Number(int):
+    """The number of an entity in a mod's message. Each game counts for itself, so only who has it can be compared."""
 
 
 def varint(value):
@@ -132,7 +147,11 @@ def look(text, above):
         own['hover_event'] = {'action': 'show_text', 'shown': styled(hover.get('value', ''))}
     elif isinstance(hover, dict) and isinstance(hover.get('uuid'), list):
         whole = b''.join(struct.pack('>i', part) for part in hover['uuid'])
-        own['hover_event'] = hover | {'uuid': str(uuid.UUID(bytes=whole))}
+        own['hover_event'] = hover = hover | {'uuid': str(uuid.UUID(bytes=whole))}
+    if isinstance(hover, dict) and hover.get('action') == 'show_entity' and isinstance(hover.get('name'), dict):
+        own['hover_event'] = hover | {'name': hover['name']['text'] if set(hover['name']) == {'text'} else styled(hover['name'])}
+    elif isinstance(hover, dict) and hover.get('action') == 'show_item' and hover.get('count') == 1:  # as many as when nobody says it
+        own['hover_event'] = {key: value for key, value in hover.items() if key != 'count'}
     return {key: value for key, value in own.items() if value not in (0, False)}
 
 
@@ -149,6 +168,7 @@ def joined(pieces):
     return out
 
 
+PLAY_TIME = 8, 1  # how the game numbers its statistic of the turns that a player had, also while dead. The same in both versions
 # How the game numbers its connection states, for NeoForge's list of channels.
 PLAY, CONFIGURATION = 1, 4
 TO_SERVER, TO_CLIENT = 0, 1
@@ -190,8 +210,8 @@ class Bot:
 
     def __init__(self, port, name, packets, protocol, brand='vanilla', channels=(), names=None, hotbar_first=None):
         self.name, self.brand, self.hotbar_first = name, brand, hotbar_first
-        self.item_names, self.menu_names, self.component_names = (
-            (names or {}).get(kind, {}) for kind in ('item', 'menu', 'data_component_type'))
+        self.item_names, self.menu_names, self.component_names, self.entity_names = (
+            (names or {}).get(kind, {}) for kind in ('item', 'menu', 'data_component_type', 'entity_type'))
         self.channels = [*NEOFORGE, *((*one, None)[:4] for one in channels)]
         self.numbers = {state: {name.removeprefix('minecraft:'): p['protocol_id']
                                 for name, p in ways.get('serverbound', {}).items()}
@@ -208,9 +228,12 @@ class Bot:
         self.slots, self.numbers_shown, self.carried, self.enchantments = {}, {}, None, []
         self.menus, self.heard, self.log, self.health = [], [], [], None
         self.above = []  # the texts it saw above its hotbar
+        self.chat, self.chat_lines = [], 0  # all lines of its chat window, as they came, and how many were a player's
         self.seen = set()  # the names of the items it was shown and of the dimensions it was sent to, for a run that is only read at the end
         self.sequence, self.closed = 0, False
+        self.turns = 0  # how many the game says that this player had
         self.messages = {}  # {channel of a mod: what gives (name, what it says) of its bytes}, see messages.py
+        self.entities = {}  # {the number that the game gave an entity: (UUID, kind)}, of all that it was shown
         self.cracks = []  # (when, which block, how far 0 to 9) of what somebody else digs
         self.changed, self.sending = threading.Condition(), threading.Lock()
         self.socket = socket.create_connection(('127.0.0.1', port), 30)
@@ -260,6 +283,9 @@ class Bot:
             while True:
                 packet = self._receive()
                 name = self.names[self.state].get(packet.varint(), '?')
+                if name == 'ping':  # each player gets one each turn of the game, and nobody waits for it
+                    self._any_ping(packet)
+                    continue
                 with self.changed:
                     handler = getattr(self, f'_{self.state}_{name}', None) or getattr(self, f'_any_{name}', None)
                     if handler:
@@ -383,8 +409,32 @@ class Bot:
     def _play_system_chat(self, packet):
         said, above = styled(packet.nbt()), packet.unpack('?')
         (self.log if above else self.heard).append(said)
-        if above:
-            self.above.append(said)
+        (self.above if above else self.chat).append(said)
+
+    def _play_disguised_chat(self, packet):
+        """A line that names somebody and is no player's, such as the console's `say`."""
+        self.chat.append(['disguised', styled(packet.nbt()), *self._bound(packet)])
+
+    def _play_player_chat(self, packet):
+        number, _, index = packet.varint(), packet.take(16), packet.varint()
+        signed = bool(packet.unpack('?') and packet.take(256))
+        said = packet.string()
+        packet.take(16)
+        for _ in range(packet.varint()):
+            if packet.varint() == 0:
+                packet.take(256)
+        instead = styled(packet.nbt()) if packet.unpack('?') else None
+        self.chat.append(['player', index, 'signed' if signed else 'not signed', said, instead, packet.varint(), *self._bound(packet)])
+        if number != self.chat_lines:  # what the real game does then
+            self.socket.shutdown(socket.SHUT_RDWR)
+            raise BotError(f'left: this is chat line {number} and not {self.chat_lines}')
+        self.chat_lines += 1
+
+    @staticmethod
+    def _bound(packet):
+        """In which way a line is written, who said it and to whom."""
+        kind, name = packet.varint(), styled(packet.nbt())
+        return kind, name, styled(packet.nbt()) if packet.unpack('?') else None
 
     def _play_set_action_bar_text(self, packet):
         self.above.append(styled(packet.nbt()))
@@ -394,13 +444,30 @@ class Bot:
         place = packet.unpack('Q')
         self.cracks.append((time.time(), place, packet.unpack('b')))
 
-    def _play_award_stats(self, _):
+    def _play_award_stats(self, packet):
+        for _ in range(packet.varint()):
+            what, which, number = packet.varint(), packet.varint(), packet.varint()
+            if (what, which) == PLAY_TIME:
+                self.turns = number
         self.answered += 1
 
     def _play_open_screen(self, packet):
         self.menu, kind = packet.varint(), packet.varint()
         self.slots, self.numbers_shown = {}, {}
         self.menus.append({'kind': self.menu_names.get(kind, 'of a mod'), 'title': plain(packet.nbt())})
+
+    def _play_login(self, packet):
+        self.entities[packet.unpack('i')] = str(uuid.UUID(bytes=self.uuid)), 'minecraft:player'
+
+    def _play_add_entity(self, packet):
+        number, own = packet.varint(), str(uuid.UUID(bytes=packet.take(16)))
+        self.entities[number] = own, self.entity_names.get(packet.varint(), "a mod's own kind")
+
+    def _who(self, value):
+        """A mod's message with who an entity is instead of the number it has in this game."""
+        if isinstance(value, Number):
+            return list(self.entities.get(value, ('nobody it was shown', None)))
+        return [self._who(one) for one in value] if isinstance(value, list) else value
 
     def _play_respawn(self, packet):
         self.menu, self.carried = 0, None  # a new life or another dimension, without the old screen
@@ -416,7 +483,7 @@ class Bot:
             window, which = packet.unpack('bh')
             self._shown(window, which, packet.varint())
         elif channel in self.messages:
-            self.heard.append(['message', *self.messages[channel](packet.data[packet.at:])])
+            self.heard.append(['message', *self._who(list(self.messages[channel](packet.data[packet.at:])))])
 
     def _play_container_set_data(self, packet):
         self._shown(packet.varint(), *packet.unpack('hh'))
@@ -466,8 +533,9 @@ class Bot:
                 found[self.enchantments[number] if number < len(self.enchantments) else f'number {number}'] = level
             return found
         if kind == 'tooltip_display':
+            whole = self.brand != 'horizon' or packet.unpack('?')  # 26.4 says first whether long lines are split
             hidden = packet.unpack('?')
-            return [hidden, sorted(self.component_names.get(packet.varint(), 'of a mod') for _ in range(packet.varint()))]
+            return [*([] if whole else ['long lines stay whole']), hidden, sorted(self.component_names.get(packet.varint(), 'of a mod') for _ in range(packet.varint()))]
         if kind == 'of a mod' and self.own_data:
             return self._own(packet)
         if kind == 'bundle_contents':
@@ -650,6 +718,23 @@ class Bot:
 
     def command(self, text):
         self.send('chat_command', string(text.removeprefix('/')))
+
+    @staticmethod
+    def _now():
+        return struct.pack('>2q', int(time.time() * 1000), 42)
+
+    def talk(self, text, signed=False):
+        self.send('chat', string(text) + self._now() + (b'\1' + NO_SIGNATURE if signed else b'\0') + SEEN_NOTHING)
+
+    def signed_command(self, text, *parts):
+        """A command that says something, as the real game sends it. `parts` are its parts with a signature: 0 or more names, such as message."""
+        signatures = b''.join(string(part) + NO_SIGNATURE for part in parts)
+        self.send('chat_command_signed', string(text.removeprefix('/')) + self._now() + varint(len(parts)) + signatures + SEEN_NOTHING)
+
+    def tell_key(self):
+        """Tells the server its chat key, as a game with a real account does."""
+        self.send('chat_session_update', b'\5' * 16 + struct.pack('>q', int(time.time() * 1000) + 10**7)
+                  + varint(len(CHAT_KEY)) + CHAT_KEY + varint(len(NO_SIGNATURE)) + NO_SIGNATURE)
 
     def respawn(self):
         self.position = None

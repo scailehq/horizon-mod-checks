@@ -3,11 +3,13 @@
 block of the mod in it. Every ore is switched on, with five times as many geodes, so there is plenty to compare.
 
     geodes.py --setup SETUP.toml --engine HORIZON_ENGINE_WITH_THE_MOD --out FOLDER [--seed N] [--defaults]
-              [--dimension NAME] [--place N] [--small]
+              [--dimension NAME] [--place N] [--small] [--pack]
 
 A few blocks in a thousand differ, for the game's own amethyst too: which block of a geode is a budding one. So it ends with 1 when
 more than one in 200 differ (100 blocks where there's little land), or when a geode is missing, somewhere else or much smaller.
 SETUP.toml is the twin run's. The game's own amethyst is compared too: where that differs, Minecraft itself changed.
+With --small a difference is looked at again: both games make the land from its four sides, and every chunk is compared with the play
+that is most like it, see `closest`.
 A folder an earlier run made isn't made again, only read.
 """
 import argparse
@@ -34,6 +36,7 @@ SIDE = 32  # chunks
 PLACES = {"minecraft:overworld": [(64, 64), (-400, 200)], "minecraft:the_nether": [(64, 64)],
           "minecraft:the_end": [(80, 80), (-400, 200)]}  # among the outer islands
 OURS = re.compile(rb"geore:|minecraft:[a-z_]*amethyst[a-z_]*")
+WAYS = ("east", "west", "south", "north")
 SMALL = {1: ">b", 2: ">h", 3: ">i", 4: ">q", 5: ">f", 6: ">d"}
 
 
@@ -136,8 +139,16 @@ def found(region):
     return blocks, full
 
 
-def grow(make):
-    """Makes the land in one game, unless an earlier run did, and reads it back: {dimension: (blocks, chunks)}."""
+def strips(way, cx, cz):
+    """The land in strips of one chunk wide, from one side to the other: the first and last block of each."""
+    x, z, far = cx * 16, cz * 16, SIDE * 16 - 1
+    each = range(0, SIDE * 16, 16) if way in ("east", "south") else range(SIDE * 16 - 16, -1, -16)
+    return [(x + n, z, x + n + 15, z + far) if way in ("east", "west") else (x, z + n, x + far, z + n + 15) for n in each]
+
+
+def grow(make, way=None):
+    """Makes the land in one game, unless an earlier run did, and reads it back: {dimension: (blocks, chunks)}. With `way` it is made strip
+    after strip in that direction, so that it's the same chunk that comes first in both games."""
     if (folder := make().folder).exists():
         return read(folder)
     with make() as server:
@@ -149,7 +160,13 @@ def grow(make):
             time.sleep(1)
         server.run("gamerule random_tick_speed 0")  # or buds go on growing while the rest is made
         for dimension, corners in PLACES.items():
-            for cx, cz in corners:
+            for corner in corners if way else ():
+                for x, z, x2, z2 in strips(way, *corner):
+                    server.run(f"execute in {dimension} run forceload add {x} {z} {x2} {z2}")
+                    for spot in [(a, b) for a in range(x, x2, 16) for b in range(z, z2, 16)]:
+                        while "Test passed" not in server.run(f"execute in {dimension} if loaded {spot[0]} 0 {spot[1]}"):
+                            time.sleep(0.05)
+            for cx, cz in corners if not way else ():
                 for dx in range(0, SIDE, 16):
                     for dz in range(0, SIDE, 16):
                         x, z = (cx + dx) * 16, (cz + dz) * 16
@@ -199,6 +216,25 @@ def without_icicles(jar):
                           "data/minecraft/worldgen/biome/ice_caves.json": json.dumps(biome)}}
 
 
+def by_a_pack():
+    """A world's own data pack that says something else about geodes: a file in the place of the mod's, one of the mod's own type, one
+    whose condition doesn't hold, and a filter that hides one of the mod's."""
+    place = "neoforge/biome_modifier"
+
+    def grows(ore, biomes, kind="neoforge:add_features", **more):
+        return json.dumps({"type": kind, "biomes": biomes, "features": f"geore:{ore}_geode", "step": "local_modifications", **more})
+    return {"geodes": {
+        "pack.mcmeta": json.dumps({"pack": {"description": "twin", "min_format": 1, "max_format": 9999},
+                                   "filter": {"block": [{"namespace": "geore", "path": f"{place}/lapis_geode.json"}]}}),
+        f"data/geore/{place}/coal_geode.json": grows("coal", []),
+        f"data/geore/{place}/iron_geode.json": grows("iron", "#minecraft:is_nether"),
+        f"data/geore/{place}/emerald_geode.json": grows("emerald", "#minecraft:is_overworld",
+                                                       **{"neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "nobody_has_this"}]}),
+        f"data/twin/{place}/gold_too.json": grows("gold", "#minecraft:is_nether", "geore:add_config_features", enabledConfig="gold"),
+        f"data/twin/{place}/no_such_switch.json": grows("diamond", "#minecraft:is_nether", "geore:add_config_features", enabledConfig="nothing"),
+    }}
+
+
 def ore(block):
     """Which ore a block belongs to."""
     name = block.split("[")[0].split(":")[1]
@@ -217,6 +253,28 @@ def geodes(there, here, both):
         same = sum(b.get(place) == block for place, block in a.items())
         if max(len(a), len(b)) >= 40 and same < 0.6 * max(len(a), len(b)):
             yield name, where, len(a), len(b), same
+
+
+def closest(theirs, ours):
+    """One land for each game out of several plays: of every chunk the play of Java and the play of ours that are most alike. A geode that
+    is missing, somewhere else or of other blocks differs in all of them, so it stays."""
+    there, here = {}, {}
+    for dimension in PLACES:
+        sides = []
+        for plays in (theirs, ours):
+            side = []
+            for blocks, _ in (play[dimension] for play in plays):
+                side.append(collections.defaultdict(dict))
+                for place, block in blocks.items():
+                    side[-1][place[0] >> 4, place[2] >> 4][place] = block
+            sides.append(side)
+        both = set.intersection(*(play[dimension][1] for play in theirs + ours))
+        there[dimension], here[dimension] = ({}, both), ({}, both)
+        for chunk in both:
+            a, b = min(((a.get(chunk, {}), b.get(chunk, {})) for a in sides[0] for b in sides[1]), key=lambda pair: len(pair[0].items() ^ pair[1].items()))
+            there[dimension][0].update(a)
+            here[dimension][0].update(b)
+    return there, here
 
 
 def judge(theirs, again, ours):
@@ -261,6 +319,7 @@ def main():
     parser.add_argument("--dimension", action="append", choices=PLACES, help="only this one; may be given more than once")
     parser.add_argument("--place", type=int, help="only the first or second stretch of land of each dimension")
     parser.add_argument("--small", action="store_true", help="a quarter of the land, and Java makes it once: for a full run, which plays this in several pieces")
+    parser.add_argument("--pack", action="store_true", help="with a data pack in the world that changes where some geodes grow")
     args = parser.parse_args()
     if args.small:
         global SIDE
@@ -279,6 +338,8 @@ def main():
     java = {**setup["java"], **same}
     horizon = {**setup["horizon"], **same, "engine_path": args.engine, "mods": [],
                "packs": without_icicles(Path(setup["horizon"]["reports"]).parents[1] / "server.jar")}
+    if args.pack:
+        java["packs"], horizon["packs"] = by_a_pack(), horizon["packs"] | by_a_pack()
     args.out.mkdir(parents=True, exist_ok=True)
     # Java makes it twice. What differs between those two is up to which chunk is made first, not to the mod.
     with ThreadPoolExecutor(3) as pool:
@@ -288,15 +349,16 @@ def main():
         theirs, again, ours = theirs.result(), again.result(), ours.result()
     bad = judge(theirs, again, ours)
     if bad and args.small:
-        # Where two geodes want the same place, the chunk that is made first wins, and that is up to chance in both games. So both play it once
-        # more. It is wrong when no play of ours is like one of Java's.
-        print("\nDifferent, so both games make the same land once more.")
+        # Where two geodes want the same place, the chunk that is made first wins, and that is up to chance in both games: on one computer Java
+        # gives such a place to the one geode every time, and on another to the other. So both make the land from its four sides, strip after
+        # strip. What is different then in every play of ours from every play of Java's isn't chance.
+        print("\nDifferent, so both games make the same land again, from each side.")
         with ThreadPoolExecutor(2) as pool:
-            here = pool.submit(grow, lambda: servers.HorizonServer(args.out / "horizon-again", horizon))
-            there = pool.submit(grow, lambda: servers.JavaServer(args.out / "java-again", java))
-            here, there = here.result(), there.result()
-        bad = all([judge(java_one, java_one, our_one) for java_one, our_one in ((there, here), (theirs, here), (there, ours))])
-        print("\nIt stayed different." if bad else "\nThe same in another play: which chunk is made first is up to chance.")
+            here = [pool.submit(grow, lambda way=way: servers.HorizonServer(args.out / f"horizon-{way}", horizon), way) for way in WAYS]
+            there = [pool.submit(grow, lambda way=way: servers.JavaServer(args.out / f"java-{way}", java), way) for way in WAYS]
+            one, other = closest([theirs, *(play.result() for play in there)], [ours, *(play.result() for play in here)])
+        bad = judge(one, one, other)
+        print("\nIt stayed different." if bad else "\nThe same from another side: which chunk is made first is up to chance.")
     return bad
 
 

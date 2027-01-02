@@ -22,6 +22,17 @@ name = "geodes in the End"
 program = "tools/geore/geodes.py"
 options = ["--dimension", "minecraft:the_end", "--place", "2"]
 
+# Files in the place of the mod's own, one more of its own type, a condition and a filter: what the world's own data pack says counts
+[[test]]
+name = "a data pack changes the geodes of the overworld"
+program = "tools/geore/geodes.py"
+options = ["--small", "--dimension", "minecraft:overworld", "--place", "1", "--pack"]
+
+[[test]]
+name = "a data pack changes the geodes of the Nether"
+program = "tools/geore/geodes.py"
+options = ["--small", "--dimension", "minecraft:the_nether", "--pack"]
+
 [[test]]
 name = "how fast buds grow, at five growth rates"
 program = "tools/geore/growth.py"

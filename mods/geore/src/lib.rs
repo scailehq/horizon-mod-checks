@@ -24,6 +24,8 @@ use config_file::{Folder, Shared};
 use ores::ORES;
 use settings::{Kind, ROWS};
 
+#[macro_use]
+mod say;
 pub mod config_file;
 pub mod growing;
 pub mod ores;
@@ -273,9 +275,9 @@ impl GeOre {
             };
             let heading = format!("{ID}.configuration.{}", row.heading());
             if let Err(error) = registrar.register_setting(spec.tooltip(format!("{label}.tooltip"))) {
-                eprintln!("[{ID}] {error}");
+                say!("[{ID}] {error}");
             } else if let Err(error) = registrar.categorize_setting(&row.page, &heading) {
-                eprintln!("[{ID}] {error}");
+                say!("[{ID}] {error}");
             }
         }
     }
@@ -386,7 +388,7 @@ impl Hooks for GeOre {
         let mut pack = PackRegistration::new(place, PackType::ServerData, title);
         pack.always_active = true;
         if let Err(error) = event.packs.add_pack_finders(pack) {
-            eprintln!("[{ID}] {error}");
+            say!("[{ID}] {error}");
         }
     }
 }

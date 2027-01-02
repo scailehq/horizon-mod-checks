@@ -2,8 +2,8 @@
 
 - Original: GeOre 8.1.1, NeoForge, https://www.curseforge.com/minecraft/mc-mods/geore
 - Licence: MIT / MIT -> publishable (this pack stays private)
-- Horizon pin: 0342a42bd8279d6d5ba4b06ef6f3271b797f5667
-- Shape: native, with eleven mixins: recipes, the recipe book, geodes, pistons, the spyglass, and players far apart
+- Horizon pin: fbf1ec3bd1fa6b7749fb4e9c66f58f94a2e6c5b6
+- Shape: native, with thirteen mixins: recipes, the recipe book, geodes and data packs, pistons, the spyglass, and players far apart
 - Scope of this version: everything the original does.
 
 ## Parts list
@@ -18,7 +18,7 @@ Every file of the original, at the commit in `MOD.md`.
 | Fuel | `CoalShardItem` | B10 |
 | Spyglasses | `GeoreSpyglassItem`, `PlayerMixin`, `SpyglassHandler` | B11, B12 |
 | Recipes that give a tag's first item | `TagFurnaceRecipe`, `TagBlastingRecipe`, `GeOreRecipes` | B14, B15, B16 |
-| Geodes and budding ancient debris | `features/*`, `worldgen/ConfigurableRarityFilter`, `modifier/AddConfigFeatureBiomeModifier`, `GeOreModifiers`, `data/geore/worldgen`, `data/geore/neoforge/biome_modifier` | B17, B18 |
+| Geodes and budding ancient debris | `features/*`, `worldgen/ConfigurableRarityFilter`, `modifier/AddConfigFeatureBiomeModifier`, `GeOreModifiers`, `data/geore/worldgen`, `data/geore/neoforge/biome_modifier` | B17, B18, B26 |
 | Settings | `GeOreConfig` | B19, B20 |
 | Recipes, their unlocking, loot, tags | `data/*` | B3, B13, B16 |
 | Models, pictures, languages | `assets/geore` | B21 |
@@ -60,6 +60,7 @@ rows without `played:` are delivered as never seen in the game.
 | B22 | `disablePistonPushForBuddingGeOre` counts at once | observed: original source | mixins `pistons_after_file`, `pistons_after_page` | played:0342a42 the real game: a piston crushed a budding block, not with the setting on, and again after it was off | done |
 | B24 | The recipe book lists the furnace recipes of B15 under the blast furnace | observed: original source (`TagFurnaceRecipe`) | mixins `own_book`, `sent_book` | rule:the_recipe_book_lists_its_furnace_recipes_under_the_blast_furnace played:0342a42 the real game's recipe book | done |
 | B25 | A yes or no written in quotes counts: "true" is on and "false" is off. In Java the game stops as soon as it needs that setting. Any other word becomes the default, as in Java. Allowed by the pack owner (map, D107) | observed: Java's ClassCastException with a geode's switch, `disableImmovability` and `disablePistonPushForBuddingGeOre` | `settings.rs` (`read`) | rule:unusable_values_are_corrected_in_the_file | adapted |
+| B26 | A world's data pack can put another file in the place of a geode's `neoforge/biome_modifier` file, leave it out with a filter or a condition, or add files of the type `geore:add_config_features` of its own | observed: original source (`AddConfigFeatureBiomeModifier`) | `growing.rs`, mixins `opened_packs`, `chosen_packs` | played:fbf1ec3 `tools/geore/geodes.py --pack`: the same land with such a pack in both games, every block compared | done |
 
 ## Libraries
 
@@ -72,7 +73,8 @@ rows without `played:` are delivered as never seen in the game.
 | Rows | What is missing | Counterpart in NeoForge or Fabric | Request |
 |---|---|---|---|
 | B15 | A recipe type of a mod's own for furnaces, or a tag as a result | `RecipeSerializer` | not asked: the pack is private |
-| B16 | `neoforge:tag_empty` in an advancement: Horizon always leaves the file out | `TagEmptyCondition` | not asked |
+| B16 | `neoforge:tag_empty` in an advancement: up to `0342a42` Horizon always left the file out. In `fbf1ec3` that looks repaired (`MOD.md`). Not tried without our own way, which still works | `TagEmptyCondition` | not asked |
+| B26 | Horizon reads biome modifiers only from mods, never from a world's data pack. Ours reads those that are about its own geodes; plain ones (`neoforge:add_features` and so on) in a world's pack still do nothing. `neoforge:none` isn't tried: Java 26.1.2 doesn't know it and refuses the world | `BiomeModifier` | not asked |
 
 ## Speed and threads
 
@@ -85,5 +87,5 @@ rows without `played:` are delivered as never seen in the game.
 
 | What | What goes wrong if nobody returns to it |
 |---|---|
-| Only one Horizon build fits | The build must be kept, or the eleven mixins checked again on the next one |
+| Only one Horizon build fits | The build must be kept, or the thirteen mixins checked again on the next one |
 | Blast furnace times are doubled for 26.4.1 | A data pack that uses `geore:blasting` gets the same doubling. If a later Minecraft changes the fuel again, both must follow |

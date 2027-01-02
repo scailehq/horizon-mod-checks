@@ -1,8 +1,0 @@
-# The original this script plays against.
-neoforge = "26.1.2.130"
-url = "https://cdn.modrinth.com/data/AVo2esap/versions/Bj3LVDPo/wits-1.4.3%2B26.1-neoforge.jar"
-sha512 = "e673655ae15a7b5c7c368b7842f814f291fc7c74035ed514d0d4b5d735b798403e8ceaf634d4d0e3e646abe0058918f7950d1cb679a8f62bd11311170f289744"
-# Its source (MIT), only used to make the deliberate mistakes in breaks.toml.
-repository = "https://github.com/TelepathicGrunt/WITS"
-commit = "8bcc88c21615a3fa13cfcd153a7e12cee2cb7cd5"
-source_roots = ["common/src/main/java", "neoforge/src/main/java"]

@@ -29,6 +29,6 @@ The codes match the rows in `PORT.md`.
 - A data pack made for the original can still use its recipe types `geore:furnace` and `geore:blasting`.
 - This is GeOre 8.1.1, as in All the Mods 11. The author's own 26.4.1 version is newer and differs in places, such as what a
   piston does to a budding block.
-- Not looked at yet: every single block and name, and other languages than English.
+- Every item and its name was looked at beside Java, in English. Of the other languages only a few names in Japanese.
 
 `PORT.md` lists every behaviour and how it was checked. `MOD.md` says which versions it was made from.

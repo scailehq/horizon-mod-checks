@@ -7,7 +7,17 @@ fn grown_ground(
     let Some(root) = dir.parent() else {
         return ::core::ops::ControlFlow::Continue(());
     };
-    let ours = ::mod_geore::growing::modifiers();
+    let allows = |file: &str| {
+        let saved = ::std::fs::read(root.join("biome-modifiers.json")).unwrap_or_default();
+        let saved = ::serde_json::from_slice::<::serde_json::Value>(&saved).unwrap_or_default();
+        let mods = saved["enabled_mods"].as_array().into_iter().flatten().filter_map(|id| id.as_str());
+        ::horizon_world::conditions::LoadConditions::new(mods).allows(&::serde_json::from_str(file).unwrap_or_default())
+    };
+    let (ours, wrong) =
+        ::mod_geore::growing::modifiers(overrides.entries(::mod_geore::growing::PACKED), allows);
+    for wrong in wrong {
+        ::log::warn!("GeOre: {wrong}");
+    }
     let mut name = overrides.clone();
     for [id, file, _] in &ours {
         name.add_tag("biome_tags", file, id, String::from("{}"));

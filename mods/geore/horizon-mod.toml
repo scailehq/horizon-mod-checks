@@ -1,6 +1,6 @@
 id = "geore"
 name = "GeOre-H"
-version = "0.6"
+version = "0.8"
 description = "Geodes that grow ores, as amethyst geodes grow amethyst."
 authors = ["Mrbysco and ShyNieke (original mod)", "scaileflorida"]
 license = "MIT"
@@ -143,4 +143,36 @@ bindings = [
   { name = "size", ty = "[u32; 2]", value = "size" },
   { name = "scale", ty = "f32", value = "scale" },
   { name = "hand_projection", ty = "[f32; 16]", value = "hand_projection" },
+]
+
+# In NeoForge the files that say where a geode grows are data, so a world's own data pack can put another in their place. Horizon
+# reads such files from mods only. These two keep the ones about geodes with the rest that packs say about new ground: for a
+# world that opens, and for one that is being made. The builder refuses a change in the middle, as there is a `|b|` in it.
+[[native.mixin]]
+id = "opened_packs"
+target = "horizon_client::game::world_gen_snapshot::worldgen_overrides_with_selection"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/opened_packs.rs"
+bindings = [
+  { name = "world_root", ty = "&std::path::Path", value = "world_root" },
+  { name = "resources", ty = "&std::path::Path", value = "resources" },
+  { name = "biomes", ty = "&horizon_client::biome::Biomes", value = "biomes" },
+  { name = "enabled_features", ty = "&[String]", value = "enabled_features" },
+  { name = "saved", ty = "Option<&horizon_client::datapack::Selection>", value = "saved" },
+  { name = "additional", ty = "&[Arc<horizon_client::datapack::DataPack>]", value = "additional" },
+]
+
+[[native.mixin]]
+id = "chosen_packs"
+target = "horizon_client::game::world_loading::creation_worldgen_overrides"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/chosen_packs.rs"
+bindings = [
+  { name = "pack_dir", ty = "Option<&std::path::Path>", value = "pack_dir" },
+  { name = "resources", ty = "&std::path::Path", value = "resources" },
+  { name = "data_packs", ty = "&[String]", value = "data_packs" },
+  { name = "biomes", ty = "&horizon_client::biome::Biomes", value = "biomes" },
+  { name = "additional", ty = "&[Arc<horizon_client::datapack::DataPack>]", value = "additional" },
 ]

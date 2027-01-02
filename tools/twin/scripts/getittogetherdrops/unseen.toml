@@ -1,5 +1,0 @@
-# Lines of the original that no test runs, and why. See tools/twin/unseen.py.
-
-[[never]]
-file = "NeoClientEntrypoint.java"
-why = "Only in the player's own window: it adds the button for the settings page, which the play test looks at"

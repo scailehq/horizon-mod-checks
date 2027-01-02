@@ -114,6 +114,13 @@ case("grown under water", [FAST] + [c for ore, (x, z) in still for c in (
      [shows(x + a, 2 + b, z + c, bud(KINDS[2], ore, f"facing={side},waterlogged=true"))
       for ore, (x, z) in still for side, (a, b, c) in SIDES.items()], ["Test passed"], ticks=200, read=[200], kind="grow")
 
+# Each side has water of its own with nothing beside it. In a pool a dry bud gets wet again from the water around it, and nobody would see that it grew dry
+case("grown in water that stands alone", [FAST] + [c for ore, (x, z) in still[:4] for c in (
+         f"fill {at(x - 2, 0, z - 2)} {at(x + 2, 4, z + 2)} minecraft:glass", *(f"setblock {at(x + a, 2 + b, z + c)} minecraft:water" for a, b, c in SIDES.values()),
+         f"setblock {at(x, 2, z)} {budding(ore)}")],
+     [shows(x + a, 2 + b, z + c, bud(KINDS[2], ore, f"facing={side},waterlogged=true"))
+      for ore, (x, z) in still[:4] for side, (a, b, c) in SIDES.items()], ["Test passed"], ticks=200, read=[200], kind="grow")
+
 # Falling water is as high as still water, but nothing it touches holds it. Low water isn't grown into at all.
 case("beside running water", [FAST] + [c for ore, (x, z) in still for c in (
          f"fill {at(x - 1, 0, z - 1)} {at(x + 2, 6, z + 1)} minecraft:glass",
@@ -153,12 +160,14 @@ case("their block is taken away", [c for (kind, side), (x, z) in hung for c in (
      step=[{"at": 2, "do": [f"setblock {at(x, 4, z)} minecraft:air" for _, (x, z) in hung]}])
 
 # Light: each bud shines in the dark, and the tinted glass lets nothing through.
-dark = spots([(k, o) for k in KINDS for o in ("coal", "ruby", "vibranium")], 6)
-lights = [asking_block(x, 2, z, [f"light_{n}" for n in (0, 1, 3, 4)], 3) for _, (x, z) in dark]
-case("how brightly each shines", [c for (kind, ore), (x, z) in dark for c in (
-         f"fill {at(x - 1, 0, z - 1)} {at(x + 1, 3, z + 1)} minecraft:stone", f"setblock {at(x, 2, z)} minecraft:air",
-         f"setblock {at(x, 1, z)} {of(kind, ore)}")] + [c for do, _ in lights for c in do],
-     [w for _, watch in lights for w in watch], [*ANSWERED.values()], ticks=20, read=[20])
+# Buds and clusters of every ore, because each has a file of its own that says it. The rest gives no light.
+for kind in KINDS:
+    dark = spots(ORES if kind in BUDS else ["coal", "ruby", "vibranium"], 6)
+    lights = [asking_block(x, 2, z, [f"light_{n}" for n in (0, 1, 3, 4)], 3) for _, (x, z) in dark]
+    case(f"how brightly every {kind.replace('{}', 'ore')} shines", [c for ore, (x, z) in dark for c in (
+             f"fill {at(x - 1, 0, z - 1)} {at(x + 1, 3, z + 1)} minecraft:stone", f"setblock {at(x, 2, z)} minecraft:air",
+             f"setblock {at(x, 1, z)} {of(kind, ore)}")] + [c for do, _ in lights for c in do],
+         [w for _, watch in lights for w in watch], [*ANSWERED.values()] if kind in BUDS else [ANSWERED[True]], ticks=20, read=[20])
 lights = [asking_block(x, 3, z, ["light_0"], 3) for _, (x, z) in spots(ORES, 6)]
 case("tinted glass keeps light out", [c for ore, (x, z) in spots(ORES, 6) for c in (
          f"fill {at(x - 1, 0, z - 1)} {at(x + 1, 4, z + 1)} minecraft:stone", f"setblock {at(x, 3, z)} minecraft:air",

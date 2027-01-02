@@ -1,5 +1,7 @@
 //! Settings files as NeoForge keeps them: a file somebody wrote wrongly is put right in the same
 //! way, after a copy of it is saved beside it. The same file is in every mod that has settings.
+use std::io::Write as _;
+
 use mod_api::{ConfigFileError, ConfigPath};
 use toml_edit::{DocumentMut, Item, RawString, Table, Value};
 
@@ -228,7 +230,8 @@ impl Shared<'_> {
     /// The files the game lets a mod reach are its own, by their names.
     fn with(&self, name: &str, act: impl FnOnce(&ConfigPath) -> Result<(), ConfigFileError>) {
         if let Err(error) = ConfigPath::new(name).and_then(|path| act(&path)) {
-            eprintln!("[{}] couldn't change {name}: {error}", self.mod_id);
+            // `eprintln!` stops the game when nobody reads its messages any more.
+            let _ = writeln!(std::io::stderr(), "[{}] couldn't change {name}: {error}", self.mod_id);
         }
     }
 }
@@ -250,7 +253,8 @@ pub fn put_right(folder: &dyn Folder, mod_id: &str, name: &str, text: &str, chec
     if checked.right {
         return;
     }
-    eprintln!("[{mod_id}] {name} is not correct. Correcting");
+    // `eprintln!` stops the game when nobody reads its messages any more.
+    let _ = writeln!(std::io::stderr(), "[{mod_id}] {name} is not correct. Correcting");
     back_up(folder, name, text);
     if checked.text != text {
         folder.write(name, checked.text.as_bytes());
