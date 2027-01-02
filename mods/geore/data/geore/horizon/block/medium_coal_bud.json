@@ -1,8 +1,0 @@
-{
-  "template": "minecraft:medium_amethyst_bud",
-  "properties": {
-    "map_color": 29,
-    "sounds": "minecraft:amethyst_cluster",
-    "random_ticks": true
-  }
-}

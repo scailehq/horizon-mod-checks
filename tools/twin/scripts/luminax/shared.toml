@@ -1,0 +1,32 @@
+# Everything in this mod that all regions share, and why that is safe. tools/twin/shared.py finds what is missing here. What is
+# in `thread_local!` belongs to one thread: a block is placed, and gets its data, from start to finish on one.
+
+[[shared]]
+file = "src/keys.rs"
+name = "glow"
+why = "Written once while the mod loads, before any region exists, and only read after that. Only a player's own game sends with it"
+
+[[shared]]
+file = "src/keys.rs"
+name = "paint"
+why = "Written once while the mod loads, before any region exists, and only read after that. Only a player's own game sends with it"
+
+[[shared]]
+file = "src/keys.rs"
+name = "ahead"
+why = "What this player changed on their own wand. Only a player's own game uses it, never a region of the server"
+
+[[shared]]
+file = "src/keys.rs"
+name = "picker"
+why = "The colour picker on this player's screen. Only a player's own game uses it, never a region of the server"
+
+[[shared]]
+file = "src/keys.rs"
+name = "closes"
+why = "Whether this player's colour picker has to close. Only a player's own game uses it, never a region of the server"
+
+[[shared]]
+file = "src/wand.rs"
+name = "KEY"
+why = "Written once while the mod loads, before any region exists, and only read after that"

@@ -1,0 +1,8 @@
+Luminax for Horizon is a port of Luminax 2.0.1 to Horizon, with the parts it uses of SathLib 1.0.2.
+
+Original author: Satherov (SathLabs)
+Original projects: https://github.com/SathLabs/Luminax and https://github.com/SathLabs/SathLib
+Original licence of both: LGPL-3.0, reproduced in LICENSE
+The textures, models, recipes, names and icon.png are the original's. The code was rewritten in Rust in December 2026.
+
+The author didn't make and doesn't support this version. Report its problems to whoever gave you this pack.

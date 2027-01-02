@@ -1,6 +1,6 @@
 # Plays the checks of one mod, or of several in one pile, on many of GitHub's computers and joins the answers. Only started by hand.
 name: Checks
-run-name: Checks of ${{ inputs.mod }}
+run-name: Checks of ${{ inputs.mod }}${{ inputs.just && format(', only {0}', inputs.just) }}
 
 on:
   workflow_dispatch:
@@ -10,15 +10,25 @@ on:
         required: true
         default: getittogetherdrops
       computers:
-        description: The most computers at once. It takes fewer when more wouldn't make it quicker
+        description: The most computers at once. It takes fewer when more wouldn't make it quicker. 0 is as many as it takes for about 8 minutes
         required: true
         type: number
-        default: 60
+        default: 0
       mistakes:
         description: Also play the mistakes made on purpose that have no proof yet. Without them the report says NOT TESTED
         required: true
         type: boolean
         default: true
+      just:
+        description: Only these checks, with a space between them, such as mistakes. Empty is all of them
+        required: false
+        type: string
+        default: ''
+      kept:
+        description: The worlds that needn't be played again after a repair, as a list in JSON. A program fills it in, see tools/workshop/worlds.py
+        required: false
+        type: string
+        default: '[]'
       owner_accepts_minecraft_eula:
         description: The owner accepts Minecraft's EULA (https://aka.ms/MinecraftEULA) for these private test servers
         required: true
@@ -29,7 +39,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: checks-${{ inputs.mod }}
+  # Only runs of the same mod wait for each other. When all computers are taken, GitHub starts each group as soon as one is free
+  group: ${{ format('checks-{0}-{1}', inputs.mod, inputs.just) }}
+  queue: max
 
 jobs:
   split:
@@ -42,26 +54,31 @@ jobs:
     env:
       MOD: ${{ inputs.mod }}
       COMPUTERS: ${{ inputs.computers }}
-      LEFT_OUT: ${{ inputs.mistakes && ' ' || '--without mistakes' }}
+      LEFT_OUT: ${{ (inputs.mistakes || inputs.just) && ' ' || '--without mistakes' }}
+      JUST: ${{ inputs.just }}
+      KEPT: ${{ inputs.kept || '[]' }}
       PROOFS: ${{ github.workspace }}/proofs
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Is every file there?
-        run: python3 tools/public/complete.py $MOD
-      # What the original and plain Horizon said in earlier runs, for each world and only while nothing that decides it changed. Only
+        run: python3 tools/public/complete.py $([ "$MOD" = pack ] || echo $MOD)  # pack is every mod in one game, see tools/pack/apart.py
+      # What the original and plain Horizon said in earlier runs of the same mods, for each world and only while nothing that decides it changed. Only
       # answers and server logs, nothing of Minecraft, see tools/twin/recorded.py.
       - name: Fetch what the games without our mod said in earlier runs
         uses: actions/cache/restore@v6
         with:
-          key: recorded-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: recorded-
+          key: recorded-${{ inputs.mod }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            recorded-${{ inputs.mod }}-
+            recorded-
           path: /home/runner/recorded
       - id: split
         run: |
           set -o pipefail
-          python3 tools/workshop/split.py $MOD "$COMPUTERS" groups --without papers $LEFT_OUT --recorded /home/runner/recorded | tee plan.txt
+          if [ "$MOD" = pack ]; then python3 tools/pack/apart.py split "$COMPUTERS" groups | tee plan.txt; else
+          python3 tools/workshop/split.py $MOD "$COMPUTERS" groups --without papers $LEFT_OUT $([ -z "$JUST" ] || printf -- '--just %s ' $JUST) --kept "$KEPT" --recorded /home/runner/recorded | tee plan.txt; fi
           { echo '```'; cat plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           echo "groups=$(cat groups/all.json)" >> "$GITHUB_OUTPUT"
 
@@ -69,12 +86,13 @@ jobs:
     needs: split
     name: Group ${{ matrix.group.number }}, ${{ matrix.group.mod }}, about ${{ matrix.group.about }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 350
+    timeout-minutes: 60  # a game that hangs would keep its computer for hours
     permissions:
       contents: read
       actions: read  # to see whether the computer that builds a game for the others is ready
     strategy:
       fail-fast: false
+      max-parallel: 60
       matrix:
         group: ${{ fromJSON(needs.split.outputs.groups) }}
     env:
@@ -168,13 +186,15 @@ jobs:
           sudo sh -c "nohup python3 '$RUNNER_TEMP/horizon-copy/mirror.py' '$RUNNER_TEMP/horizon-copy/horizon-site' '$c/c.pem' '$c/k.pem' '$real' 443 > '$c/log' 2>&1 &"
           echo "SSL_CERT_FILE=$c/all.pem" >> "$GITHUB_ENV"; echo "SITE_COPY=1" >> "$GITHUB_ENV"  # for tools/launcher-build/build.sh
           sleep 2; curl -fsS --cacert all.pem --resolve dl.playhorizon.dev:443:127.0.0.1 https://dl.playhorizon.dev/dist/releases.json | cmp - "$RUNNER_TEMP/horizon-copy/horizon-site/dist/releases.json"
-      # What the original and plain Horizon said in earlier runs, for each world and only while nothing that decides it changed. Only
+      # What the original and plain Horizon said in earlier runs of the same mods, for each world and only while nothing that decides it changed. Only
       # answers and server logs, nothing of Minecraft, see tools/twin/recorded.py.
       - name: Fetch what the games without our mod said in earlier runs
         uses: actions/cache/restore@v6
         with:
-          key: recorded-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: recorded-
+          key: recorded-${{ inputs.mod }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            recorded-${{ inputs.mod }}-
+            recorded-
           path: /home/runner/recorded
       # In the background, because a computer that builds a game for the others hands it over while it plays
       - name: Begin to play
@@ -213,6 +233,10 @@ jobs:
           until [ -e "$RUNNER_TEMP/play.code" ]; do sleep 1; done
           sleep 1; kill "$shown"; cat "$RUNNER_TEMP/games.log" 2>/dev/null || true
           exit "$(cat "$RUNNER_TEMP/play.code")"
+      # A computer that stood still says why only here: who stops a run gets no other word of it
+      - name: What it had said when it was stopped
+        if: cancelled()
+        run: for f in $(find /home/runner/hz/checks -maxdepth 3 -name "*.log" -size +0 | xargs -r ls -t | head -4); do echo "== $f"; tail -n 25 "$f" | cut -c1-400; done
       - name: Keep the answers and nothing else
         uses: actions/upload-artifact@v7
         if: always()
@@ -293,6 +317,8 @@ jobs:
     timeout-minutes: 10
     env:
       MOD: ${{ inputs.mod }}
+      KEPT: ${{ inputs.kept || '[]' }}
+      JUST: ${{ inputs.just }}
       PROOFS: ${{ github.workspace }}/proofs
     steps:
       - uses: actions/checkout@v7
@@ -302,24 +328,33 @@ jobs:
         with:
           path: parts
           pattern: part-*
+      - uses: actions/upload-artifact@v7
+        continue-on-error: true
+        with:
+          name: every-part  # all in one, so that there.py asks for one file and not for one of each computer
+          path: parts
+          retention-days: 3
       - name: Join the parts
         run: |
           worst=0
           for mod in $MOD; do
             code=0
-            python3 tools/workshop/join.py parts/part-"$mod"-*/report.json > report.txt || code=$?
+            if [ "$mod" = pack ]; then python3 tools/pack/apart.py join parts/part-pack-*/report.json > report.txt || code=$?; else
+            python3 tools/workshop/join.py $([ -z "$JUST" ] || printf -- '--just %s ' $JUST) --told "$KEPT" parts/part-"$mod"-*/report.json > report.txt || code=$?; fi
             { echo '```'; cat report.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
             [ "$code" -eq 0 ] || worst=1
           done
           exit "$worst"
-      # What the original and plain Horizon said in earlier runs, for each world and only while nothing that decides it changed. Only
+      # What the original and plain Horizon said in earlier runs of the same mods, for each world and only while nothing that decides it changed. Only
       # answers and server logs, nothing of Minecraft, see tools/twin/recorded.py.
       - name: Fetch again what the games without our mod said in earlier runs
         if: always()
         uses: actions/cache/restore@v6
         with:
-          key: recorded-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: recorded-
+          key: recorded-${{ inputs.mod }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            recorded-${{ inputs.mod }}-
+            recorded-
           path: /home/runner/recorded
       - uses: actions/download-artifact@v8
         if: always()
@@ -335,5 +370,5 @@ jobs:
         uses: actions/cache/save@v6
         continue-on-error: true
         with:
-          key: recorded-${{ github.run_id }}-${{ github.run_attempt }}
+          key: recorded-${{ inputs.mod }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: /home/runner/recorded

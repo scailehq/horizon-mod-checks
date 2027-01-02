@@ -1,0 +1,62 @@
+{
+  "template": "minecraft:stone_pressure_plate",
+  "properties": {
+    "hardness": 1.5,
+    "explosion_resistance": 6.0,
+    "requires_tool": true,
+    "friction": 0.6,
+    "map_color": 11,
+    "sounds": "minecraft:stone",
+    "random_ticks": false,
+    "push_reaction": "PUSH_PULL",
+    "instrument": "BASEDRUM",
+    "ignited_by_lava": false,
+    "replaceable": false,
+    "skip_same_block_faces": false,
+    "redstone_conductor": false
+  },
+  "state_properties": {
+    "lit": {
+      "type": "boolean"
+    }
+  },
+  "default_state": {
+    "lit": "false"
+  },
+  "state_light": {
+    "properties": [
+      "lit"
+    ],
+    "values": {
+      "true": 15
+    },
+    "default": 0
+  },
+  "collision_shapes": {
+    "properties": [
+      "powered"
+    ],
+    "values": {
+      "true": [
+        [
+          0.0625,
+          0.0,
+          0.0625,
+          0.9375,
+          0.03125,
+          0.9375
+        ]
+      ],
+      "false": [
+        [
+          0.0625,
+          0.0,
+          0.0625,
+          0.9375,
+          0.0625,
+          0.9375
+        ]
+      ]
+    }
+  }
+}

@@ -4,7 +4,10 @@
 # It asks seldom, because GitHub answers a whole repository a thousand times an hour.
 wanted=("$@"); mkdir -p "$GAMES/in"
 sleep "${FIRST:-130}"
-for _ in $(seq 25); do
+more=0  # a sound play can take ten minutes, so later it asks less and less often
+[[ " $* " == *" sound-"* ]] && turns=30 || turns=25
+[ "$MOD" != pack ] || turns=80  # a game with every mod in it takes longer
+for turn in $(seq $turns); do
   there=
   for page in 1 2 3; do  # each group leaves two of its own there, and one page holds a hundred
     some=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100&page=$page" --jq '.artifacts[] | "\(.name) \(.id)"') || break
@@ -24,5 +27,6 @@ for _ in $(seq 25); do
     rm -rf "$half" "$half.zip"
   done
   wanted=("${left[@]}"); [ ${#wanted[@]} -gt 0 ] || exit 0
-  sleep "${AGAIN:-15}"
+  [ "$turn" -lt 8 ] || [ "$turns" -eq 25 ] || more=$((more + 5))
+  sleep $((${AGAIN:-15} + more))
 done

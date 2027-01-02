@@ -8,7 +8,7 @@ MISSING = '(nothing)'
 def differences(left, right, path='', tolerance=0.0):
     """Every place two readings differ, as (path, left value, right value)."""
     if isinstance(left, dict) and isinstance(right, dict):
-        if set(left) == set(right) == {'about', 'within'}:  # a number that is a bit different each time, in Java too
+        if set(left) - {'said'} == set(right) - {'said'} == {'about', 'within'}:  # a number that is a bit different each time, in Java too. `said` is for people
             return [] if abs(left['about'] - right['about']) <= left['within'] else [(path, left['about'], right['about'])]
         out = []
         for key in sorted(set(left) | set(right), key=str):

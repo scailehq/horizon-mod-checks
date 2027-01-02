@@ -1,0 +1,633 @@
+# Written by tools/broken_data.py. Don't edit.
+# A data file of the mod breaks while its things are in use, and is mended again.
+spoils = ["Failed to execute reload", "data/luminax/advancement/recipes/misc/luminax_slab.json", "data/luminax/loot_table/blocks/luminax_slab.json", "data/luminax/recipe/luminax_slab.json", "data/minecraft/tags/block/slabs.json", "data/minecraft/tags/item/stairs.json", "luminax:blocks/luminax_slab", "luminax:luminax_slab", "luminax:recipes/misc/luminax_slab", "minecraft:blocks_dolphin_jump", "minecraft:blocks_fluid_flow", "minecraft:blocks_lava_fire_spread", "minecraft:blocks_motion", "minecraft:blocks_motion_in_heightmap", "minecraft:blocks_motion_in_heightmap_no_leaves", "minecraft:blocks_motion_no_leaves", "minecraft:causes_suffocation", "minecraft:entities_can_teleport_to", "minecraft:ice_melts_when_destroyed_above", "minecraft:slabs", "minecraft:stairs", "minecraft:twin_not_there"]
+channels = [[1, "luminax:toggle_glowing", "1", 0], [1, "luminax:set_color", "1", 0]]
+[files.spoiled_0.java]
+"world/datapacks/spoiled_0/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_0/data/luminax/advancement/recipes/misc/luminax_slab.json" = "{ \"broken\": "
+[files.spoiled_0.horizon]
+"world/datapacks/spoiled_0/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_0/data/luminax/advancement/recipes/misc/luminax_slab.json" = "{ \"broken\": "
+[files.spoiled_1.java]
+"world/datapacks/spoiled_1/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_1/data/luminax/advancement/recipes/misc/luminax_slab.json" = "{\"parent\": \"minecraft:recipes/root\", \"criteria\": {\"has_luminax_block\": {\"conditions\": {\"items\": [{\"items\": \"luminax:luminax_block\"}]}, \"trigger\": \"minecraft:inventory_changed\"}, \"has_the_recipe\": {\"conditions\": {\"recipes\": \"luminax:luminax_slab\"}, \"trigger\": \"minecraft:recipe_unlocked\"}}, \"requirements\": [[\"has_the_recipe\", \"has_luminax_block\"]], \"rewards\": {\"recipes\": [\"minecraft:twin_not_there\"]}}"
+[files.spoiled_1.horizon]
+"world/datapacks/spoiled_1/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_1/data/luminax/advancement/recipes/misc/luminax_slab.json" = "{\"parent\": \"minecraft:recipes/root\", \"criteria\": {\"has_luminax_block\": {\"conditions\": {\"items\": [{\"items\": \"luminax:luminax_block\"}]}, \"trigger\": \"minecraft:inventory_changed\"}, \"has_the_recipe\": {\"conditions\": {\"recipes\": \"luminax:luminax_slab\"}, \"trigger\": \"minecraft:recipe_unlocked\"}}, \"requirements\": [[\"has_the_recipe\", \"has_luminax_block\"]], \"rewards\": {\"recipes\": [\"minecraft:twin_not_there\"]}}"
+[files.spoiled_2.java]
+"world/datapacks/spoiled_2/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^luminax$\", \"path\": \"^advancement/recipes/misc/luminax_slab\\\\.json$\"}]}}"
+[files.spoiled_2.horizon]
+"world/datapacks/spoiled_2/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^luminax$\", \"path\": \"^advancement/recipes/misc/luminax_slab\\\\.json$\"}]}}"
+[files.spoiled_3.java]
+"world/datapacks/spoiled_3/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_3/data/luminax/loot_table/blocks/luminax_slab.json" = "{ \"broken\": "
+[files.spoiled_3.horizon]
+"world/datapacks/spoiled_3/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_3/data/luminax/loot_table/blocks/luminax_slab.json" = "{ \"broken\": "
+[files.spoiled_4.java]
+"world/datapacks/spoiled_4/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_4/data/luminax/loot_table/blocks/luminax_slab.json" = "{\"type\": \"minecraft:block\", \"pools\": [{\"entries\": [{\"type\": \"minecraft:item\", \"modifier\": [{\"type\": \"minecraft:set_count\", \"condition\": {\"type\": \"minecraft:match_block\", \"blocks\": \"luminax:luminax_slab\", \"state\": {\"type\": \"double\"}}, \"count\": 2}, {\"type\": \"minecraft:explosion_decay\"}], \"name\": \"minecraft:twin_not_there\"}], \"rolls\": 1.0}], \"random_sequence\": \"luminax:blocks/luminax_slab\"}"
+[files.spoiled_4.horizon]
+"world/datapacks/spoiled_4/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_4/data/luminax/loot_table/blocks/luminax_slab.json" = "{\"type\": \"minecraft:block\", \"pools\": [{\"entries\": [{\"type\": \"minecraft:item\", \"modifier\": [{\"type\": \"minecraft:set_count\", \"condition\": {\"type\": \"minecraft:match_block\", \"blocks\": \"luminax:luminax_slab\", \"state\": {\"type\": \"double\"}}, \"count\": 2}, {\"type\": \"minecraft:explosion_decay\"}], \"name\": \"minecraft:twin_not_there\"}], \"rolls\": 1.0}], \"random_sequence\": \"luminax:blocks/luminax_slab\"}"
+[files.spoiled_5.java]
+"world/datapacks/spoiled_5/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^luminax$\", \"path\": \"^loot_table/blocks/luminax_slab\\\\.json$\"}]}}"
+[files.spoiled_5.horizon]
+"world/datapacks/spoiled_5/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^luminax$\", \"path\": \"^loot_table/blocks/luminax_slab\\\\.json$\"}]}}"
+[files.spoiled_6.java]
+"world/datapacks/spoiled_6/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_6/data/luminax/recipe/luminax_slab.json" = "{ \"broken\": "
+[files.spoiled_6.horizon]
+"world/datapacks/spoiled_6/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_6/data/luminax/recipe/luminax_slab.json" = "{ \"broken\": "
+[files.spoiled_7.java]
+"world/datapacks/spoiled_7/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_7/data/luminax/recipe/luminax_slab.json" = "{\"type\": \"minecraft:crafting_shaped\", \"category\": \"misc\", \"key\": {\"a\": \"luminax:luminax_block\"}, \"pattern\": [\"aaa\"], \"result\": {\"count\": 6, \"id\": \"minecraft:twin_not_there\"}}"
+[files.spoiled_7.horizon]
+"world/datapacks/spoiled_7/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_7/data/luminax/recipe/luminax_slab.json" = "{\"type\": \"minecraft:crafting_shaped\", \"category\": \"misc\", \"key\": {\"a\": \"luminax:luminax_block\"}, \"pattern\": [\"aaa\"], \"result\": {\"count\": 6, \"id\": \"minecraft:twin_not_there\"}}"
+[files.spoiled_8.java]
+"world/datapacks/spoiled_8/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^luminax$\", \"path\": \"^recipe/luminax_slab\\\\.json$\"}]}}"
+[files.spoiled_8.horizon]
+"world/datapacks/spoiled_8/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^luminax$\", \"path\": \"^recipe/luminax_slab\\\\.json$\"}]}}"
+[files.spoiled_9.java]
+"world/datapacks/spoiled_9/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_9/data/minecraft/tags/block/slabs.json" = "{ \"broken\": "
+[files.spoiled_9.horizon]
+"world/datapacks/spoiled_9/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_9/data/minecraft/tags/block/slabs.json" = "{ \"broken\": "
+[files.spoiled_10.java]
+"world/datapacks/spoiled_10/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_10/data/minecraft/tags/block/slabs.json" = "{\"values\": [\"luminax:luminax_slab\", \"minecraft:twin_not_there\"]}"
+[files.spoiled_10.horizon]
+"world/datapacks/spoiled_10/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_10/data/minecraft/tags/block/slabs.json" = "{\"values\": [\"luminax:luminax_slab\", \"minecraft:twin_not_there\"]}"
+[files.spoiled_11.java]
+"world/datapacks/spoiled_11/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^minecraft$\", \"path\": \"^tags/block/slabs\\\\.json$\"}]}}"
+[files.spoiled_11.horizon]
+"world/datapacks/spoiled_11/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^minecraft$\", \"path\": \"^tags/block/slabs\\\\.json$\"}]}}"
+[files.spoiled_12.java]
+"world/datapacks/spoiled_12/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_12/data/minecraft/tags/item/stairs.json" = "{ \"broken\": "
+[files.spoiled_12.horizon]
+"world/datapacks/spoiled_12/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_12/data/minecraft/tags/item/stairs.json" = "{ \"broken\": "
+[files.spoiled_13.java]
+"world/datapacks/spoiled_13/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_13/data/minecraft/tags/item/stairs.json" = "{\"values\": [\"luminax:luminax_stair\", \"minecraft:twin_not_there\"]}"
+[files.spoiled_13.horizon]
+"world/datapacks/spoiled_13/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_13/data/minecraft/tags/item/stairs.json" = "{\"values\": [\"luminax:luminax_stair\", \"minecraft:twin_not_there\"]}"
+[files.spoiled_14.java]
+"world/datapacks/spoiled_14/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^minecraft$\", \"path\": \"^tags/item/stairs\\\\.json$\"}]}}"
+[files.spoiled_14.horizon]
+"world/datapacks/spoiled_14/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^minecraft$\", \"path\": \"^tags/item/stairs\\\\.json$\"}]}}"
+
+[[world]]
+name = "broken"
+
+[[case]]
+world = "broken"
+name = "advancement: a file can not be read"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ luminax:luminax_wall",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with luminax:luminax_wand 5",
+  "item replace entity @@Anna@@ weapon.mainhand with luminax:luminax_wand 3",
+]
+watch = [
+  "command advancement grant @@Anna@@ only luminax:recipes/misc/luminax_slab",
+  "command execute if entity @a[name=@@Anna@@,advancements={luminax:recipes/misc/luminax_slab=true}]",
+  "command advancement revoke @@Anna@@ only luminax:recipes/misc/luminax_slab",
+  "command execute if block ~2 ~ ~ luminax:luminax_wall",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server", reopen = "Minecraft 26.4.1 itself refuses to start with such a file, and the mod has no say in that" }
+keeps_old = "Minecraft 26.4.1 itself refuses to read its files again when one of these is spoiled, and 26.1.2 leaves out just that one"
+[[case.step]]
+at = 3
+do = ["!files spoiled_0", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_0", "!reload"]
+
+[[case]]
+world = "broken"
+name = "advancement: a file names something unknown"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ luminax:luminax_wall",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with luminax:luminax_wand 5",
+  "item replace entity @@Anna@@ weapon.mainhand with luminax:luminax_wand 3",
+]
+watch = [
+  "command advancement grant @@Anna@@ only luminax:recipes/misc/luminax_slab",
+  "command execute if entity @a[name=@@Anna@@,advancements={luminax:recipes/misc/luminax_slab=true}]",
+  "command advancement revoke @@Anna@@ only luminax:recipes/misc/luminax_slab",
+  "command execute if block ~2 ~ ~ luminax:luminax_wall",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server", reopen = "Minecraft 26.4.1 itself refuses to start with such a file, and the mod has no say in that" }
+keeps_old = "Minecraft 26.4.1 itself refuses to read its files again when one of these is spoiled, and 26.1.2 leaves out just that one"
+[[case.step]]
+at = 3
+do = ["!files spoiled_1", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_1", "!reload"]
+
+[[case]]
+world = "broken"
+name = "advancement: a file is gone"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ luminax:luminax_wall",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with luminax:luminax_wand 5",
+  "item replace entity @@Anna@@ weapon.mainhand with luminax:luminax_wand 3",
+]
+watch = [
+  "command advancement grant @@Anna@@ only luminax:recipes/misc/luminax_slab",
+  "command execute if entity @a[name=@@Anna@@,advancements={luminax:recipes/misc/luminax_slab=true}]",
+  "command advancement revoke @@Anna@@ only luminax:recipes/misc/luminax_slab",
+  "command execute if block ~2 ~ ~ luminax:luminax_wall",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server", reopen = "Minecraft 26.4.1 itself refuses to start with such a file, and the mod has no say in that" }
+keeps_old = "Minecraft 26.4.1 itself refuses to read its files again when one of these is spoiled, and 26.1.2 leaves out just that one"
+[[case.step]]
+at = 3
+do = ["!files spoiled_2", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_2", "!reload"]
+
+[[case]]
+world = "broken"
+name = "loot_table: a file can not be read"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ luminax:luminax_wall",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with luminax:luminax_wand 5",
+  "item replace entity @@Anna@@ weapon.mainhand with luminax:luminax_wand 3",
+]
+watch = [
+  "command loot replace block ~-3 ~ ~3 container.0 9 loot luminax:blocks/luminax_slab",
+  "command execute if block ~2 ~ ~ luminax:luminax_wall",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server", reopen = "Minecraft 26.4.1 itself refuses to start with such a file, and the mod has no say in that" }
+keeps_old = "Minecraft 26.4.1 itself refuses to read its files again when one of these is spoiled, and 26.1.2 leaves out just that one"
+[[case.step]]
+at = 3
+do = ["!files spoiled_3", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_3", "!reload"]
+
+[[case]]
+world = "broken"
+name = "loot_table: a file names something unknown"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ luminax:luminax_wall",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with luminax:luminax_wand 5",
+  "item replace entity @@Anna@@ weapon.mainhand with luminax:luminax_wand 3",
+]
+watch = [
+  "command loot replace block ~-3 ~ ~3 container.0 9 loot luminax:blocks/luminax_slab",
+  "command execute if block ~2 ~ ~ luminax:luminax_wall",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server", reopen = "Minecraft 26.4.1 itself refuses to start with such a file, and the mod has no say in that" }
+keeps_old = "Minecraft 26.4.1 itself refuses to read its files again when one of these is spoiled, and 26.1.2 leaves out just that one"
+[[case.step]]
+at = 3
+do = ["!files spoiled_4", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_4", "!reload"]
+
+[[case]]
+world = "broken"
+name = "loot_table: a file is gone"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ luminax:luminax_wall",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with luminax:luminax_wand 5",
+  "item replace entity @@Anna@@ weapon.mainhand with luminax:luminax_wand 3",
+]
+watch = [
+  "command loot replace block ~-3 ~ ~3 container.0 9 loot luminax:blocks/luminax_slab",
+  "command execute if block ~2 ~ ~ luminax:luminax_wall",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server", reopen = "Minecraft 26.4.1 itself refuses to start with such a file, and the mod has no say in that" }
+keeps_old = "Minecraft 26.4.1 itself refuses to read its files again when one of these is spoiled, and 26.1.2 leaves out just that one"
+[[case.step]]
+at = 3
+do = ["!files spoiled_5", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_5", "!reload"]
+
+[[case]]
+world = "broken"
+name = "recipe: a file can not be read"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ luminax:luminax_wall",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with luminax:luminax_wand 5",
+  "item replace entity @@Anna@@ weapon.mainhand with luminax:luminax_wand 3",
+]
+watch = [
+  "command recipe take @@Anna@@ luminax:luminax_slab",
+  "command recipe give @@Anna@@ luminax:luminax_slab",
+  "command execute if block ~2 ~ ~ luminax:luminax_wall",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server", reopen = "Minecraft 26.4.1 itself refuses to start with such a file, and the mod has no say in that" }
+keeps_old = "Minecraft 26.4.1 itself refuses to read its files again when one of these is spoiled, and 26.1.2 leaves out just that one"
+[[case.step]]
+at = 3
+do = ["!files spoiled_6", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_6", "!reload"]
+
+[[case]]
+world = "broken"
+name = "recipe: a file names something unknown"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ luminax:luminax_wall",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with luminax:luminax_wand 5",
+  "item replace entity @@Anna@@ weapon.mainhand with luminax:luminax_wand 3",
+]
+watch = [
+  "command recipe take @@Anna@@ luminax:luminax_slab",
+  "command recipe give @@Anna@@ luminax:luminax_slab",
+  "command execute if block ~2 ~ ~ luminax:luminax_wall",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server", reopen = "Minecraft 26.4.1 itself refuses to start with such a file, and the mod has no say in that" }
+keeps_old = "Minecraft 26.4.1 itself refuses to read its files again when one of these is spoiled, and 26.1.2 leaves out just that one"
+[[case.step]]
+at = 3
+do = ["!files spoiled_7", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_7", "!reload"]
+
+[[case]]
+world = "broken"
+name = "recipe: a file is gone"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ luminax:luminax_wall",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with luminax:luminax_wand 5",
+  "item replace entity @@Anna@@ weapon.mainhand with luminax:luminax_wand 3",
+]
+watch = [
+  "command recipe take @@Anna@@ luminax:luminax_slab",
+  "command recipe give @@Anna@@ luminax:luminax_slab",
+  "command execute if block ~2 ~ ~ luminax:luminax_wall",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server", reopen = "Minecraft 26.4.1 itself refuses to start with such a file, and the mod has no say in that" }
+keeps_old = "Minecraft 26.4.1 itself refuses to read its files again when one of these is spoiled, and 26.1.2 leaves out just that one"
+[[case.step]]
+at = 3
+do = ["!files spoiled_8", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_8", "!reload"]
+
+[[case]]
+world = "broken"
+name = "tags/block: a file can not be read"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ luminax:luminax_slab",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with luminax:luminax_wand 5",
+  "item replace entity @@Anna@@ weapon.mainhand with luminax:luminax_wand 3",
+]
+watch = [
+  "command execute if block ~2 ~ ~ #minecraft:slabs",
+  "command execute if block ~2 ~ ~ luminax:luminax_slab",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_9", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_9", "!reload"]
+
+[[case]]
+world = "broken"
+name = "tags/block: a file names something unknown"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ luminax:luminax_slab",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with luminax:luminax_wand 5",
+  "item replace entity @@Anna@@ weapon.mainhand with luminax:luminax_wand 3",
+]
+watch = [
+  "command execute if block ~2 ~ ~ #minecraft:slabs",
+  "command execute if block ~2 ~ ~ luminax:luminax_slab",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_10", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_10", "!reload"]
+
+[[case]]
+world = "broken"
+name = "tags/block: a file is gone"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ luminax:luminax_slab",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with luminax:luminax_wand 5",
+  "item replace entity @@Anna@@ weapon.mainhand with luminax:luminax_wand 3",
+]
+watch = [
+  "command execute if block ~2 ~ ~ #minecraft:slabs",
+  "command execute if block ~2 ~ ~ luminax:luminax_slab",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_11", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_11", "!reload"]
+
+[[case]]
+world = "broken"
+name = "tags/item: a file can not be read"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ luminax:luminax_wall",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with luminax:luminax_stair 5",
+  "item replace entity @@Anna@@ weapon.mainhand with luminax:luminax_stair 3",
+]
+watch = [
+  "command execute if items entity @@Anna@@ weapon.mainhand #minecraft:stairs",
+  "command execute if items block ~3 ~ ~3 container.* #minecraft:stairs",
+  "command execute if block ~2 ~ ~ luminax:luminax_wall",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_12", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_12", "!reload"]
+
+[[case]]
+world = "broken"
+name = "tags/item: a file names something unknown"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ luminax:luminax_wall",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with luminax:luminax_stair 5",
+  "item replace entity @@Anna@@ weapon.mainhand with luminax:luminax_stair 3",
+]
+watch = [
+  "command execute if items entity @@Anna@@ weapon.mainhand #minecraft:stairs",
+  "command execute if items block ~3 ~ ~3 container.* #minecraft:stairs",
+  "command execute if block ~2 ~ ~ luminax:luminax_wall",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_13", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_13", "!reload"]
+
+[[case]]
+world = "broken"
+name = "tags/item: a file is gone"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ luminax:luminax_wall",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with luminax:luminax_stair 5",
+  "item replace entity @@Anna@@ weapon.mainhand with luminax:luminax_stair 3",
+]
+watch = [
+  "command execute if items entity @@Anna@@ weapon.mainhand #minecraft:stairs",
+  "command execute if items block ~3 ~ ~3 container.* #minecraft:stairs",
+  "command execute if block ~2 ~ ~ luminax:luminax_wall",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_14", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_14", "!reload"]

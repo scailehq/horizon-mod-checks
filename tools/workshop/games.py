@@ -3,7 +3,11 @@ from one to the other. Without that, as on our own computers, everybody builds t
 
 GAMES is the folder: what this computer made for others goes in GAMES/out, and what others made comes in GAMES/in.
 GIVES and GETS name the checks whose game this computer hands over or waits for.
+
+The same way one computer hands over what the sound game said in the worlds where planted mistakes should show: `sound-twin-3` is the
+play for `twin` of group 3. The others only build and play their mistakes, and compare when it arrives.
 """
+import hashlib
 import json
 import shutil
 import time
@@ -11,6 +15,9 @@ from pathlib import Path
 
 BEGAN = time.monotonic()
 PATIENCE = 480  # seconds after the checks began. After that a computer builds the game itself
+PATIENCE_SOUND = 1500  # the same for a sound play, which takes ten minutes when the original has to play too
+# How a computer says what it compared its mistakes with. join.py looks for the first in one report and for the second in another
+FROM_ANOTHER, PLAYED_HERE = 'compared with the sound play of another computer:', 'compared with its own sound play:'
 
 
 def mark(mod, key):
@@ -22,7 +29,17 @@ def named(mod, key, what):
     return bool(mod.env.get('GAMES')) and key in mod.env.get(what, '').split()
 
 
-def get(mod, key, patience=PATIENCE):
+def asked(mod, start, what):
+    """The full name of what GIVES or GETS says about this, such as `sound-twin-3` for `sound-twin`, or None."""
+    return next((key for key in mod.env.get(what, '').split() if key.rpartition('-')[0] == start and named(mod, key, what)), None)
+
+
+def print_of(folder):
+    """The fingerprint of what a sound play said."""
+    return hashlib.sha256((folder / 'runs.json').read_bytes()).hexdigest()[:16]
+
+
+def get(mod, key, patience=PATIENCE, file=None):
     """(the game another computer built for this check, what it said about it), or None when this one has to build it."""
     if not named(mod, key, 'GETS'):
         return None
@@ -35,7 +52,7 @@ def get(mod, key, patience=PATIENCE):
         said = json.loads((there / 'said.json').read_text())
     except (OSError, ValueError):
         return None
-    game = there / 'game' / mod.engine.name
+    game = there / 'game' / (file or mod.engine.name)
     return (game, said['note']) if said['mark'] == mark(mod, key) and said['made'] and game.is_file() else None
 
 

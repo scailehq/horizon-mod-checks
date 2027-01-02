@@ -9,6 +9,7 @@ import zipfile
 from pathlib import Path
 
 import shared
+import switches
 
 
 BUILDING = threading.Lock()  # the launcher builds one at a time anyway
@@ -41,15 +42,43 @@ def build(item, setup, folder):
     return make(item, setup, folder)
 
 
+def together(items, setup, folder):
+    """{mistake's name: the setup with it}, all in one game with a switch for each. None stands for that game with no mistake at all."""
+    own = setup['horizon']
+    made = export(own, Path(folder), lambda source: switches.put_in(source, items))
+    return {name: {**setup, 'horizon': {**own, 'with_mods': made, 'mistake': number}}
+            for number, name in enumerate([None, *(item['name'] for item in items)])}
+
+
 def notes_only(source, folder):
     """Notes such as @Nullable come from libraries that a game doesn't have. They do nothing, so empty ones let the source compile."""
     folder.mkdir(parents=True)
-    wanted = r'\b(javax\.annotation|org\.jetbrains\.annotations)\.(Nullable|Nonnull|NotNull|ParametersAreNonnullByDefault)\b'
+    wanted = r'\b(javax\.annotation|org\.jetbrains\.annotations)\.(Nullable|Nonnull|NotNull|ParametersAreNonnullByDefault|UnknownNullability)\b'
     for package, name in {found for file in source.rglob('*.java') for found in re.findall(wanted, file.read_text(errors='replace'))}:
         file = folder / package.replace('.', '/') / f'{name}.java'
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(f'package {package};\npublic @interface {name} {{}}\n')
+    # These two hold more than a name
+    more = {'org.jetbrains.annotations.ApiStatus': 'public class ApiStatus {{ {} }}'.format(' '.join(
+                f'public @interface {name} {{}}' for name in ('Internal', 'Experimental', 'NonExtendable', 'OverrideOnly', 'Obsolete'))),
+            'org.intellij.lang.annotations.MagicConstant': 'public @interface MagicConstant { long[] intValues() default {}; long[] flags() default {}; }'}
+    for name, text in more.items():
+        if any(name in file.read_text(errors='replace') for file in source.rglob('*.java')):
+            file = folder / (name.replace('.', '/') + '.java')
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(f'package {name.rpartition(".")[0]};\n{text}\n')
     return folder
+
+
+def in_jars(jars, folder):
+    """The jars that lie in other jars, such as MixinExtras in NeoForge. The game finds them there itself, the compiler doesn't."""
+    folder.mkdir(parents=True)
+    for jar in jars:
+        with zipfile.ZipFile(jar) as held:
+            for name in held.namelist():
+                if name.startswith('META-INF/jarjar/') and name.endswith('.jar'):
+                    (folder / Path(name).name).write_bytes(held.read(name))
+    return sorted(map(str, folder.iterdir()))
 
 
 def java(item, setup, folder):
@@ -60,10 +89,18 @@ def java(item, setup, folder):
     change(source, item)
     home, classes = Path(own['home']), folder / 'classes'
     jars = sorted(str(p) for p in [*home.glob('libraries/**/*.jar'), *home.glob('versions/**/*.jar')])
-    roots = [*(source / r for r in own['source_roots']), notes_only(source, folder / 'notes only')]
-    command([Path(own['java']).with_name('javac'), '-proc:none', '-nowarn', '-d', classes,
-             '-cp', ':'.join([*own['mods'], *jars]), '-sourcepath', ':'.join(map(str, roots)),
-             source / item['file']])
+    jars += in_jars(home.glob('libraries/net/neoforged/neoforge/*/*.jar'), folder / 'jars in jars')
+    notes = notes_only(source, folder / 'notes only')
+
+    def compile(*roots):
+        command([Path(own['java']).with_name('javac'), '-proc:none', '-nowarn', '-d', classes,
+                 '-cp', ':'.join([*own['mods'], *jars]), '-sourcepath', ':'.join(map(str, roots)),
+                 source / item['file']])
+    try:
+        compile(*(source / r for r in own['source_roots']), notes)
+    except BuildError:  # other files of the mod need what only its own build opens up, such as private fields. Its finished classes do as well
+        shutil.rmtree(classes, ignore_errors=True)
+        compile(notes)
     jar = folder / 'broken.jar'
     fresh = {str(p.relative_to(classes)): p.read_bytes() for p in classes.rglob('*.class')}
     with zipfile.ZipFile(own['mods'][0]) as old, zipfile.ZipFile(jar, 'w') as new:

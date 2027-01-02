@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Compares what both games know about every block, item and recipe of a mod: hardness, light, sounds, shape, tags,
-components, ingredients, cooking times, the recipe book's tab and so on. And every text in every language.
+components, ingredients, cooking times, the recipe book's tab and so on. And every text in every language, and every sound.
 
     facts.py MOD_ID --setup SETUP.toml --package MOD.hmod --out FOLDER [--known KNOWN.toml] [--decided B1=D1]
 
@@ -27,6 +27,7 @@ belongs to another mod, is left out.
 """
 import argparse
 import collections
+import hashlib
 import json
 import re
 import subprocess
@@ -91,7 +92,7 @@ def ask_java(setup, mod, out):
             if time.time() > deadline:
                 raise NothingThere(f'the original never wrote its facts:\n{server.log_text()[-1500:]}')
             time.sleep(0.5)
-    found = {'block': {}, 'item': {}, 'recipe': {}}
+    found = {'block': {}, 'item': {}, 'recipe': {}, 'tab': {}}
     for line in file.read_text().splitlines():
         fact = json.loads(line)
         if fact['kind'] != 'end':
@@ -232,6 +233,91 @@ def languages(archive):
                     continue
                 found.setdefault(said[1], {}).update(texts)
     return found
+
+
+def sounds_of(archive):
+    """{sound: {what: value}} of a mod's file: what sounds.json says, with the values that Minecraft takes where none is written, and
+    what each recording is, so that a wrong, a missing and a changed one all show."""
+    found = {}
+    with zipfile.ZipFile(archive) as inside:
+        names = set(inside.namelist())
+        for name in names:
+            if not (said := re.fullmatch(r'assets/([^/]+)/sounds\.json', name)):
+                continue
+            try:
+                told = json.loads(inside.read(name).decode('utf-8-sig'))
+            except ValueError:  # the game goes on without it
+                continue
+            for sound, about in told.items():
+                fact = {'subtitle': about.get('subtitle'), 'replace': about.get('replace', False)}
+                for number, one in enumerate(about.get('sounds', ()), 1):
+                    one = {'name': one} if isinstance(one, str) else one
+                    place, _, path = one['name'].rpartition(':')
+                    file = f'assets/{place or "minecraft"}/sounds/{path}.ogg'
+                    whole = {'volume': 1.0, 'pitch': 1.0, 'weight': 1, 'type': 'file', 'stream': False, 'preload': False, 'attenuation_distance': 16} | one
+                    whole['name'] = f'{place or "minecraft"}:{path}'
+                    if whole['type'] in ('file', 'sound') and place not in ('', 'minecraft'):
+                        whole['recording'] = hashlib.sha256(inside.read(file)).hexdigest()[:12] if file in names else 'not there'
+                    fact |= {f'{number} {k}': float(v) if k in ('volume', 'pitch') and isinstance(v, (int, float)) else v for k, v in whole.items()}
+                found[f'{said[1]}:{sound}'] = fact
+    return found
+
+
+def compare_sounds(java, port):
+    """What differs: {('sound', what, Java's, ours): [sounds]}."""
+    wrong = collections.defaultdict(list)
+    for sound in sorted(java.keys() | port.keys()):
+        if sound not in java or sound not in port:
+            wrong['sound', 'the whole sound', sound in java, sound in port].append(sound)
+            continue
+        for what in sorted(java[sound].keys() | port[sound].keys()):
+            theirs, ours = java[sound].get(what), port[sound].get(what)
+            if theirs != ours:
+                wrong['sound', what, NONE if theirs is None else theirs, NONE if ours is None else ours].append(sound)
+    return wrong
+
+
+def tabs_of(package):
+    """{tab: {title, icon, items}} that the port's file adds to the creative inventory, as Facts.java tells those of the original."""
+    def stack(one):
+        return {'id': one, 'components': {}} if isinstance(one, str) else {'id': one['id'], 'components': one.get('components', {})}
+    found = {}
+    with zipfile.ZipFile(package) as inside:
+        for name in inside.namelist():
+            if said := re.fullmatch(r'data/([^/]+)/horizon/creative_tab/(.+)\.json', name):
+                tab = json.loads(inside.read(name))
+                found[f'{said[1]}:{said[2]}'] = {'title': tab['title'], 'icon': stack(tab['icon']), 'items': [stack(one) for one in tab['items']]}
+    return found
+
+
+def compare_tabs(java, port, mod, things, noted):
+    """What differs. Ours puts something in Minecraft's own tabs only while the game's window runs, so the pictures look at those: `noted`
+    {tab: how many items}, `minecrafts_tabs` of ordinary/MOD.toml, tells them where, and has to be what the original does. Tabs belong together by their title: a player never sees another name.
+    An item that our game doesn't know isn't shown there. `things` are the names of all that either game has."""
+    def words(stack):
+        return stack['id'] + (json.dumps(stack['components'], sort_keys=True) if stack['components'] else '')
+    wrong, minecrafts = collections.defaultdict(list), {n: f for n, f in java.items() if n.startswith('minecraft:')}
+    for name in sorted(minecrafts.keys() | noted.keys()):
+        there = minecrafts.get(name, {'items': [], 'last': 0})
+        if (many := len(there['items'])) != noted.get(name, 0):
+            wrong['tab', f'items in {name}, which ordinary/{mod}.toml has to say as minecrafts_tabs', many, noted.get(name, 0)].append(name)
+        if many != there['last']:
+            wrong['tab', 'not the last ones of the tab, and no check looks at that yet', many, there['last']].append(name)
+    theirs, ours = ({f['title']: f for n, f in side.items() if not n.startswith('minecraft:')} for side in (java, port))
+    for title in sorted(theirs.keys() | ours.keys()):
+        if title not in theirs or title not in ours:
+            wrong['tab', 'the whole tab', title in theirs, title in ours].append(title)
+            continue
+        if (a := words(theirs[title]['icon'])) != (b := words(ours[title]['icon'])):
+            wrong['tab', 'icon', a, b].append(title)
+        a, b = ([words(one) for one in side[title]['items'] if not one['id'].startswith(f'{mod}:') or one['id'] in things] for side in (theirs, ours))
+        for item in sorted(set(a) | set(b)):
+            if a.count(item) != b.count(item):
+                wrong['tab', f'how often in {title}', a.count(item), b.count(item)].append(item)
+        if a != b and sorted(a) == sorted(b):
+            at = next(n for n, (x, y) in enumerate(zip(a, b)) if x != y)
+            wrong['tab', f'place {at + 1}', a[at], b[at]].append(title)
+    return wrong
 
 
 def jars_of(jars, mod):
@@ -381,8 +467,10 @@ def main():
     setup, out = tomllib.loads(args.setup.read_text()), args.out.resolve()
     out.mkdir(parents=True)
     try:
-        texts = [languages(file) for file in (*jars_of(setup['java']['mods'], args.mod), args.package)]
+        both = [*jars_of(setup['java']['mods'], args.mod), args.package]
+        texts, heard = [languages(file) for file in both], [sounds_of(file) for file in both]
         java = ask_java(setup, args.mod, out)
+        java_tabs, port_tabs = java.pop('tab'), tabs_of(args.package)
         files = package_recipes(args.package, args.mod)
         named = sorted({n for n in java['recipe'] if n.startswith(f'{args.mod}:')} | files.keys())
         port, port_tags, has = ask_horizon(setup, args.mod, named, args.package, out, java['block'])
@@ -410,11 +498,16 @@ def main():
     theirs = {language: {k: v for one in theirs for k, v in one.get(language, {}).items()} for one in theirs for language in one}
     things = {f['id'] for side in (java, port) for kind in ('block', 'item') for f in side[kind].values()}
     other_texts, unseen = compare_texts(theirs, ours, args.mod, things)
-    wrong, explained, unused, told = split_known(wrong | other_texts, known, dict(one.split('=', 1) for one in args.decided), situations)
+    notes = HERE / 'ordinary' / f'{args.mod}.toml'
+    noted = tomllib.loads(notes.read_text()).get('minecrafts_tabs', {}) if notes.exists() else {}
+    other_tabs = compare_tabs(java_tabs, port_tabs, args.mod, things, noted)
+    wrong, explained, unused, told = split_known(wrong | other_texts | other_tabs | compare_sounds({n: f for one in heard[:-1] for n, f in one.items()}, heard[-1]), known, dict(one.split('=', 1) for one in args.decided), situations)
     own = {kind: sum(n.startswith(f'{args.mod}:') for n in java[kind]) for kind in java}
     own['text'] = sum(map(len, theirs.values()))
+    own['creative tab'] = sum(not n.startswith('minecraft:') for n in java_tabs)
+    own['sound'] = len({n for one in heard for n in one})
     result = {'compared': own, 'different': lines(wrong), 'minecraft_changed': lines(changed), 'known': {w: len(n) for w, n in explained.items()},
-              'listed': told, 'texts_of_other_mods': unseen, 'only_there': unread, 'known_but_gone': unused}
+              'listed': told, 'in_minecrafts_tabs': noted, 'texts_of_other_mods': unseen, 'only_there': unread, 'known_but_gone': unused}
     (out / 'facts.json').write_text(json.dumps(result, indent=1))
     print('Compared: ' + ', '.join(f'{n} {kind}s' for kind, n in own.items()))
     for title, told in (('Different:', result['different']), ("Minecraft's own changes:", result['minecraft_changed']),

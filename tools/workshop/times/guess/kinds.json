@@ -1,0 +1,22 @@
+{
+ "delivered": 0,
+ "facts": 101,
+ "hour": 252,
+ "launcher": 96,
+ "lint": 63,
+ "mistakes": 155,
+ "own": 218,
+ "package": 18,
+ "papers": 1,
+ "parallel": 171,
+ "pictures": 290,
+ "regions": 206,
+ "rules": 0,
+ "source": 110,
+ "speed": 163,
+ "starts": 61,
+ "tests": 343,
+ "twin": 76,
+ "update": 76,
+ "world": 132
+}

@@ -1,0 +1,284 @@
+{
+  "template": "minecraft:stone_button",
+  "properties": {
+    "hardness": 1.5,
+    "explosion_resistance": 6.0,
+    "requires_tool": true,
+    "friction": 0.6,
+    "map_color": 11,
+    "sounds": "minecraft:stone",
+    "random_ticks": false,
+    "push_reaction": "PUSH_PULL",
+    "instrument": "BASEDRUM",
+    "ignited_by_lava": false,
+    "replaceable": false,
+    "skip_same_block_faces": false,
+    "redstone_conductor": false
+  },
+  "state_properties": {
+    "lit": {
+      "type": "boolean"
+    }
+  },
+  "default_state": {
+    "lit": "false"
+  },
+  "state_light": {
+    "properties": [
+      "lit"
+    ],
+    "values": {
+      "true": 15
+    },
+    "default": 0
+  },
+  "collision_shapes": {
+    "properties": [
+      "face",
+      "facing",
+      "powered"
+    ],
+    "values": {
+      "floor,north,false": [
+        [
+          0.3125,
+          0.0,
+          0.375,
+          0.6875,
+          0.125,
+          0.625
+        ]
+      ],
+      "ceiling,north,false": [
+        [
+          0.3125,
+          0.875,
+          0.375,
+          0.6875,
+          1.0,
+          0.625
+        ]
+      ],
+      "floor,south,false": [
+        [
+          0.3125,
+          0.0,
+          0.375,
+          0.6875,
+          0.125,
+          0.625
+        ]
+      ],
+      "ceiling,south,false": [
+        [
+          0.3125,
+          0.875,
+          0.375,
+          0.6875,
+          1.0,
+          0.625
+        ]
+      ],
+      "floor,east,false": [
+        [
+          0.375,
+          0.0,
+          0.3125,
+          0.625,
+          0.125,
+          0.6875
+        ]
+      ],
+      "ceiling,east,false": [
+        [
+          0.375,
+          0.875,
+          0.3125,
+          0.625,
+          1.0,
+          0.6875
+        ]
+      ],
+      "floor,west,false": [
+        [
+          0.375,
+          0.0,
+          0.3125,
+          0.625,
+          0.125,
+          0.6875
+        ]
+      ],
+      "ceiling,west,false": [
+        [
+          0.375,
+          0.875,
+          0.3125,
+          0.625,
+          1.0,
+          0.6875
+        ]
+      ],
+      "wall,north,false": [
+        [
+          0.3125,
+          0.375,
+          0.875,
+          0.6875,
+          0.625,
+          1.0
+        ]
+      ],
+      "wall,south,false": [
+        [
+          0.3125,
+          0.375,
+          0.0,
+          0.6875,
+          0.625,
+          0.125
+        ]
+      ],
+      "wall,east,false": [
+        [
+          0.0,
+          0.375,
+          0.3125,
+          0.125,
+          0.625,
+          0.6875
+        ]
+      ],
+      "wall,west,false": [
+        [
+          0.875,
+          0.375,
+          0.3125,
+          1.0,
+          0.625,
+          0.6875
+        ]
+      ],
+      "floor,north,true": [
+        [
+          0.3125,
+          0.0,
+          0.375,
+          0.6875,
+          0.0625,
+          0.625
+        ]
+      ],
+      "ceiling,north,true": [
+        [
+          0.3125,
+          0.9375,
+          0.375,
+          0.6875,
+          1.0,
+          0.625
+        ]
+      ],
+      "floor,south,true": [
+        [
+          0.3125,
+          0.0,
+          0.375,
+          0.6875,
+          0.0625,
+          0.625
+        ]
+      ],
+      "ceiling,south,true": [
+        [
+          0.3125,
+          0.9375,
+          0.375,
+          0.6875,
+          1.0,
+          0.625
+        ]
+      ],
+      "floor,east,true": [
+        [
+          0.375,
+          0.0,
+          0.3125,
+          0.625,
+          0.0625,
+          0.6875
+        ]
+      ],
+      "ceiling,east,true": [
+        [
+          0.375,
+          0.9375,
+          0.3125,
+          0.625,
+          1.0,
+          0.6875
+        ]
+      ],
+      "floor,west,true": [
+        [
+          0.375,
+          0.0,
+          0.3125,
+          0.625,
+          0.0625,
+          0.6875
+        ]
+      ],
+      "ceiling,west,true": [
+        [
+          0.375,
+          0.9375,
+          0.3125,
+          0.625,
+          1.0,
+          0.6875
+        ]
+      ],
+      "wall,north,true": [
+        [
+          0.3125,
+          0.375,
+          0.9375,
+          0.6875,
+          0.625,
+          1.0
+        ]
+      ],
+      "wall,south,true": [
+        [
+          0.3125,
+          0.375,
+          0.0,
+          0.6875,
+          0.625,
+          0.0625
+        ]
+      ],
+      "wall,east,true": [
+        [
+          0.0,
+          0.375,
+          0.3125,
+          0.0625,
+          0.625,
+          0.6875
+        ]
+      ],
+      "wall,west,true": [
+        [
+          0.9375,
+          0.375,
+          0.3125,
+          1.0,
+          0.625,
+          0.6875
+        ]
+      ]
+    }
+  }
+}

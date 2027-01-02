@@ -1,0 +1,39 @@
+# What facts.py finds different, each with its reason.
+
+[[different]]
+fact = "block_entity"
+ids = "luminax:*"
+java = true
+port = false
+shown_by = "data given by commands, block and stairs"
+why = "Not a difference in the game: Horizon's table only knows this of Minecraft's own blocks. A mod's block says it in its code, and all six keep their colour as in Java"
+
+[[different]]
+fact = "generic.sathlib.enabled"
+ids = "en_us"
+port = "Enabled"
+shown_by = "the two keys with the wand in the main hand"
+why = "Not a difference in the game: in Java this word comes from SathLib, which is packed inside Luminax's file, and facts.py doesn't look in there"
+
+[[different]]
+fact = "generic.sathlib.disabled"
+ids = "en_us"
+port = "Disabled"
+shown_by = "the two keys with the wand in the main hand"
+why = "Not a difference in the game: in Java this word comes from SathLib, which is packed inside Luminax's file, and facts.py doesn't look in there"
+
+[[different]]
+fact = "can_occlude"
+ids = "luminax:luminax_button*"
+java = true
+port = false
+shown_by = "how brightly each shines"
+why = "Not a difference in the game: Horizon takes this from the stone button and doesn't let a mod turn it on. It only counts for light, for drops that fall off a ceiling and for drawing, and there only for a block with a whole side. The light is the same, and a side it could hide lies flat against this one"
+
+[[different]]
+fact = "can_occlude"
+ids = "luminax:luminax_pressure_plate*"
+java = true
+port = false
+shown_by = "how brightly each shines"
+why = "Not a difference in the game: Horizon takes this from the stone pressure plate and doesn't let a mod turn it on. It only counts for light, for drops that fall off a ceiling and for drawing, and there only for a block with a whole side. The light is the same, and a side it could hide lies flat against this one"

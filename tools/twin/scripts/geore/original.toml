@@ -1,8 +1,0 @@
-# GeOre for NeoForge 26.1.2, the version All the Mods 11 uses.
-neoforge = "26.1.2.130"
-url = "https://cdn.modrinth.com/data/Xw6zG9hl/versions/UncaN1hM/GeOre-26.1.2-8.1.1.jar"
-sha512 = "8ec7c833457f001894cf241e57e1a0f74d54fa438065c0b789e8fe5057998ff2da2807d14848777ba13c535eed129c557d755ecb8b2d2ae763bbbe895d44cf7d"
-repository = "https://github.com/Mrbysco/GeOre"
-commit = "52bd605deb35995e640b5f21512e68bcbeb973f2"
-source_roots = ["src/main/java"]
-written_by = "tools/geore/twin.py"

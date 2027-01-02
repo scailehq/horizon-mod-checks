@@ -1,0 +1,144 @@
+# Mistakes made on purpose, one at a time, to see whether the twin run notices them.
+
+[[break]]
+name = "a turned block goes dark"
+side = "horizon"
+file = "src/blocks.rs"
+find = '''*event.rotated = as_bright(host, event.state, *event.rotated);'''
+put = '''let _ = &event.rotated;'''
+
+[[break]]
+name = "a mirrored block goes dark"
+side = "horizon"
+file = "src/blocks.rs"
+find = '''*event.mirrored = as_bright(host, event.state, *event.mirrored);'''
+put = '''let _ = &event.mirrored;'''
+
+[[break]]
+name = "a placed block forgets the wand's colour"
+side = "horizon"
+file = "src/blocks.rs"
+find = '''            set_colour(host, event.level, event.pos, colour);'''
+put = '''            let _ = colour;'''
+
+[[break]]
+name = "nobody hears of another colour"
+side = "horizon"
+file = "src/blocks.rs"
+find = '''entity.merge_data(host, wand::saved(colour)) == Ok(true)'''
+put = '''entity.merge_data(host, wand::saved(colour)) == Ok(true) && colour == 1'''
+
+[[break]]
+name = "the off hand's wand comes first"
+side = "horizon"
+file = "src/wand.rs"
+find = '''[Hand::Main, Hand::Off].into_iter()'''
+put = '''[Hand::Off, Hand::Main].into_iter()'''
+
+[[break]]
+name = "painting leaves the light as it was"
+side = "horizon"
+file = "src/wand.rs"
+find = '''        && new != state'''
+put = '''        && new != state && glows == "no"'''
+
+[[break]]
+name = "painting tells no block beside it"
+side = "horizon"
+file = "src/wand.rs"
+find = '''BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS'''
+put = '''BlockUpdateFlags::CLIENTS'''
+
+[[break]]
+name = "a wand on another block says it painted"
+side = "horizon"
+file = "src/wand.rs"
+find = '''InteractionResult::Fail }'''
+put = '''InteractionResult::SuccessServer }'''
+
+[[break]]
+name = "half a colour is rounded towards nothing"
+side = "horizon"
+file = "src/wand.rs"
+find = '''Tag::Double(v) => Some(f64::from_bits(*v).floor() as i32)'''
+put = '''Tag::Double(v) => Some(f64::from_bits(*v) as i32)'''
+
+[[break]]
+name = "a wand keeps white as a colour of its own"
+side = "horizon"
+file = "src/wand.rs"
+find = '''colour, colour == WHITE);'''
+put = '''colour, false);'''
+
+[[break]]
+name = "a wand without a colour paints nothing"
+side = "horizon"
+file = "src/wand.rs"
+find = '''crate::blocks::set_colour(host, level, pos, colour_of(wand).unwrap_or(WHITE));'''
+put = '''if let Some(colour) = colour_of(wand) { crate::blocks::set_colour(host, level, pos, colour); }'''
+
+[[break]]
+name = "the text above the hotbar says the opposite"
+side = "horizon"
+file = "src/keys.rs"
+find = '''.append(wand::on_or_off(enabled));'''
+put = '''.append(wand::on_or_off(!enabled));'''
+
+[[break]]
+name = "the colour from the picker is lost"
+side = "horizon"
+file = "src/keys.rs"
+find = '''wand::set_colour(wand, paint.color)'''
+put = '''wand::set_colour(wand, paint.color & 0xFF)'''
+
+[[break]]
+name = "a second slab makes the block white"
+side = "horizon"
+file = "src/mixins/item_data.rs"
+find = '''        entity.nbt = before;'''
+put = '''        let _ = before;'''
+
+[[break]]
+name = "a wand in the off hand gives a placed block no light"
+side = "horizon"
+file = "src/mixins/placed_glow.rs"
+find = '''if lit != state => Break('''
+put = '''if lit != state && pos[1] > 10_000 => Break('''
+
+[[break]]
+name = "a block keeps data it doesn't know"
+side = "horizon"
+file = "src/mixins/colour_by_command.rs"
+find = '''        entity.nbt = ::mod_luminax::loaded(&entity.nbt);'''
+put = '''        let _ = entity;'''
+
+[[break]]
+name = "a double slab gives one slab back"
+side = "horizon"
+file = "data/luminax/loot_table/blocks/luminax_slab.json"
+find = '''"count": 2'''
+put = '''"count": 1'''
+
+[[break]]
+name = "a region's thread doesn't know what our blocks do"
+threads = true
+by = ["put down with a red wand in the other hand", "painted with a blue wand that glows"]
+side = "horizon"
+file = "src/mixins/region_blocks.rs"
+find = '''    if ::mod_api::__private::resolve_parts(&items.block_tags, &items.item_tags, known).is_ok() {'''
+put = '''    let _ = &known;
+    if true {'''
+
+[[break]]
+name = "a plate that glows is one level too dark"
+side = "horizon"
+file = "data/luminax/horizon/block/luminax_pressure_plate.json"
+find = '''"true": 15'''
+put = '''"true": 14'''
+
+[[break]]
+name = "six blocks make five walls"
+side = "horizon"
+file = "data/luminax/recipe/luminax_wall.json"
+find = '''"count": 6'''
+put = '''"count": 5'''

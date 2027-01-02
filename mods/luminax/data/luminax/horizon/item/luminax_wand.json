@@ -1,0 +1,12 @@
+{
+  "template": "minecraft:flint",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:item_model": "luminax:luminax_wand",
+    "minecraft:item_name": {
+      "translate": "item.luminax.luminax_wand"
+    },
+    "luminax:glowing": false,
+    "luminax:color": 16777215
+  }
+}

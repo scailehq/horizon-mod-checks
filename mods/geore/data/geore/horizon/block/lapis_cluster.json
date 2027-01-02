@@ -1,7 +1,0 @@
-{
-  "template": "minecraft:amethyst_cluster",
-  "properties": {
-    "map_color": 32,
-    "random_ticks": true
-  }
-}

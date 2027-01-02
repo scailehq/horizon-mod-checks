@@ -1,0 +1,7 @@
+# Luminax for NeoForge 26.1.2, the version All the Mods 11 uses.
+neoforge = "26.1.2.130"
+url = "https://edge.forgecdn.net/files/8087/216/luminax-2.0.1%2b26.1.2.jar"
+sha512 = "48ac0bc6815b5583fcd3ebef0cfedd7c146740c5dc967d47405847926dc31fe224c9a15daae84a59bbc47451972ba413868ae9839ae606c3e632c23f37c375c5"
+repository = "https://github.com/SathLabs/Luminax"
+commit = "73dc3003c4b7ecff8cdbd8e0ad3e04bc26e7e112"
+source_roots = ["src/main/java"]

@@ -1,9 +1,0 @@
-{
-  "template": "minecraft:flint",
-  "components": {
-    "minecraft:item_model": "geore:zinc_shard",
-    "minecraft:item_name": {
-      "translate": "item.geore.zinc_shard"
-    }
-  }
-}

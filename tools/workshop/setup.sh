@@ -47,6 +47,11 @@ if [ ! -x "$HZ/launcher/horizon-launcher" ]; then
   [ "$program" = "$HZ/launcher/horizon-launcher" ] || ln -sf "$program" "$HZ/launcher/horizon-launcher"
 fi
 
+# A tool from an older Horizon packs files a little differently than the one that everybody else has. GitHub keeps one for each version by itself
+if [ -z "${GITHUB_ACTIONS:-}" ] && [ -d "$HZ/tool" ] && [ "$(cat "$HZ/tool/made-from" 2>/dev/null)" != "$COMMIT" ]; then
+  rm -rf "$HZ/tool" "$HZ/perf"
+fi
+
 # A computer that got the built parts ready-made needs the source for only a few things
 if needed_for rules || { needed_for speed && [ ! -x "$HZ/perf/horizon-perf" ]; } || [ ! -x "$HZ/tool/bin/cargo-horizon-mod" ] || [ ! -f "$HZ/launcher-work/launcher/native/source/$COMMIT/.pin" ]; then
   at_commit "$HZ/src" https://github.com/horizon-rust/horizon.git "$COMMIT"
@@ -67,6 +72,7 @@ fi
 [ -x "$HZ/tool/bin/cargo-horizon-mod" ] ||
   steady 600 cargo install -q --locked --config "$(dirname "$0")/quick-build.toml" --root "$HZ/tool" --path "$HZ/src/crates/cargo-horizon-mod" --target-dir "$HZ/tool/target"
 rm -rf "$HZ/tool/target"
+[ -n "${GITHUB_ACTIONS:-}" ] || echo "$COMMIT" > "$HZ/tool/made-from"
 # Reads Horizon's speed captures and names the slowest parts
 if needed_for speed && [ ! -x "$HZ/perf/horizon-perf" ]; then
   (cd "$HZ/src" && steady 600 cargo build -q --release -p horizon-perf --target-dir "$HZ/perf/target")

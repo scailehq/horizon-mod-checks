@@ -1,0 +1,11 @@
+{
+  "values": [
+    "luminax:luminax_block",
+    "luminax:luminax_stair",
+    "luminax:luminax_slab",
+    "luminax:luminax_wall"
+  ],
+  "remove": [
+    "luminax:luminax_pressure_plate"
+  ]
+}

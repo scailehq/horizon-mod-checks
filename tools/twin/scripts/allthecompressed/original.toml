@@ -1,8 +1,0 @@
-# AllTheCompressed for NeoForge 26.1.2, the very file All the Mods 11 uses.
-neoforge = "26.1.2.130"
-url = "https://edge.forgecdn.net/files/8840/728/allthecompressed-26.1.2-5.0.1.jar"
-sha512 = "dffefce417c827d72d169a78c94d4b250d8d6cbcbed525060b09494829e441af01531c18f83728fa6a9e1ec79e85828faa1308a3a3d172e71227597103b544de"
-repository = "https://github.com/Pdiddy973/AllTheCompressed"
-commit = "9c29cefc4214779beb8e9c2aa695a0d840939bf6"
-source_roots = ["src/main/java"]
-written_by = "tools/compressed-blocks/twin.py"

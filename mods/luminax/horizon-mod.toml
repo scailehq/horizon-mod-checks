@@ -1,0 +1,125 @@
+id = "luminax"
+name = "Luminax-H"
+version = "0.4"
+description = "Simple glowing blocks in every colour you like."
+authors = ["Satherov (original mod)", "scaileflorida"]
+license = "LGPL-3.0"
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+ported_from = { id = "luminax", version = "2.0.1", license = "LGPL-3.0", url = "https://www.curseforge.com/minecraft/mc-mods/luminax" }
+
+[dependencies]
+# For the colours inside its frames. Luminax works without it too.
+framedblocks = { version = ">=0.1", optional = true }
+
+[native]
+game = "26.4.1"
+horizon = "fbf1ec3bd1fa6b7749fb4e9c66f58f94a2e6c5b6"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"
+
+# A wand in the off hand decides whether a placed block glows. Horizon tells a block which item is placed, not what the other
+# hand holds, so these two look at that hand where the game has just placed the block: for real, and on the screen of a player
+# whose server hasn't answered yet.
+[[native.mixin]]
+id = "placed_glow"
+target = "horizon_client::game::books::Game::lectern_placed"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/placed_glow.rs"
+bindings = [
+  { name = "state", ty = "BlockStateId", value = "state" },
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "pos", ty = "[i32; 3]", value = "pos" },
+  { name = "stack", ty = "&ItemStack", value = "stack" },
+]
+
+[[native.mixin]]
+id = "shown_glow"
+target = "horizon_client::game::remote::use_prediction::Game::remote_can_place_body"
+kind = "RETURN"
+helper = "src/mixins/shown_glow.rs"
+bindings = [
+  { name = "placed", ty = "Option<DryPlace>", value = "$value" },
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "stack", ty = "&ItemStack", value = "stack" },
+]
+
+# Horizon gives a second slab in the same block a new, white block entity, where Java keeps the first one's. And what an item
+# saved for its block goes through the same reading as `/data` does.
+[[native.mixin]]
+id = "item_data"
+target = "horizon_client::game::block_items::Game::apply_placed_item"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/item_data.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "pos", ty = "[i32; 3]", value = "pos" },
+  { name = "stack", ty = "&ItemStack", value = "stack" },
+  { name = "game_master", ty = "bool", value = "game_master" },
+]
+
+# The same for a block that comes with its data: a saved structure here, `/setblock` and `/fill` in the next one.
+[[native.mixin]]
+id = "given_data"
+target = "horizon_client::game::level_access::GameLevel::install_block_entity"
+kind = "HEAD"
+helper = "src/mixins/given_data.rs"
+bindings = [
+  { name = "level", ty = "&mut GameLevel<'_>", value = "&mut *self" },
+  { name = "pos", ty = "BlockPos", value = "pos" },
+  { name = "nbt", ty = "&mut horizon_core::nbt::Compound", value = "&mut nbt" },
+]
+
+[[native.mixin]]
+id = "commanded_data"
+target = "horizon_client::game::commands::data::Game::load_block_entity_tag"
+kind = "HEAD"
+helper = "src/mixins/commanded_data.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "pos", ty = "[i32; 3]", value = "pos" },
+  { name = "tag", ty = "&mut Tag", value = "&mut tag" },
+]
+
+# The original's block reads its colour out of what `/data` gives it, keeps nothing else, and tells the blocks beside it.
+[[native.mixin]]
+id = "colour_by_command"
+target = "horizon_client::game::commands::data::Game::set_data_of"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/colour_by_command.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "at", ty = "&DataRef", value = "r" },
+  { name = "tag", ty = "&Tag", value = "&tag" },
+]
+
+# Java shows an empty list of what a block kept of its item, Horizon forgets an empty one when it saves a mod's block.
+[[native.mixin]]
+id = "empty_parts"
+target = "horizon_client::game::container_loot::Game::write_pending_loot"
+kind = "HEAD"
+helper = "src/mixins/empty_parts.rs"
+bindings = [
+  { name = "block", ty = "&str", value = "block" },
+  { name = "tag", ty = "&mut Tag", value = "&mut *tag" },
+]
+
+# With regions on, each group of players far from the others has a thread of its own. Horizon fbf1ec3 doesn't tell those
+# threads which blocks have code from a mod, so it ran the code of the block they are made like.
+[[native.mixin]]
+id = "region_blocks"
+target = "horizon_client::game::regions::Game::tick_region_phases"
+kind = "HEAD"
+helper = "src/mixins/region_blocks.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "self" }]
+
+# Horizon's narrator knows nothing of a mod's own screen.
+[[native.mixin]]
+id = "narrated"
+target = "horizon_client::game::native_hooks::base::Game::native_screen_render_post"
+kind = "HEAD"
+helper = "src/mixins/narrated.rs"
+bindings = [{ name = "game", ty = "&Game<'_>", value = "self" }]

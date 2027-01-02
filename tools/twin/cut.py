@@ -7,6 +7,10 @@ import re
 
 BATCH = 8  # cases played at once with the clock running: each has two players or more
 FEWEST = 3  # and in a part of a world, when there are as many. Each has a region of its own, and another one that comes and goes
+LANE = 2  # batches a server plays, when others can play the rest of its world beside it
+JAVAS_LANE = 3  # Java takes long to start and much memory, but each batch takes it twice as long
+LONG_WAIT = 240  # seconds of `!wait` a server does, when others can play the rest of its world beside it: waiting costs a computer nothing
+NEVER_OPENS = 'the server has to refuse this world, so there is nothing to open again'
 PART = re.compile(r'(.*) \((\d+) of (\d+)\)', re.S)
 
 
@@ -24,6 +28,25 @@ def batches(cases):
     """The cases of one world as they are played with the clock running, those that play `alone` last."""
     together, alone = [c for c in cases if not c.get('alone')], [[c] for c in cases if c.get('alone')]
     return [*(together[i:i + BATCH] for i in range(0, len(together), BATCH)), *alone]
+
+
+def lanes(cases, batches_each=LANE):
+    """What several servers on one computer play beside each other of a world whose clock runs: so many batches each. There a server mostly waits,
+    so one that plays all batches of a big world one after another leaves the computer standing still."""
+    parts = max(1, min(-(-len(batches(cases)) // batches_each), len(units(cases, True))))
+    return [cut(cases, part + 1, parts, True) for part in range(parts)]
+
+
+def waits(cases):
+    """The seconds these situations say that they wait, one after another."""
+    return sum(float(found[1]) for case in cases for step in case.get('do', ()) if isinstance(step, str) and (found := re.match(r'!wait ([\d.]+)', step)))
+
+
+def waiting_lanes(cases):
+    """The same as `lanes` for a world whose clock stands still, where every situation is a unit of its own. There only what waits long is shared
+    out: six searches of two minutes each kept Nature's Compass' computer standing still for eleven minutes (January 2, 2027)."""
+    parts = max(1, min(-(-int(waits(cases)) // LONG_WAIT), len(cases)))
+    return [cut(cases, part + 1, parts, False) for part in range(parts)]
 
 
 def units(cases, running):

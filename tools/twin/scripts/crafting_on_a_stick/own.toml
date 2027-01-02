@@ -1,5 +1,0 @@
-# See tools/twin/README.md and docs/checks.md.
-
-[[setting]]
-name = "wheelType"
-why = "only the player's own window reads it, for the wheel: looked at in the real game (B11, B12)"

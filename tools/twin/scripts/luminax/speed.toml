@@ -1,0 +1,9 @@
+# How much the mod costs, see tools/twin/speed.py. Its blocks do nothing by themselves, so the scene is a building of many
+# painted blocks that glow, beside as many of the game's own glowstone.
+
+[[scene]]
+name = "painted blocks that glow"
+copies = [1000]
+apart = 2
+do = ['setblock ~ ~ ~ luminax:luminax_block[lit=true]{color:255}']
+plain_do = ['setblock ~ ~ ~ minecraft:glowstone']

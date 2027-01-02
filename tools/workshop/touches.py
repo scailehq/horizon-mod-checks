@@ -5,17 +5,24 @@ makes only that check old. And `checks.py MOD --after-fixes` picks the checks th
 touch. A guess that a check isn't touched can be wrong, so in doubt it is, and only a full run on the final version counts.
 """
 import ast
+import bisect
+import difflib
 import functools
 import hashlib
 import json
 import re
+import subprocess
 import sys
+import tomllib
 from pathlib import Path, PurePosixPath
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'launcher-build'))
 import together  # noqa: E402
 
 COMMAND = 'tools/workshop/checks.py'
+# The shared checks have a number and stand still while a group of mods is made (map, D192). So no fingerprint has them in it: what passed
+# stays passed, whatever joins main later. Without this file they are in it, which is how a change of them is noticed
+STILL = 'tools/workshop/still.toml'
 VERSIONS = 'tools/workshop/env.sh'  # the Horizon build, for every check
 PLAYED = ('twin', 'parallel', 'regions', 'world', 'update', 'mistakes')
 # What a check takes from the mod's folder in tools/twin/scripts. A file that isn't here is one that gets played
@@ -27,11 +34,12 @@ SAME = ('starts', 'facts', 'twin', 'world', 'update')
 # The kinds of files in a mod, the first that fits. Each: what it matches, what to call it, and what it can touch besides
 # ALWAYS. The mistakes on purpose test our checks and not the mod, so they wait for the full run.
 KINDS = (
-    (r'[^/]+\.md|LICENSE|COPYING(\.LESSER)?|NOTICE|icon\.png|\.gitignore', 'words', ()),
+    (r'[^/]+\.md|LICENSE(-\w+)?|COPYING(\.LESSER)?|NOTICE|icon\.png|\.gitignore', 'words', ()),
     (r'src/tests\.rs', 'tests', ()),
-    (r'assets/[^/]+/(lang|models|textures|items|blockstates|sounds|font|gui)/.*|assets/[^/]+/sounds\.json', 'looks', ('starts', 'facts', 'twin')),
+    (r'assets/[^/]+/(lang|models|textures|items|blockstates|sounds|font|gui)/.*|assets/[^/]+/sounds\.json', 'looks', ('starts', 'facts', 'twin', 'pictures')),
     (r'data/[^/]+/(recipe|advancement|loot_table|tags|context_int_provider)/.*', 'data', SAME),
-    (r'data/.*\.(json|mcfunction)|src/.*|Cargo\.(toml|lock)|horizon-mod\.toml', 'code', (*SAME, 'parallel', 'regions', 'speed', 'hour', 'own')),
+    (r'src/.*\.rs', 'program', ()),  # which checks says program_touches, from the lines that changed
+    (r'data/.*\.(json|mcfunction)|src/.*|Cargo\.(toml|lock)|horizon-mod\.toml', 'code', (*SAME, 'parallel', 'regions', 'speed', 'hour', 'own', 'pictures')),
 )
 # The checks that never see the mods whose code this one calls: words, our own file, and the planted mistakes, which test our checks
 # These read the mod's pages or the file handed over, which its fingerprint leaves out. They only compare files, so luck plays
@@ -39,6 +47,12 @@ KINDS = (
 PAGES = ('papers', 'rules', 'delivered')
 ALONE = ('papers', 'rules', 'delivered', 'mistakes')
 UNPLACED = 'a file nobody can place'
+# A repair in a mod's program. Each situation is always played once beside Java. What the changed lines and those around them speak of decides
+# whether more has to be played again. The words are wide on purpose: in doubt a check runs (map, D192)
+AROUND, BIG = 8, 150  # lines before and after a change that are read too, and how many changed lines are no repair any more
+SAVES = r'(?i)sav|load|persist|nbt|serde|codec|encod|decod|\bread|\bwrit|json|component|holder|\bdata|migrat|version|restor|join|leave|unload|chunk'
+SEEN = r'(?i)client|draw|render|screen|menu|window|button|widget|gui|colou?r|tint|texture|model|font|key|click|tooltip|lang|shape|light|particle|anim|slot'
+SHARED = r'(?i)static|mutex|rwlock|atomic|\block|oncecell|oncelock|lazy|holder|region|thread|level|dimension|schedul|spawn|teleport|shared|global|channel'
 # Where the owner's decisions are: the map's daily copy, or in the public project only which rows they allow
 DECISIONS, ALLOWED = 'map-backup/decisions.json', 'allowed.json'
 
@@ -52,7 +66,16 @@ def quiet(text):
         tree = ast.parse(text)
     except SyntaxError:
         return text
-    return ast.unparse(silent(tree))
+    return told(silent(tree))
+
+
+def told(node):
+    """A piece of a program as text that is the same in every version of Python. `ast.unparse` isn't: 3.12 on GitHub's computers and 3.13 on
+    Claude's write some texts with other quotes, and then no answer from there would ever fit here."""
+    if isinstance(node, ast.AST):
+        said = ((name, getattr(node, name, None)) for name in node._fields if name != 'type_comment')
+        return f'{type(node).__name__}({" ".join(f"{name}={told(value)}" for name, value in said if value is not None and value != [])})'
+    return f'[{" ".join(map(told, node))}]' if isinstance(node, list) else repr(node)
 
 
 def silent(tree):
@@ -101,7 +124,7 @@ def pieces(text):
             if name in parts:
                 wanted |= set(named(parts[name]))
         own = [parts[name] for name in sorted(seen & parts.keys())]
-        made[key] = ('\n'.join(ast.unparse(node) for node in [row, *([needed[key]] if key in needed else []), *own]),
+        made[key] = ('\n'.join(told(node) for node in [row, *([needed[key]] if key in needed else []), *own]),
                      set().union(*map(words, own)))
     return made
 
@@ -135,9 +158,21 @@ def uses(text):
     return names, words(tree)
 
 
+def countable(path):
+    """Whether a file can be a part of a check at all."""
+    return path.startswith('tools/') and path.endswith(('.py', '.sh', '.java', '.toml', '.rs', '-java.json')) \
+        and not path.startswith(('tools/twin/scripts/', 'tools/workshop/', 'tools/map/')) and not PurePosixPath(path).name.startswith('test_')
+
+
+@functools.lru_cache(4)
+def in_order(paths):
+    """Those of these files that count, sorted, so that a folder's files stand together."""
+    return sorted(filter(countable, paths))
+
+
 def mentioned(said, folder, blobs):
     """The files of ours that these words name, from the top of the repo or from a folder."""
-    found = []
+    found, able = [], in_order(tuple(blobs))
     for word in said:
         if not re.fullmatch(r'[\w./-]+', word) or word.strip('./') == '':
             continue
@@ -145,13 +180,21 @@ def mentioned(said, folder, blobs):
             if path in blobs:
                 found.append(path)
             elif path.count('/') > 1:  # a folder of a tool, never all of tools/
-                found += [p for p in blobs if p.startswith(path.rstrip('/') + '/')]
-    return [p for p in found if p.startswith('tools/') and p.endswith(('.py', '.sh', '.java', '.toml', '.rs', '-java.json'))
-            and not p.startswith(('tools/twin/scripts/', 'tools/workshop/', 'tools/map/')) and not PurePosixPath(p).name.startswith('test_')]
+                inside = path.rstrip('/') + '/'
+                found += able[bisect.bisect_left(able, inside):bisect.bisect_left(able, inside[:-1] + '0')]  # 0 comes right after /
+    return list(filter(countable, found))
 
 
 def tool_files(mod, blobs, text):
     """{check: every file of ours in tools/ that it runs}, besides the command itself."""
+    return {key: shared | own for key, (shared, own) in both_files(mod, blobs, text).items()}
+
+
+NOTES = 'tools/twin/ordinary/'  # what is said there about one mod counts for that mod only, see `made_of`
+
+
+def both_files(mod, blobs, text):
+    """{check: (the files that every mod's check runs, those that only this mod's programs bring)}."""
     blobs = {path: blob for path, blob in blobs.items() if path.startswith('tools/')}
     original = f'tools/twin/scripts/{mod}/original.toml'
     writer = re.findall(r'(?m)^written_by *= *"([^"]+)"', text(original)) if original in blobs else []
@@ -159,8 +202,8 @@ def tool_files(mod, blobs, text):
     own = re.findall(r'(?m)^program *= *"([^"]+)"', text(programs)) if programs in blobs else []
     found = {}
     for key, (_, said) in pieces(text(COMMAND)).items():
-        first = mentioned(said, 'tools/twin', blobs) + (writer if key in PLAYED else own if key == 'own' else [])
-        found[key] = {VERSIONS} & blobs.keys() | reached(first, blobs, text)
+        shared = {p for p in reached(mentioned(said, 'tools/twin', blobs), blobs, text) if not p.startswith(NOTES)}
+        found[key] = shared, ({VERSIONS} & blobs.keys() | reached(writer if key in PLAYED else own if key == 'own' else [], blobs, text)) - shared
     return found
 
 
@@ -208,8 +251,20 @@ def total(lines):
     return hashlib.sha256('\0'.join(sorted(lines)).encode()).hexdigest()
 
 
-def made_of(mod, blobs, text):
-    """{check: all it is made of, a line for each: its part of the command, our tools it runs, and its script files}."""
+def shared_files(blobs, text):
+    return set().union(*(shared for key, (shared, _) in both_files('', blobs, text).items() if key != 'papers'))
+
+
+def shared_now(blobs, text):
+    """One fingerprint of everything that every mod's checks share, to notice when somebody changes it. Not `papers`: it reads our lists."""
+    parts = {key: part for key, part in pieces(text(COMMAND)).items() if key != 'papers'}
+    files = shared_files(blobs, text)
+    return total([*(f'{key}\n{said}' for key, (said, _) in parts.items()), *(f'{path}\n{quiet(text(path)) if path.endswith(".py") else blobs[path]}' for path in files)])
+
+
+def made_of(mod, blobs, text, still=True):
+    """{check: all it is made of, a line for each: its part of the command, our tools it runs, and its script files}. While the shared checks
+    stand still, what is shared is left out. `still=False` names it all."""
     scripts, own, quiets = f'tools/twin/scripts/{mod}/', pieces(text(COMMAND)), {}
 
     def line(path):
@@ -222,9 +277,11 @@ def made_of(mod, blobs, text):
     if f'{scripts}original.toml' in blobs and (named := re.search(r'(?m)^helper\s*=\s*"([^"]+)"', text(f'{scripts}original.toml'))):  # our test mod
         helper = named[1]
         beside[helper] = total(f'{path}\n{blob}' for path, blob in blobs.items() if path.startswith(f'{helper}/') and not path.endswith('.md'))
-    for key, files in tool_files(mod, blobs, text).items():
-        script = [p for p in blobs if p.startswith(scripts) and not p.endswith('.md') and key in script_for(p[len(scripts):])]
-        found[key] = {'': own[key][0], **{path: line(path) for path in [*files, *script]}, **({} if key in ALONE else beside)}
+    for key, (shared, only) in both_files(mod, blobs, text).items():
+        files, quiet_ones = shared | only, still and STILL in blobs
+        script = [p for p in blobs if p.startswith(scripts) and not p.endswith('.md') and key in script_for(p[len(scripts):]) or p == f'{NOTES}{mod}.toml' and key in (*PLAYED, 'pictures', 'facts')]
+        counted = [*(only - {VERSIONS} if quiet_ones else files), *script]  # the Horizon build is compared by itself
+        found[key] = {'': key if quiet_ones else own[key][0], **{path: line(path) for path in counted}, **({} if key in ALONE else beside)}
         # A decision about a row that a check asks for changes its answer. The planted mistakes ask for none
         rows = allowed if key == 'papers' else {} if key == 'mistakes' else {
             row for path in files | set(script) if not path.startswith('tools/twin/') or path in script
@@ -244,14 +301,16 @@ def marks(mod, blobs, text):
             'checks': {key: total(lines.values()) for key, lines in made_of(mod, blobs, text).items()}}
 
 
-def planted(mod, rows, blobs, text, build, script=''):
+def planted(mod, rows, blobs, text, build, script='', still=True):
     """{mistake made on purpose: the fingerprint of all that its proof depends on}: the mistake itself, the file of ours it
     is put in, the mod's tests, the original's version (in original.toml), the program that plays them and the Horizon
-    build. `never_seen` only says why nobody ever saw it. `script` is the test script when a program writes it, because that reads files of the mod."""
-    lines = made_of(mod, blobs, text)['mistakes']
+    build. `never_seen` only says why nobody ever saw it. `script` is the test script when a program writes it, because that reads files of the mod.
+    Those with several threads have a word more, because their older proofs could be empty, see run_breaks in ../twin/planted.py."""
+    lines = made_of(mod, blobs, text, still)['mistakes']
     lines.pop(f'tools/twin/scripts/{mod}/breaks.toml', None)  # another mistake in the same list doesn't matter to this one
     shared = [build, script, *lines.values()]
-    return {row['name']: total([*shared, repr(sorted((k, v) for k, v in row.items() if k != 'never_seen')), *([str(blobs.get(f'mods/{mod}/{row["file"]}'))] if row['side'] != 'java' else [])])
+    return {row['name']: total([*shared, repr(sorted((k, v) for k, v in row.items() if k != 'never_seen')), *([str(mark_of(f'mods/{mod}/{row["file"]}', blobs, text))] if row['side'] != 'java' else []),
+                                *(['on the same ground'] if row.get('threads') else [])])
             for row in rows}
 
 
@@ -259,7 +318,7 @@ def script_for(name):
     """The checks that read this file of the mod's scripts."""
     if name in SCRIPTS:
         return SCRIPTS[name]
-    return ('starts', 'facts', 'speed', 'hour', 'own', *PLAYED) if name == 'original.toml' else PLAYED
+    return ('starts', 'facts', 'speed', 'hour', 'own', 'pictures', *PLAYED) if name == 'original.toml' else PLAYED
 
 
 # -- picking checks after a change
@@ -273,7 +332,130 @@ def kind(path, code=''):
     return UNPLACED, None
 
 
-def pick(names, runs, build, now, changed, code='', learned=(), unfit=()):
+def only_its_number(path, old, new):
+    """Whether nothing changed in this file but the mod's own version."""
+    if not old or not new:
+        return False
+    if path == 'Cargo.lock':  # what comes from elsewhere says so with `source`. Ours don't, and their code is looked at by itself
+        out = lambda text: [re.sub(r'(?m)^version = .*$', '', part) if 'source = ' not in part else part for part in text.split('[[package]]')[1:]]  # noqa: E731
+    elif path in ('Cargo.toml', 'horizon-mod.toml'):
+        out = lambda text: re.sub(r'(?m)^version = ".*"$', '', text, count=1)  # noqa: E731
+    else:
+        return False
+    return out(old) == out(new)
+
+
+SAY = Path(__file__).resolve().parents[1] / 'shared/say.rs'
+
+
+def plainly(text):
+    """A program with every message written the old way, `eprintln!`, and without what the new way needs."""
+    line = r'let _ = writeln!\(std::io::stderr\(\), (.*)\);'
+    for new, old in ((r'(?m)^ *//.*\n', ''),  # what stands in a remark does nothing
+                     (r'(?m)^#\[macro_use\]\nmod say;\n', ''), (r'(?m)^use std::io::Write as _;\n\n?', ''),
+                     (r'\{\{\n *use std::io::Write as _;\n *' + line + r'\n *\}\};', r'{ eprintln!(\1) };'),
+                     (r'(?m)\{ use std::io::Write as _; ' + line + r' \}$', r'eprintln!(\1);'),
+                     (r'(?m)^( *)' + line + '$', r'\1eprintln!(\2);'), (r'\b(?:say|println)!\(', 'eprintln!(')):
+        text = re.sub(new, old, text)
+    return text
+
+
+def undone(text):
+    """The very text from before a mod got `say!`, or the text itself when it has none of it. For what is compared by its fingerprint."""
+    line = r'let _ = writeln!\(std::io::stderr\(\), (.*)\);'
+    for new, old in ((r'(?m)^ *// `eprintln!` stops the game when nobody reads its messages any more\.\n', ''), (r'(?m)^#\[macro_use\]\nmod say;\n', ''),
+                     (r'(?m)^use std::io::Write as _;\n\n', ''), (r'(?m)\{ use std::io::Write as _; ' + line + r' \}$', r'eprintln!(\1);'),
+                     (r'(?m)^( *)' + line + '$', r'\1eprintln!(\2);'), (r'\bsay!\(', 'eprintln!(')):
+        text = re.sub(new, old, text)
+    return text
+
+
+def mark_of(path, blobs, text):
+    """git's fingerprint of a file, as it was before its mod got `say!` (map, D212)."""
+    if path.endswith('.rs') and path in blobs and (now := text(path)) != (before := undone(now)):
+        said = before.encode()
+        return hashlib.sha1(b'blob %d\0' % len(said) + said).hexdigest()
+    return blobs.get(path)
+
+
+def only_its_messages(path, old, new):
+    """Whether nothing changed in this file but how the mod writes its messages: `say!` in place of `eprintln!`, which stopped the whole game once
+    nobody read them (map, D212). What is said, and when, has to be the same to the letter."""
+    if path == 'src/say.rs':
+        return old is None and new == SAY.read_text()
+    return bool(path.endswith('.rs') and old and new and plainly(old) == plainly(new))
+
+
+def program_touches(old, new):
+    """The checks that a change in one file of a mod's program can touch, from its text before and after. None: any check."""
+    before, after = (old or '').splitlines(), (new or '').splitlines()
+    if old is None or new is None:  # a file that came or went
+        return None
+    said, size = [], 0
+    for what, a, b, c, d in difflib.SequenceMatcher(None, before, after, autojunk=False).get_opcodes():
+        if what != 'equal':
+            size += max(b - a, d - c)
+            said += before[max(0, a - AROUND):b + AROUND] + after[max(0, c - AROUND):d + AROUND]
+    if size > BIG:
+        return None
+    text = '\n'.join(said)
+    return {'starts', 'facts', 'twin', 'own', *(('world', 'update') if re.search(SAVES, text) else ()), *(('parallel', 'regions') if re.search(SHARED, text) else ()), *(('pictures',) if re.search(SEEN, text) else ())}
+
+
+def own_parts(mod, blobs, text):
+    """{check: {file: what it says}} of all that a mod's checks read and no other mod's do: its lists, its programs, its test mod and the
+    decisions about it. What a list says counts, not its remarks."""
+    before, others = f'tools/twin/scripts/{mod}/', set()
+    for path in blobs:
+        if re.fullmatch(r'tools/twin/scripts/[^/]+/(original|own)\.toml', path) and not path.startswith(before):
+            others |= set(re.findall(r'(?m)^(?:written_by|program) *= *"([^"]+)"', text(path)))
+    named = {path for name in ('original', 'own') if f'{before}{name}.toml' in blobs
+             for path in re.findall(r'(?m)^(?:written_by|program) *= *"([^"]+)"', text(f'{before}{name}.toml'))} - others
+    found = {}
+    for key, lines in made_of(mod, {**blobs, STILL: ''}, text).items():
+        found[key] = {path: said for path, said in lines.items() if path.startswith(before) or path in named
+                      # Our test mod only gives the situations and the mod's own programs something to do
+                      or path and path not in blobs and not path.startswith('mods/') and (key in PLAYED or key == 'own')}
+        for path in found[key]:
+            if path.endswith('.toml') and path in blobs:
+                try:
+                    found[key][path] = tomllib.loads(text(path))
+                except (tomllib.TOMLDecodeError, KeyError, subprocess.CalledProcessError):
+                    pass
+    return found
+
+
+LESS = ('stop_loses',)  # words in a situation that only say what a stop may lose, so only the checks that stop the server read them
+
+
+def differ(path, old, new, key=''):
+    """What differs in one of a mod's own files, in words, or '' when what passed with the old one passes with the new one too."""
+    if old == new:
+        return ''
+    if not isinstance(old, dict) or not isinstance(new, dict):
+        return path.rpartition('/')[2]
+    said = []
+    for part in sorted(old.keys() | new.keys()):
+        was, now = old.get(part), new.get(part)
+        if was == now or part == 'why':
+            continue
+        rows = [{row.get('name', str(at)): {k: v for k, v in row.items() if k != 'why'} for at, row in enumerate(rows or [])}
+                if isinstance(rows or [], list) and all(isinstance(row, dict) for row in rows or []) else None for rows in (was, now)]
+        if None in rows:
+            said.append(part)
+            continue
+        for name in rows[0].keys() | rows[1].keys():
+            a, b = (dict(one.get(name) or {}) for one in rows)
+            if path.endswith('/speed.toml') and a.get('up_to', 0) <= b.get('up_to', 0):  # what cost less than the old limit costs less than a higher one
+                a.pop('up_to', None), b.pop('up_to', None)
+            if key in ('twin', 'parallel', 'regions'):
+                a, b = ({k: v for k, v in one.items() if k not in LESS} for one in (a, b))
+            if name in rows[1] and a != b:  # one that is gone needs no playing
+                said.append(f'"{name}"')
+    return f'{path.rpartition("/")[2]}: {", ".join(sorted(said))}' if said else ''
+
+
+def pick(names, runs, build, now, changed, code='', learned=(), unfit=(), texts=None, own=None):
     """({check: why it has to run}, {check: the kinds of changes that were judged not to touch it}).
 
     names     every check there is, in order
@@ -281,9 +463,12 @@ def pick(names, runs, build, now, changed, code='', learned=(), unfit=()):
     now       marks() of how it is now
     changed   gives the files of the mod that changed since a run, or None when nobody can tell
     learned   (kind of file, check) that an earlier pick got wrong
-    unfit     mistakes made on purpose that no longer fit in the code"""
+    unfit     mistakes made on purpose that no longer fit in the code
+    texts     gives a file of the mod as (how a run saw it, how it is now), or None when nobody can tell
+    own       gives what changed since a run in the mod's own lists and programs, {check: words}, or None when nobody can tell. A change in what
+              all mods share never makes a passed check play again (map, D192)"""
     why, left = {}, {}
-    seen = {}
+    seen, lists = {}, {}
     for key in names:
         if key in ALWAYS:
             why[key] = 'always, it is quick'
@@ -291,13 +476,22 @@ def pick(names, runs, build, now, changed, code='', learned=(), unfit=()):
         last, status = None, ''
         for run in runs:
             for one in run['checks']:
-                if one['check'] == key and run['build'] == build:
+                # A good answer about files that changed meanwhile says nothing
+                if one['check'] == key and run['build'] == build and (run['marks'].get('checks') or one['status'] in ('FAIL', 'NOT TESTED')):
+                    # Not played this time takes nothing away from an answer about the very same files
+                    if one['status'] == 'NOT TESTED' and status in ('PASS', 'SKIPPED', 'NOT PROVEN') and run['marks'].get('mod') == last['marks'].get('mod'):
+                        continue
                     last, status = run, one['status']
+        if last and last['finished'] not in lists:
+            lists[last['finished']] = own(last) if own else None
+        ours = last and lists[last['finished']]
         if last is None:
             why[key] = 'never ran on this Horizon build'
         elif status in ('FAIL', 'NOT TESTED'):
             why[key] = f'its last run said {status}'
-        elif key not in now['checks'] or last['marks'].get('checks', {}).get(key) != now['checks'][key]:
+        elif ours is not None and ours.get(key):
+            why[key] = f'the mod\'s own list changed, {ours[key]}'
+        elif key not in now['checks'] or ours is None and last['marks'].get('checks', {}).get(key) != now['checks'][key]:
             why[key] = 'the check itself changed, or its script'
         elif key == 'mistakes' and unfit:
             why[key] = f'no longer fits in the code: {unfit[0]}'
@@ -312,6 +506,13 @@ def pick(names, runs, build, now, changed, code='', learned=(), unfit=()):
             kinds = {}
             for path in files:
                 name, touched = kind(path, code)
+                both = texts(last, path) if texts and name in ('program', 'code') else None
+                if both and only_its_number(path, *both):
+                    name, touched = 'its version', ()
+                elif both and only_its_messages(path, *both):
+                    name, touched = 'how it writes messages', ()
+                if name == 'program':
+                    touched = both and program_touches(*both) or kind('Cargo.toml')[1]  # in doubt all that code can touch
                 kinds.setdefault(name, path)
                 if touched is None or key in touched or (name, key) in learned:
                     why.setdefault(key, f'{name} changed: {path}')

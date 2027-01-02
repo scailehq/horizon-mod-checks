@@ -1,9 +1,0 @@
-# How much the mod costs, see tools/twin/speed.py. Only budding blocks work by themselves, on random ticks.
-
-[[scene]]
-name = "budding blocks with random ticks 100 times as often"
-copies = [1000, 10000]
-hour = 100
-apart = 2
-do = ['gamerule random_tick_speed 300', 'setblock ~ ~ ~ geore:budding_iron']
-plain_do = ['gamerule random_tick_speed 300', 'setblock ~ ~ ~ minecraft:budding_amethyst']

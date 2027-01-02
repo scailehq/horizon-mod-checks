@@ -1,8 +1,0 @@
-# The original this script plays against.
-neoforge = "26.1.2.130"
-url = "https://cdn.modrinth.com/data/T0OUgf8P/versions/G2xEhDC1/getittogetherdrops-neoforge-26.1.1-1.5.jar"
-sha512 = "1cc139861b41ec1561351d10ccaf25a370d415853315a6ecd90e9fab0b84c73f3bd200557ce208245cbd6c1949a038e9824781e22eab9f06de63a2d6c4fbee2a"
-# Its source (MIT), only used to make the deliberate mistakes in breaks.toml.
-repository = "https://github.com/bl4ckscor3/GetItTogetherDrops"
-commit = "283766060ed4bed4ca57504ebb507100afbeac38"
-source_roots = ["common/src/main/java", "neoforge/src/main/java"]
