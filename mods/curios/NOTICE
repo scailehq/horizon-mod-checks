@@ -1,0 +1,8 @@
+Curios for Horizon is a port of Curios API 15.0.1+26.1.2 to Horizon.
+
+Original author: Illusive Soulworks (TheIllusiveC4). Copyright (C) 2018-2024 C4
+Original project: https://github.com/TheIllusiveC4/Curios
+Original licence: LGPL-3.0-or-later, see LICENSE, COPYING and COPYING.LESSER
+The textures, slot files, names, translations and icon.png are the original's. The code was rewritten in Rust in December 2026.
+
+The author didn't make and doesn't support this version. Report its problems to whoever gave you this pack.

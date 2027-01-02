@@ -16,6 +16,7 @@ import zipfile
 from pathlib import Path
 
 import snbt
+import switches
 from rcon import Lines, Rcon, RconError
 
 PROPERTIES = {
@@ -258,6 +259,14 @@ class Server:
             raise ServerError(f'one step moved the clock by {now - before} ticks')
         self.now = now
 
+    def turns(self, count):
+        """Waits until the game went round so often: each time it takes what the players sent, does it, and tells them. Java answers commands
+        between two turns, so they say nothing about it there: it gets a time in which it goes round three times as often."""
+        time.sleep(0.03 * count)
+
+    def look_again(self):
+        """Nothing in Java, where who becomes an operator is one at once."""
+
     def data(self, answer, marker):
         """Every value printed after `marker` in one answer."""
         out, at = [], 0
@@ -327,15 +336,32 @@ class HorizonServer(Server):
         self.write_files(setup.get('files', {}))
         self.write_packs()
 
-    def ask(self, commands):
-        """Many at once, see Lines. A few are as quick through the console."""
-        commands = list(dict.fromkeys(commands))
-        if len(commands) < 2:
-            return super().ask(commands)
+    def talk(self):
         if not self.lines:
             said = json.loads((self.folder / '.horizon/engine.json').read_text())
             self.lines = Lines(said['port'], said['token'])
-        return self.lines.ask(commands)
+        return self.lines
+
+    def run(self, command):
+        return self.talk().run(command)
+
+    def look_again(self):
+        """With regions, a new operator can be forgotten when their land goes to another thread in that moment. Any change to who may come in
+        makes Horizon read the list again, so an address that nobody has is shut out and let in."""
+        if self.regions:
+            self.turns(2)
+            self.run('ban-ip 192.0.2.1')
+            self.run('pardon-ip 192.0.2.1')
+
+    def turns(self, count):
+        """A command takes a turn of its own here, so this is known and not guessed. With a running clock a turn lasts as long as a tick."""
+        for _ in range(count):
+            self.run('time query gametime')
+
+    def ask(self, commands):
+        """Many at once, see Lines."""
+        commands = list(dict.fromkeys(commands))
+        return self.talk().ask(commands) if len(commands) > 1 else super().ask(commands)
 
     def share_work(self, threads):
         if threads == 'parallel':
@@ -395,6 +421,8 @@ class HorizonServer(Server):
         for name in names:
             (home / name.lower()).mkdir(parents=True, exist_ok=True)
             env[name] = str(home / name.lower())
+        if 'mistake' in self.setup:  # which of the mistakes in this game is there, see switches.py
+            env[switches.NAME] = str(self.setup['mistake'])
         return env
 
     def horizon(self, *args):

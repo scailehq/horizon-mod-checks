@@ -67,12 +67,13 @@ class Rcon:
 
 class Lines:
     """Many lines to the game behind a Horizon server, the same way in that its own remote console uses. Each line gets one answer a
-    tick, 50 ms, however fast the game is. So one question after another takes minutes, and one on each line a moment."""
+    tick, so many questions go on a line each, and all are answered in a moment."""
     MOST = 200  # it hardly gets faster after that
     TRIES = 40
 
     def __init__(self, port, token):
         self.where, self.token, self.open = port, token, []
+        self.single, self.one_at_a_time = None, threading.Lock()
 
     def _line(self):
         line = socket.create_connection(('127.0.0.1', self.where), 60)
@@ -91,6 +92,18 @@ class Lines:
         if not said:
             raise RconError('Horizon closed a control line')
         return json.loads(said)
+
+    def run(self, command):
+        """One command after another, each on the same line, with its whole answer. The remote console does the very same with a command, but each
+        answer of it waits 40 ms for nothing: Horizon sends it in two small pieces, and the second one only when somebody said that the first arrived."""
+        if '\n' in command:
+            raise RconError(f'a line break in {command!r}')
+        with self.one_at_a_time:
+            self.single = self.single or self._line()
+            self.single.write(f'rcon {command.removeprefix("/")}\n'.encode())
+            self.single.flush()
+            said = self._answer(self.single)
+        return ''.join(said['output']) if 'output' in said else str(said.get('error', said))
 
     def ask(self, commands):
         """{command: its whole answer}. Which one the game does first isn't sure, so they may only ask, and change nothing."""
@@ -116,9 +129,9 @@ class Lines:
         return out
 
     def close(self):
-        for stream in self.open:
+        for stream in [*self.open, *([self.single] if self.single else [])]:
             try:
                 stream.close()
             except OSError:
                 pass
-        self.open = []
+        self.open, self.single = [], None

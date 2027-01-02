@@ -1,6 +1,0 @@
-# Programs that only this mod has, for what no script can say. See tools/twin/README.md and docs/checks.md.
-
-[[test]]
-name = "settings: 26 values, changed while playing"
-program = "tools/drops-settings/settings.py"
-settings = ["radius", "checkY"]

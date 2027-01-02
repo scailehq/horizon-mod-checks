@@ -1,0 +1,29 @@
+# See tools/twin/README.md and docs/checks.md.
+
+[[setting]]
+name = "renderCurios"
+why = "only the player's own window reads it, for what is worn on a body (B68): looked at in the real game"
+
+[[setting]]
+name = "enableButton"
+why = "only the player's own window reads it, for the button (B32): looked at in the real game"
+
+[[setting]]
+name = "buttonXOffset"
+why = "only the player's own window reads it, for the button (B32): looked at in the real game"
+
+[[setting]]
+name = "buttonYOffset"
+why = "only the player's own window reads it, for the button (B32): looked at in the real game"
+
+[[setting]]
+name = "creativeButtonXOffset"
+why = "only the player's own window reads it, for the button in the creative inventory (B34): looked at in the real game"
+
+[[setting]]
+name = "creativeButtonYOffset"
+why = "only the player's own window reads it, for the button in the creative inventory (B34): looked at in the real game"
+
+[[setting]]
+name = "buttonCorner"
+why = "only the player's own window reads it, for the button (B32): looked at in the real game"

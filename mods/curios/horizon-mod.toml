@@ -1,0 +1,460 @@
+id = "curios"
+name = "Curios-H"
+version = "0.1.6"
+description = "Extra places to wear things: rings, belts, charms and more."
+authors = ["TheIllusiveC4 (original mod)", "scaileflorida"]
+license = "LGPL-3.0-or-later"
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+ported_from = { id = "curios", version = "15.0.1+26.1.2", license = "LGPL-3.0-or-later", url = "https://github.com/TheIllusiveC4/Curios" }
+
+[native]
+game = "26.4.1"
+horizon = "fbf1ec3bd1fa6b7749fb4e9c66f58f94a2e6c5b6"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"
+
+# A world can have its own copy of the settings file. Horizon reads it for a mod, and gives no way to write it: this tells
+# where the world is.
+[[native.mixin]]
+id = "which_world"
+target = "horizon_client::game::native_configs::Game::native_configs_load"
+kind = "HEAD"
+helper = "src/mixins/which_world.rs"
+bindings = [{ name = "world", ty = "Option<&Path>", value = "world" }]
+
+# In Java a player who's teleported stays the same, with every bonus. Horizon makes a new body and leaves out what isn't
+# saved, so the bonuses of what's worn were gone after every /tp and every portal.
+[[native.mixin]]
+id = "new_body"
+target = "horizon_client::game::lan_actions::guest_body::initialize"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/new_body.rs"
+bindings = [
+  { name = "resources", ty = "&MotionResources", value = "resources" },
+  { name = "guest", ty = "&mut Guest", value = "&mut *guest" },
+]
+
+# What the game asks about things that are worn: the same places the original changes.
+[[native.module]]
+id = "worn"
+file = "crates/horizon-client/src/game/native_hooks/shared.rs"
+name = "fnr_curios_worn"
+source = "src/game/worn.rs"
+
+# Horizon can grant an advancement for a mod's own trigger, but refuses the file that asks for one, and then the server stops.
+[[native.mixin]]
+id = "own_trigger"
+target = "horizon_client::game::functions::registry_graph::fields::loot_extension"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/own_trigger.rs"
+bindings = [
+  { name = "registry", ty = "&str", value = "registry" },
+  { name = "name", ty = "&str", value = "id" },
+]
+
+# Horizon lets a mod read `item` of its trigger, but not `location`.
+[[native.mixin]]
+id = "trigger_place"
+target = "horizon_client::game::native_criteria::passes"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/trigger_place.rs"
+bindings = [
+  { name = "conditions", ty = "&Value", value = "conditions" },
+  { name = "me", ty = "&EntityView", value = "me" },
+  { name = "world", ty = "&dyn adv::World", value = "world" },
+]
+
+[[native.mixin]]
+id = "mending"
+target = "horizon_client::game::enchant_effects::Game::mending"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/mending.rs"
+bindings = [{ name = "amount", ty = "u32", value = "amount" }]
+
+[[native.mixin]]
+id = "calm_piglins"
+target = "horizon_client::game::piglins::Game::wearing_gold"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/calm_piglins.rs"
+bindings = [{ name = "game", ty = "&Game<'_>", value = "self" }]
+
+[[native.mixin]]
+id = "never_freezes"
+target = "horizon_client::game::held_items::Game::wears_freeze_immune"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/never_freezes.rs"
+bindings = [{ name = "game", ty = "&Game<'_>", value = "self" }]
+
+[[native.mixin]]
+id = "boots"
+target = "horizon_client::game::worn_boots::leather_boots"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/boots.rs"
+bindings = []
+
+[[native.mixin]]
+id = "boots_soon"
+target = "horizon_client::game::shield::Game::player_is_blocking"
+kind = "HEAD"
+helper = "src/mixins/boots_soon.rs"
+bindings = [{ name = "game", ty = "&Game<'_>", value = "self" }]
+
+[[native.mixin]]
+id = "boots_of_mine"
+target = "horizon_client::game::Game::sync_player_body"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/boots_of_mine.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "mod_boxes", ty = "&[::horizon_core::geometry::Aabb]", value = "mod_boxes" },
+]
+
+[[native.mixin]]
+id = "lend"
+target = "horizon_client::game::maps::Game::tick_maps"
+kind = "HEAD"
+helper = "src/mixins/lend.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+[[native.mixin]]
+id = "take_back"
+target = "horizon_client::game::stats::Game::count_tick_stats"
+kind = "HEAD"
+helper = "src/mixins/take_back.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+[[native.mixin]]
+id = "has_already"
+target = "horizon_client::game::potions::Game::fill_held"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/has_already.rs"
+bindings = [{ name = "game", ty = "&Game<'_>", value = "self" }, { name = "filled", ty = "&ItemStack", value = "&filled" }]
+
+# What commands and predicates compare of somebody: in the original the worn things stand in the list `Inventory` there.
+[[native.mixin]]
+id = "data_asked"
+target = "horizon_client::game::commands::data::Game::command_target_nbt"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/data_asked.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }, { name = "target", ty = "Target", value = "t" }]
+
+[[native.mixin]]
+id = "own_data_asked"
+target = "horizon_client::game::commands::data::Game::player_nbt"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/own_data_asked.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+# What F3 and I copies is only what is saved.
+[[native.mixin]]
+id = "tag_query"
+target = "horizon_client::game::lan_actions::packets::Game::level_entity_tag"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/tag_query.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }, { name = "id", ty = "i32", value = "id" }]
+
+[[native.mixin]]
+id = "names"
+target = "horizon_client::game::native_hooks::base::Game::native_run_mod_command"
+kind = "HEAD"
+helper = "src/mixins/names.rs"
+bindings = [{ name = "game", ty = "&Game<'_>", value = "self" }, { name = "command", ty = "&CommandInvocation", value = "command" }]
+
+
+# The window with the extra slots. It is the player's own inventory that shows more, see `src/view.rs`.
+[[native.module]]
+id = "clicks"
+file = "crates/horizon-client/src/game/native_hooks/shared.rs"
+name = "fnr_curios_clicks"
+source = "src/game/clicks.rs"
+
+[[native.module]]
+id = "window"
+file = "crates/horizon-client/src/game/network/lan_crafting.rs"
+name = "fnr_curios_window"
+source = "src/game/window.rs"
+
+[[native.mixin]]
+id = "clicked"
+target = "horizon_client::game::lan_crafting::Game::lan_inventory_click"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/clicked.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "conn", ty = "u32", value = "conn" },
+  { name = "click", ty = "&play::ContainerClick", value = "p" },
+]
+
+[[native.mixin]]
+id = "closing"
+target = "horizon_client::game::lan_crafting::Game::lan_crafting_closed"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/closing.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "conn", ty = "u32", value = "conn" },
+  { name = "window", ty = "Option<i32>", value = "window" },
+]
+
+[[native.mixin]]
+id = "leaving"
+target = "horizon_client::game::lan_crafting::Game::lan_crafting_left"
+kind = "HEAD"
+helper = "src/mixins/leaving.rs"
+bindings = [{ name = "guest", ty = "&mut Guest", value = "&mut *g" }]
+
+[[native.mixin]]
+id = "window_tick"
+target = "horizon_client::game::lan_actions::menus::Game::lan_containers_tick"
+kind = "HEAD"
+helper = "src/mixins/window_tick.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+[[native.module]]
+id = "playing"
+file = "crates/horizon-client/src/game/network/remote/mod.rs"
+name = "fnr_curios_playing"
+source = "src/game/playing.rs"
+
+[[native.module]]
+id = "screen"
+file = "crates/horizon-client/src/game/native_hooks/shared.rs"
+name = "fnr_curios_screen"
+source = "src/game/screen.rs"
+
+[[native.mixin]]
+id = "clicking"
+target = "horizon_client::game::remote::menus::Game::remote_menu_ops_body"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/clicking.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "ops", ty = "&[(Option<usize>, i32, Input)]", value = "ops" },
+]
+
+[[native.mixin]]
+id = "moving_all"
+target = "horizon_client::game::remote::menus::Game::remote_quick_move_all_body"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/moving_all.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "slot", ty = "usize", value = "slot" },
+  { name = "moved", ty = "&ItemStack", value = "moved" },
+]
+
+[[native.mixin]]
+id = "shown_slots"
+target = "horizon_client::game::inventory_slots::Game::layout_slots"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/shown_slots.rs"
+bindings = [
+  { name = "game", ty = "&Game<'_>", value = "&*self" },
+]
+
+[[native.mixin]]
+id = "shown_count"
+target = "horizon_client::game::inventory_slots::Game::layout_slot_count"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/shown_count.rs"
+bindings = [
+  { name = "game", ty = "&Game<'_>", value = "&*self" },
+]
+
+[[native.mixin]]
+id = "slot_place"
+target = "horizon_client::game::screen_slot_moves::Game::moved_slot"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/slot_place.rs"
+bindings = [
+  { name = "game", ty = "&Game<'_>", value = "&*self" },
+  { name = "slot", ty = "usize", value = "slot" },
+]
+
+[[native.mixin]]
+id = "slot_stack"
+target = "horizon_client::game::inventory_slots::Game::slot_view"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/slot_stack.rs"
+bindings = [
+  { name = "game", ty = "&Game<'_>", value = "&*self" },
+  { name = "slot", ty = "usize", value = "i" },
+]
+
+[[native.mixin]]
+id = "slots_moved"
+target = "horizon_client::game::native_inventory_slots::Game::inventory_extra_geometry_rev"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/slots_moved.rs"
+bindings = [
+  { name = "game", ty = "&Game<'_>", value = "&*self" },
+]
+
+[[native.mixin]]
+id = "dragging"
+target = "horizon_client::game::inventory_slots::Game::drag_view"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/dragging.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "drag_takes"
+target = "horizon_client::game::inventory_slots::Game::quick_craft_accepts"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/drag_takes.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "slot", ty = "usize", value = "slot" },
+  { name = "kind", ty = "i32", value = "ty" },
+  { name = "dragged", ty = "usize", value = "dragged" },
+]
+
+[[native.mixin]]
+id = "gathers"
+target = "horizon_client::game::inventory_input::Game::pick_all_allowed"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/gathers.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "other_window"
+target = "horizon_client::game::game_mode::Game::bare_inventory_open"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/other_window.rs"
+bindings = [
+  { name = "game", ty = "&Game<'_>", value = "&*self" },
+]
+
+[[native.mixin]]
+id = "eye"
+target = "horizon_client::game::inventory_slots::Game::slot_at"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/eye.rs"
+bindings = [
+  { name = "game", ty = "&Game<'_>", value = "&*self" },
+  { name = "batch", ty = "&HudBatch", value = "batch" },
+  { name = "x", ty = "f32", value = "x" },
+  { name = "y", ty = "f32", value = "y" },
+]
+
+[[native.mixin]]
+id = "background"
+target = "horizon_client::game::perspective::Game::draw_inventory_player"
+kind = "RETURN"
+helper = "src/mixins/background.rs"
+bindings = [
+  { name = "value", ty = "()", value = "$value" },
+  { name = "game", ty = "&Game<'_>", value = "&*self" },
+  { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+]
+
+[[native.mixin]]
+id = "under_slots"
+target = "horizon_client::game::inventory_slots::Game::draw_inventory_slots"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/under_slots.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+  { name = "left", ty = "f32", value = "ox" },
+  { name = "top", ty = "f32", value = "oy" },
+]
+
+[[native.mixin]]
+id = "on_top"
+target = "horizon_client::game::stations::Game::draw_slot_tooltip"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/on_top.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+]
+
+[[native.mixin]]
+id = "pressing"
+target = "horizon_client::game::native_hooks::Game::native_screen_press"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/pressing.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "right", ty = "bool", value = "right" },
+]
+
+[[native.mixin]]
+id = "creative_pressing"
+target = "horizon_client::game::creative_screen::Game::click_creative"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/creative_pressing.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "right", ty = "bool", value = "right" },
+]
+
+[[native.mixin]]
+id = "screen_tick"
+target = "horizon_client::game::client_tick::Game::tick_client_lead"
+kind = "HEAD"
+helper = "src/mixins/screen_tick.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "closed_here"
+target = "horizon_client::game::remote::menus::Game::remote_close_local_body"
+kind = "HEAD"
+helper = "src/mixins/closed_here.rs"
+bindings = []
+
+[[native.mixin]]
+id = "slot_copy"
+target = "horizon_client::game::inventory_slots::Game::slot_mut"
+kind = "HEAD"
+helper = "src/mixins/slot_copy.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "slot", ty = "usize", value = "i" },
+]
+
+[[native.mixin]]
+id = "bundle_choice"
+target = "horizon_client::game::bundles::Game::select_bundle"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/bundle_choice.rs"
+bindings = [{ name = "game", ty = "&Game<'_>", value = "&*self" }]

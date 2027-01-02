@@ -1,0 +1,32 @@
+# How much the mod costs, see tools/twin/speed.py. Every tick it looks through everybody who has slots. In the first scene nobody has any: that
+# is what it costs with the mobs of an ordinary world. In the second one each mob wears a ring, which only a data pack or another mod can do.
+# Nobody plays in these scenes, so what a player's own slots cost isn't measured here.
+
+[[scene]]
+name = "mobs that have no slots"
+copies = [1000]
+hour = 200
+apart = 2
+do = ['summon husk ~ ~ ~ {NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b}']
+count = "husk"
+
+[[scene]]
+name = "mobs that each wear a ring"
+copies = [500]
+hour = 100
+apart = 2
+do = ['function look:mob {kind:"husk",x:0,y:0,z:0,item:"diamond",more:"NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b,"}']
+plain_do = ['summon husk ~ ~ ~ {NoAI:1b,Silent:1b,Invulnerable:1b,PersistenceRequired:1b}']
+count = "husk"
+[scene.files.java]
+"world/datapacks/look/pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}'
+"world/datapacks/look/data/t/curios/entities/all.json" = '{"entities": ["minecraft:husk"], "slots": ["ring"]}'
+"world/datapacks/look/data/t/curios/slots/ring.json" = '{"size": 2, "add_cosmetic": true}'
+"world/datapacks/look/data/curios/tags/item/ring.json" = '{"values": ["minecraft:diamond"]}'
+"world/datapacks/look/data/look/function/mob.mcfunction" = "$summon $(kind) ~$(x) ~$(y) ~$(z) {$(more)\"neoforge:attachments\":{\"curios:inventory\":{Curios:[{ring:{ActiveStates:[1b,1b],BaseSize:2,Cosmetic:1b,Cosmetics:{Items:[],Size:2},DropRule:\"default\",Identifier:\"ring\",PermanentModifiers:[],Renders:[1b,1b],Size:2,Stacks:{Items:[{Slot:0b,count:1,id:\"minecraft:$(item)\"}],Size:2},ToggleRender:1b,Visible:1b}}]}}}\nreturn 1\n"
+[scene.files.horizon]
+"world/datapacks/look/pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}'
+"world/datapacks/look/data/t/curios/entities/all.json" = '{"entities": ["minecraft:husk"], "slots": ["ring"]}'
+"world/datapacks/look/data/t/curios/slots/ring.json" = '{"size": 2, "add_cosmetic": true}'
+"world/datapacks/look/data/curios/tags/item/ring.json" = '{"values": ["minecraft:diamond"]}'
+"world/datapacks/look/data/look/function/mob.mcfunction" = "$summon $(kind) ~$(x) ~$(y) ~$(z) {$(more)\"horizon:attachments\":{curios:{inventory:{value:{Curios:[{ring:{ActiveStates:[1b,1b],BaseSize:2,Cosmetic:1b,Cosmetics:{Items:[],Size:2},DropRule:\"default\",Identifier:\"ring\",PermanentModifiers:[],Renders:[1b,1b],Size:2,Stacks:{Items:[{Slot:0b,count:1,id:\"minecraft:$(item)\"}],Size:2},ToggleRender:1b,Visible:1b}}]}}}}}\nreturn 1\n"

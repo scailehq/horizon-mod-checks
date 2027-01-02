@@ -1,0 +1,249 @@
+# Written by tools/broken_data.py. Don't edit.
+# A data file of the mod breaks while its things are in use, and is mended again.
+spoils = ["curios:player_like", "curios:slots/curio", "data/curios/curios/slots/curio.json", "data/curios/tags/entity_type/player_like.json", "minecraft:twin_not_there"]
+channels = [[1, "curios:open_curios", "1.0", 0], [1, "curios:open_vanilla", "1.0", 0], [1, "curios:destroy", "1.0", 0], [1, "curios:client_page", "1.0", 0], [1, "curios:toggle_render", "1.0", 0], [1, "curios:toggle_cosmetics", "1.0", 0], [1, "curios:sync_stack", "1.0", 1], [1, "curios:grabbed_item", "1.0", 1], [1, "curios:sync_curios", "1.0", 1], [1, "curios:sync_data", "1.0", 1], [1, "curios:sync_modifiers", "1.0", 1], [1, "curios:sync_render", "1.0", 1], [1, "curios:sync_active", "1.0", 1], [1, "curios:break", "1.0", 1], [1, "curios:server_page", "1.0", 1], [1, "curios:quick_move", "1.0", 1]]
+[files.spoiled_0.java]
+"world/datapacks/spoiled_0/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_0/data/curios/curios/slots/curio.json" = "{ \"broken\": "
+[files.spoiled_0.horizon]
+"world/datapacks/spoiled_0/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_0/data/curios/curios/slots/curio.json" = "{ \"broken\": "
+[files.spoiled_1.java]
+"world/datapacks/spoiled_1/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_1/data/curios/curios/slots/curio.json" = "{\"order\": 20, \"icon\": \"curios:slot/empty_curio_slot\"}"
+[files.spoiled_1.horizon]
+"world/datapacks/spoiled_1/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_1/data/curios/curios/slots/curio.json" = "{\"order\": 20, \"icon\": \"curios:slot/empty_curio_slot\"}"
+[files.spoiled_2.java]
+"world/datapacks/spoiled_2/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^curios$\", \"path\": \"^curios/slots/curio\\\\.json$\"}]}}"
+[files.spoiled_2.horizon]
+"world/datapacks/spoiled_2/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^curios$\", \"path\": \"^curios/slots/curio\\\\.json$\"}]}}"
+[files.spoiled_3.java]
+"world/datapacks/spoiled_3/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_3/data/curios/tags/entity_type/player_like.json" = "{ \"broken\": "
+[files.spoiled_3.horizon]
+"world/datapacks/spoiled_3/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_3/data/curios/tags/entity_type/player_like.json" = "{ \"broken\": "
+[files.spoiled_4.java]
+"world/datapacks/spoiled_4/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_4/data/curios/tags/entity_type/player_like.json" = "{\"replace\": false, \"values\": [\"minecraft:player\", \"minecraft:armor_stand\", \"minecraft:twin_not_there\"]}"
+[files.spoiled_4.horizon]
+"world/datapacks/spoiled_4/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}}"
+"world/datapacks/spoiled_4/data/curios/tags/entity_type/player_like.json" = "{\"replace\": false, \"values\": [\"minecraft:player\", \"minecraft:armor_stand\", \"minecraft:twin_not_there\"]}"
+[files.spoiled_5.java]
+"world/datapacks/spoiled_5/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^curios$\", \"path\": \"^tags/entity_type/player_like\\\\.json$\"}]}}"
+[files.spoiled_5.horizon]
+"world/datapacks/spoiled_5/pack.mcmeta" = "{\"pack\": {\"description\": \"twin\", \"min_format\": 1, \"max_format\": 9999}, \"filter\": {\"block\": [{\"namespace\": \"^curios$\", \"path\": \"^tags/entity_type/player_like\\\\.json$\"}]}}"
+
+[[world]]
+name = "broken"
+
+[[case]]
+world = "broken"
+name = "curios: a file can not be read"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ minecraft:stone",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with minecraft:stone 5",
+  "item replace entity @@Anna@@ weapon.mainhand with minecraft:stone 3",
+]
+watch = [
+  "command execute if block ~2 ~ ~ minecraft:stone",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_0", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_0", "!reload"]
+
+[[case]]
+world = "broken"
+name = "curios: a file names something unknown"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ minecraft:stone",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with minecraft:stone 5",
+  "item replace entity @@Anna@@ weapon.mainhand with minecraft:stone 3",
+]
+watch = [
+  "command execute if block ~2 ~ ~ minecraft:stone",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_1", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_1", "!reload"]
+
+[[case]]
+world = "broken"
+name = "curios: a file is gone"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ minecraft:stone",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with minecraft:stone 5",
+  "item replace entity @@Anna@@ weapon.mainhand with minecraft:stone 3",
+]
+watch = [
+  "command execute if block ~2 ~ ~ minecraft:stone",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_2", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_2", "!reload"]
+
+[[case]]
+world = "broken"
+name = "tags/entity_type: a file can not be read"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ minecraft:stone",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with minecraft:stone 5",
+  "item replace entity @@Anna@@ weapon.mainhand with minecraft:stone 3",
+]
+watch = [
+  "command execute if entity @e[type=#curios:player_like,distance=..20]",
+  "command execute if block ~2 ~ ~ minecraft:stone",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+never = [{ says = "#curios:player_like", why = "nothing of it stands there" }]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_3", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_3", "!reload"]
+
+[[case]]
+world = "broken"
+name = "tags/entity_type: a file names something unknown"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ minecraft:stone",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with minecraft:stone 5",
+  "item replace entity @@Anna@@ weapon.mainhand with minecraft:stone 3",
+]
+watch = [
+  "command execute if entity @e[type=#curios:player_like,distance=..20]",
+  "command execute if block ~2 ~ ~ minecraft:stone",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+never = [{ says = "#curios:player_like", why = "nothing of it stands there" }]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_4", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_4", "!reload"]
+
+[[case]]
+world = "broken"
+name = "tags/entity_type: a file is gone"
+ticks = 9
+alone = true
+read = [1, 5, 9]
+do = [
+  "setblock ~2 ~ ~ minecraft:stone",
+  "setblock ~3 ~ ~3 minecraft:chest",
+  "setblock ~-3 ~ ~3 minecraft:barrel",
+  "item replace block ~3 ~ ~3 container.0 with minecraft:stone 5",
+  "item replace entity @@Anna@@ weapon.mainhand with minecraft:stone 3",
+]
+watch = [
+  "command execute if entity @e[type=#curios:player_like,distance=..20]",
+  "command execute if block ~2 ~ ~ minecraft:stone",
+  "block ~2 ~ ~",
+  "block ~3 ~ ~3",
+  "items all",
+]
+expect_text = [
+  "Test passed",
+]
+never = [{ says = "#curios:player_like", why = "nothing of it stands there" }]
+players = ["Anna"]
+mode = "survival"
+plain = false
+may_fail = "a file that is spoiled or gone can't be asked for"
+not_with = { parallel = "the files are read again in one moment, for the whole server", regions = "the files are read again in one moment, for the whole server" }
+[[case.step]]
+at = 3
+do = ["!files spoiled_5", "!reload"]
+[[case.step]]
+at = 7
+do = ["!gone spoiled_5", "!reload"]

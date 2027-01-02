@@ -1,9 +1,0 @@
-{
-  "template": "minecraft:flint",
-  "components": {
-    "minecraft:item_model": "geore:topaz_shard",
-    "minecraft:item_name": {
-      "translate": "item.geore.topaz_shard"
-    }
-  }
-}

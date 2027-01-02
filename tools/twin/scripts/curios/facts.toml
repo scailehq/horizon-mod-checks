@@ -1,0 +1,29 @@
+# What facts.py finds different, each with its reason. `row` is the row of PORT.md it belongs to.
+
+[[different]]
+fact = "commands.curios.add.success"
+ids = "*"
+row = "B41"
+shown_by = "every form of the command, said by a player"
+why = "Not a difference in the game. The original writes a number in these texts as `%d`, and ours as `%s`, because Minecraft 26.4.1 only knows `%s`. Both games answer the same words"
+
+[[different]]
+fact = "commands.curios.remove.success"
+ids = "*"
+row = "B41"
+shown_by = "every form of the command, said by a player"
+why = "Not a difference in the game. The original writes a number in these texts as `%d`, and ours as `%s`, because Minecraft 26.4.1 only knows `%s`. Both games answer the same words"
+
+[[different]]
+fact = "commands.curios.set.success"
+ids = "*"
+row = "B41"
+shown_by = "how set answers"
+why = "Not a difference in the game. The original writes a number in these texts as `%d`, and ours as `%s`, because Minecraft 26.4.1 only knows `%s`. The one thing that differs in the answer is B46's: the original gives the inside name of a text in place of the number"
+
+[[different]]
+fact = "gui.curios.page"
+ids = "*"
+row = "B41"
+shown_by = "every form of the command, said by a player"
+why = "Not a difference in the game. The original writes a number in these texts as `%d`, and ours as `%s`, because Minecraft 26.4.1 only knows `%s`. Six languages do it here too, not English. It is the text at the page buttons: the numbers are filled in the same way as in the command's answers, but nobody looked at it in those languages"

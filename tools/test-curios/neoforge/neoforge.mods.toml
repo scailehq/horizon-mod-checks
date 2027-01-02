@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "testcurios"
+version = "0.1"
+displayName = "Test curios"
+
+[[dependencies.testcurios]]
+modId = "curios"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

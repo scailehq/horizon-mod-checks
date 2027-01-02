@@ -1,0 +1,1858 @@
+# Twin run of Curios API 15.0.1+26.1.2 and our port. Beside both plays a small mod of ours, tools/test-curios: it gives things of the
+# game a behaviour for when they are worn, and says in the chat what a mod hears.
+#
+# `/worn Anna`, a command of the small mod, answers with all that she wears. In the window slots 0 to 45 are the inventory's, 46 is the first extra one: in the world "worn" 46 is curio, 47 necklace, 48
+# and 49 ring, 50 charm. Java opens a window of its own and ours shows more of the inventory, so `menu` would differ always. What each click
+# did is read of the player.
+#
+# Only a real window shows the panel, the button, the key, tooltips and what is drawn on the body: played beside Java, see PORT.md.
+tolerance = 0.0
+spoils = ["belt"]  # one situation breaks the file of that slot itself
+plain = false  # without the mod nobody knows its command or its messages
+channels = [
+  [1, "curios:open_curios", "1.0", 0],
+  [1, "curios:open_vanilla", "1.0", 0],
+  [1, "curios:destroy", "1.0", 0],
+  [1, "curios:client_page", "1.0", 0],
+  [1, "curios:toggle_render", "1.0", 0],
+  [1, "curios:toggle_cosmetics", "1.0", 0],
+  [1, "curios:sync_stack", "1.0", 1],
+  [1, "curios:grabbed_item", "1.0", 1],
+  [1, "curios:sync_curios", "1.0", 1],
+  [1, "curios:sync_data", "1.0", 1],
+  [1, "curios:sync_modifiers", "1.0", 1],
+  [1, "curios:sync_render", "1.0", 1],
+  [1, "curios:sync_active", "1.0", 1],
+  [1, "curios:break", "1.0", 1],
+  [1, "curios:server_page", "1.0", 1],
+  [1, "curios:quick_move", "1.0", 1],
+]
+
+# What the player's own game tells the server. Ours has one message for the whole window, with a number for what is asked. Java's messages
+# also name the window: the first one that somebody opens is number 1, the next one 2.
+[messages]
+"curios:open_curios" = { java = "number", ours = "byte int", ours_channel = "curios:window", ours_first = [0] }
+"curios:open_vanilla" = { java = "number", ours = "byte int", ours_channel = "curios:window", ours_first = [1] }
+"curios:destroy" = { java = "", ours = "byte", ours_channel = "curios:window", ours_first = [5] }
+"curios:client_page" = { java = "int bool", ours_channel = "curios:window", ours_raw = { "[1, true]" = "02", "[1, false]" = "03" } }
+"curios:toggle_cosmetics" = { java = "int", ours_channel = "curios:window", ours_raw = { "[1]" = "04", "[2]" = "04" } }
+"curios:toggle_render" = { java = "string int", ours = "string int" }
+
+[[mask]]
+pattern = "SlotType@[0-9a-f]+"
+why = "the original answers with the inside name of its text, and that is another one each time"
+
+[[world]]
+name = "worn"
+dimensions = ["minecraft:overworld", "minecraft:the_nether"]
+properties = { allow-flight = "true" }
+[world.files]
+java = { "world/datapacks/look/pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}', "world/datapacks/look/data/minecraft/loot_table/entities/pig.json" = '{"type": "minecraft:entity", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:bone", "functions": [{"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting", "count": 1}]}]}]}', "world/datapacks/look/data/minecraft/loot_table/blocks/coal_ore.json" = '{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:coal", "functions": [{"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:binomial_with_bonus_count", "parameters": {"extra": 0, "probability": 1.0}}]}]}]}', "world/datapacks/look/data/look/function/home.mcfunction" = "spawnpoint @s ~ ~ ~\nreturn 1\n", "world/datapacks/look/data/look/function/mob.mcfunction" = "$summon $(kind) ~$(x) ~$(y) ~$(z) {$(more)\"neoforge:attachments\":{\"curios:inventory\":{Curios:[{ring:{ActiveStates:[1b,1b],BaseSize:2,Cosmetic:1b,Cosmetics:{Items:[],Size:2},DropRule:\"default\",Identifier:\"ring\",PermanentModifiers:[],Renders:[1b,1b],Size:2,Stacks:{Items:[{Slot:0b,count:1,id:\"minecraft:$(item)\"}],Size:2},ToggleRender:1b,Visible:1b}}]}}}\nreturn 1\n" }
+horizon = { "world/datapacks/look/pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}', "world/datapacks/look/data/minecraft/loot_table/entities/pig.json" = '{"type": "minecraft:entity", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:bone", "modifier": [{"type": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting", "count": 1}]}]}]}', "world/datapacks/look/data/minecraft/loot_table/blocks/coal_ore.json" = '{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:coal", "modifier": [{"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:binomial_with_bonus_count", "parameters": {"extra": 0, "probability": 1.0}}]}]}]}', "world/datapacks/look/data/look/function/home.mcfunction" = "spawnpoint @s ~ ~ ~\nreturn 1\n", "world/datapacks/look/data/look/function/mob.mcfunction" = "$summon $(kind) ~$(x) ~$(y) ~$(z) {$(more)\"horizon:attachments\":{curios:{inventory:{value:{Curios:[{ring:{ActiveStates:[1b,1b],BaseSize:2,Cosmetic:1b,Cosmetics:{Items:[],Size:2},DropRule:\"default\",Identifier:\"ring\",PermanentModifiers:[],Renders:[1b,1b],Size:2,Stacks:{Items:[{Slot:0b,count:1,id:\"minecraft:$(item)\"}],Size:2},ToggleRender:1b,Visible:1b}}]}}}}}\nreturn 1\n" }
+[world.packs.t]
+"pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}'
+"data/t/curios/slots/ring.json" = '{"size": 2, "add_cosmetic": true}'
+"data/t/curios/entities/all.json" = '{"entities": ["#curios:player_like", "minecraft:zombie"], "slots": ["curio", "necklace", "ring", "charm"]}'
+"data/curios/tags/item/ring.json" = '{"values": ["minecraft:diamond", "minecraft:iron_sword", "minecraft:leather", "minecraft:rabbit_foot", "minecraft:blaze_rod", "minecraft:coal", "minecraft:paper", "minecraft:stick", "minecraft:quartz", "minecraft:flint", "minecraft:brick", "minecraft:iron_ingot", "minecraft:copper_ingot", "minecraft:gold_nugget", "minecraft:feather", "minecraft:nether_brick", "minecraft:compass", "minecraft:leather_boots", "minecraft:leather_helmet"]}'
+"data/curios/tags/item/charm.json" = '{"values": ["minecraft:emerald", "minecraft:nether_brick", "minecraft:copper_ingot"]}'
+"data/curios/tags/item/necklace.json" = '{"values": ["minecraft:gold_ingot"]}'
+"data/curios/tags/item/curio.json" = '{"values": ["minecraft:bone"]}'
+"data/curios/tags/item/generic_exclusions.json" = '{"values": ["minecraft:stick"]}'
+"data/t/function/put.mcfunction" = "curios replace ring 0 @s with diamond 2\n"
+"data/t/function/both.mcfunction" = "function t:put\nreturn 1\n"
+"data/t/advancement/any.json" = '{"criteria": {"a": {"trigger": "curios:equip_curio", "conditions": {}}}}'
+"data/t/advancement/diamond.json" = '{"criteria": {"a": {"trigger": "curios:equip_curio", "conditions": {"item": {"items": "minecraft:diamond"}}}}}'
+"data/t/advancement/charm.json" = '{"criteria": {"a": {"trigger": "curios:equip_curio", "conditions": {"curios:slot": {"slots": ["charm"]}}}}}'
+"data/t/advancement/second.json" = '{"criteria": {"a": {"trigger": "curios:equip_curio", "conditions": {"curios:slot": {"slots": ["ring"], "index": {"min": 1}}}}}}'
+"data/t/advancement/unnamed.json" = '{"criteria": {"a": {"trigger": "curios:equip_curio", "conditions": {"curios:slot": {"index": {"min": 1}}}}}}'
+"data/t/advancement/far.json" = '{"criteria": {"a": {"trigger": "curios:equip_curio", "conditions": {"location": {"position": {"y": {"min": 1000}}}}}}}'
+"data/t/advancement/near.json" = '{"criteria": {"a": {"trigger": "curios:equip_curio", "conditions": {"location": {"position": {"y": {"max": 1000}}}}}}}'
+
+[[world]]
+name = "keeps"
+properties = { allow-flight = "true" }
+[world.files]
+java = { "world/datapacks/look/pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}', "world/datapacks/look/data/minecraft/loot_table/entities/pig.json" = '{"type": "minecraft:entity", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:bone", "functions": [{"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting", "count": 1}]}]}]}', "world/datapacks/look/data/minecraft/loot_table/blocks/coal_ore.json" = '{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:coal", "functions": [{"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:binomial_with_bonus_count", "parameters": {"extra": 0, "probability": 1.0}}]}]}]}', "world/datapacks/look/data/look/function/home.mcfunction" = "spawnpoint @s ~ ~ ~\nreturn 1\n", "world/datapacks/look/data/look/function/mob.mcfunction" = "$summon $(kind) ~$(x) ~$(y) ~$(z) {$(more)\"neoforge:attachments\":{\"curios:inventory\":{Curios:[{ring:{ActiveStates:[1b,1b],BaseSize:2,Cosmetic:1b,Cosmetics:{Items:[],Size:2},DropRule:\"default\",Identifier:\"ring\",PermanentModifiers:[],Renders:[1b,1b],Size:2,Stacks:{Items:[{Slot:0b,count:1,id:\"minecraft:$(item)\"}],Size:2},ToggleRender:1b,Visible:1b}}]}}}\nreturn 1\n", "config/curios-server.toml" = "keepCurios = \"OFF\"\n\n[menu]\n\tminimumColumns = 1\n\tmaxSlotsPerPage = 48\n" }
+horizon = { "world/datapacks/look/pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}', "world/datapacks/look/data/minecraft/loot_table/entities/pig.json" = '{"type": "minecraft:entity", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:bone", "modifier": [{"type": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting", "count": 1}]}]}]}', "world/datapacks/look/data/minecraft/loot_table/blocks/coal_ore.json" = '{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:coal", "modifier": [{"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:binomial_with_bonus_count", "parameters": {"extra": 0, "probability": 1.0}}]}]}]}', "world/datapacks/look/data/look/function/home.mcfunction" = "spawnpoint @s ~ ~ ~\nreturn 1\n", "world/datapacks/look/data/look/function/mob.mcfunction" = "$summon $(kind) ~$(x) ~$(y) ~$(z) {$(more)\"horizon:attachments\":{curios:{inventory:{value:{Curios:[{ring:{ActiveStates:[1b,1b],BaseSize:2,Cosmetic:1b,Cosmetics:{Items:[],Size:2},DropRule:\"default\",Identifier:\"ring\",PermanentModifiers:[],Renders:[1b,1b],Size:2,Stacks:{Items:[{Slot:0b,count:1,id:\"minecraft:$(item)\"}],Size:2},ToggleRender:1b,Visible:1b}}]}}}}}\nreturn 1\n", "config/curios-server.toml" = "keepCurios = \"OFF\"\n\n[menu]\n\tminimumColumns = 1\n\tmaxSlotsPerPage = 48\n" }
+[world.packs.t]
+"pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}'
+"data/t/curios/slots/ring.json" = '{"size": 2, "add_cosmetic": true}'
+"data/t/curios/entities/all.json" = '{"entities": ["#curios:player_like", "minecraft:zombie"], "slots": ["curio", "necklace", "ring", "charm", "belt", "body"]}'
+"data/curios/tags/item/ring.json" = '{"values": ["minecraft:diamond", "minecraft:iron_sword", "minecraft:leather", "minecraft:rabbit_foot", "minecraft:blaze_rod", "minecraft:coal", "minecraft:paper", "minecraft:stick", "minecraft:quartz", "minecraft:flint", "minecraft:brick", "minecraft:iron_ingot", "minecraft:copper_ingot", "minecraft:gold_nugget", "minecraft:feather", "minecraft:nether_brick", "minecraft:compass", "minecraft:leather_boots", "minecraft:leather_helmet"]}'
+"data/curios/tags/item/charm.json" = '{"values": ["minecraft:emerald", "minecraft:nether_brick", "minecraft:copper_ingot"]}'
+"data/curios/tags/item/necklace.json" = '{"values": ["minecraft:gold_ingot"]}'
+"data/curios/tags/item/curio.json" = '{"values": ["minecraft:bone"]}'
+"data/curios/tags/item/generic_exclusions.json" = '{"values": ["minecraft:stick"]}'
+"data/t/curios/slots/necklace.json" = '{"drop_rule": "always_keep"}'
+"data/t/curios/slots/belt.json" = '{"size": 1, "drop_rule": "destroy", "order": 30}'
+"data/t/curios/slots/body.json" = '{"size": 1, "drop_rule": "always_drop"}'
+"data/curios/tags/item/belt.json" = '{"values": ["minecraft:diamond"]}'
+"data/curios/tags/item/body.json" = '{"values": ["minecraft:emerald"]}'
+[world.packs.u]
+"pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}'
+"data/u/curios/slots/charm.json" = '{"size": 2, "operation": "ADD", "order": 500}'
+"data/u/curios/slots/ring.json" = '{"size": 1, "order": 10, "add_cosmetic": false, "render_toggle": false}'
+[world.packs.v]
+"pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}'
+"data/v/curios/slots/charm.json" = '{"size": 2}'
+"data/v/curios/slots/body.json" = '{"operation": "REMOVE", "size": 0, "use_native_gui": false}'
+
+[[world]]
+name = "conditions"
+properties = { allow-flight = "true" }
+[world.files]
+java = { "world/datapacks/look/pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}', "world/datapacks/look/data/minecraft/loot_table/entities/pig.json" = '{"type": "minecraft:entity", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:bone", "functions": [{"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting", "count": 1}]}]}]}', "world/datapacks/look/data/minecraft/loot_table/blocks/coal_ore.json" = '{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:coal", "functions": [{"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:binomial_with_bonus_count", "parameters": {"extra": 0, "probability": 1.0}}]}]}]}', "world/datapacks/look/data/look/function/home.mcfunction" = "spawnpoint @s ~ ~ ~\nreturn 1\n", "world/datapacks/look/data/look/function/mob.mcfunction" = "$summon $(kind) ~$(x) ~$(y) ~$(z) {$(more)\"neoforge:attachments\":{\"curios:inventory\":{Curios:[{ring:{ActiveStates:[1b,1b],BaseSize:2,Cosmetic:1b,Cosmetics:{Items:[],Size:2},DropRule:\"default\",Identifier:\"ring\",PermanentModifiers:[],Renders:[1b,1b],Size:2,Stacks:{Items:[{Slot:0b,count:1,id:\"minecraft:$(item)\"}],Size:2},ToggleRender:1b,Visible:1b}}]}}}\nreturn 1\n" }
+horizon = { "world/datapacks/look/pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}', "world/datapacks/look/data/minecraft/loot_table/entities/pig.json" = '{"type": "minecraft:entity", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:bone", "modifier": [{"type": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting", "count": 1}]}]}]}', "world/datapacks/look/data/minecraft/loot_table/blocks/coal_ore.json" = '{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:coal", "modifier": [{"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:binomial_with_bonus_count", "parameters": {"extra": 0, "probability": 1.0}}]}]}]}', "world/datapacks/look/data/look/function/home.mcfunction" = "spawnpoint @s ~ ~ ~\nreturn 1\n", "world/datapacks/look/data/look/function/mob.mcfunction" = "$summon $(kind) ~$(x) ~$(y) ~$(z) {$(more)\"horizon:attachments\":{curios:{inventory:{value:{Curios:[{ring:{ActiveStates:[1b,1b],BaseSize:2,Cosmetic:1b,Cosmetics:{Items:[],Size:2},DropRule:\"default\",Identifier:\"ring\",PermanentModifiers:[],Renders:[1b,1b],Size:2,Stacks:{Items:[{Slot:0b,count:1,id:\"minecraft:$(item)\"}],Size:2},ToggleRender:1b,Visible:1b}}]}}}}}\nreturn 1\n" }
+[world.packs.t]
+"pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}'
+"data/t/curios/slots/ring.json" = '{"size": 2, "add_cosmetic": true}'
+"data/t/curios/entities/all.json" = '{"entities": ["minecraft:player"], "slots": ["ring", "charm", "always", "never", "mod", "nomod", "game", "loader", "not", "and", "or", "item", "noitem", "block", "noregistry", "tag", "notag", "packtag", "blocktag", "flag", "noflag", "badflag", "unknown", "notunknown", "orunknown", "short", "nomodid", "nolist", "none", "two", "fabric"]}'
+"data/curios/tags/item/ring.json" = '{"values": ["minecraft:diamond", "minecraft:iron_sword", "minecraft:leather", "minecraft:rabbit_foot", "minecraft:blaze_rod", "minecraft:coal", "minecraft:paper", "minecraft:stick", "minecraft:quartz", "minecraft:flint", "minecraft:brick", "minecraft:iron_ingot", "minecraft:copper_ingot", "minecraft:gold_nugget", "minecraft:feather", "minecraft:nether_brick", "minecraft:compass", "minecraft:leather_boots", "minecraft:leather_helmet"]}'
+"data/curios/tags/item/charm.json" = '{"values": ["minecraft:emerald", "minecraft:nether_brick", "minecraft:copper_ingot"]}'
+"data/curios/tags/item/necklace.json" = '{"values": ["minecraft:gold_ingot"]}'
+"data/curios/tags/item/curio.json" = '{"values": ["minecraft:bone"]}'
+"data/curios/tags/item/generic_exclusions.json" = '{"values": ["minecraft:stick"]}'
+"data/t/curios/slots/always.json" = '{"neoforge:conditions": [{"type": "neoforge:always"}], "size": 2}'
+"data/t/curios/slots/never.json" = '{"neoforge:conditions": [{"type": "neoforge:never"}], "size": 2}'
+"data/t/curios/slots/mod.json" = '{"neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "curios"}], "size": 2}'
+"data/t/curios/slots/nomod.json" = '{"neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "not_there"}], "size": 2}'
+"data/t/curios/slots/game.json" = '{"neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "minecraft"}], "size": 2}'
+"data/t/curios/slots/loader.json" = '{"neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "neoforge"}], "size": 2}'
+"data/t/curios/slots/not.json" = '{"neoforge:conditions": [{"type": "neoforge:not", "value": {"type": "neoforge:mod_loaded", "modid": "not_there"}}], "size": 2}'
+"data/t/curios/slots/and.json" = '{"neoforge:conditions": [{"type": "neoforge:and", "values": [{"type": "neoforge:mod_loaded", "modid": "curios"}, {"type": "neoforge:mod_loaded", "modid": "not_there"}]}], "size": 2}'
+"data/t/curios/slots/or.json" = '{"neoforge:conditions": [{"type": "neoforge:or", "values": [{"type": "neoforge:mod_loaded", "modid": "curios"}, {"type": "neoforge:mod_loaded", "modid": "not_there"}]}], "size": 2}'
+"data/t/curios/slots/item.json" = '{"neoforge:conditions": [{"type": "neoforge:registered", "value": "minecraft:stick"}], "size": 2}'
+"data/t/curios/slots/noitem.json" = '{"neoforge:conditions": [{"type": "neoforge:registered", "value": "a:gone"}], "size": 2}'
+"data/t/curios/slots/block.json" = '{"neoforge:conditions": [{"type": "neoforge:registered", "registry": "minecraft:block", "value": "stick"}], "size": 2}'
+"data/t/curios/slots/noregistry.json" = '{"neoforge:conditions": [{"type": "neoforge:registered", "registry": "a:b", "value": "stick"}], "size": 2}'
+"data/t/curios/slots/tag.json" = '{"neoforge:conditions": [{"type": "neoforge:tag_empty", "tag": "minecraft:planks"}], "size": 2}'
+"data/t/curios/slots/notag.json" = '{"neoforge:conditions": [{"type": "neoforge:tag_empty", "tag": "a:gone"}], "size": 2}'
+"data/t/curios/slots/packtag.json" = '{"neoforge:conditions": [{"type": "neoforge:tag_empty", "tag": "curios:ring"}], "size": 2}'
+"data/t/curios/slots/blocktag.json" = '{"neoforge:conditions": [{"type": "neoforge:tag_empty", "registry": "minecraft:block", "tag": "minecraft:logs"}], "size": 2}'
+"data/t/curios/slots/flag.json" = '{"neoforge:conditions": [{"type": "neoforge:feature_flags_enabled", "flags": ["minecraft:vanilla"]}], "size": 2}'
+"data/t/curios/slots/noflag.json" = '{"neoforge:conditions": [{"type": "neoforge:feature_flags_enabled", "flags": ["minecraft:redstone_experiments"]}], "size": 2}'
+"data/t/curios/slots/badflag.json" = '{"neoforge:conditions": [{"type": "neoforge:feature_flags_enabled", "flags": ["a:b"]}], "size": 2}'
+"data/t/curios/slots/unknown.json" = '{"neoforge:conditions": [{"type": "a:thing"}], "size": 2}'
+"data/t/curios/slots/notunknown.json" = '{"neoforge:conditions": [{"type": "neoforge:not", "value": {"type": "a:thing"}}], "size": 2}'
+"data/t/curios/slots/orunknown.json" = '{"neoforge:conditions": [{"type": "neoforge:or", "values": [{"type": "neoforge:always"}, {"type": "a:thing"}]}], "size": 2}'
+"data/t/curios/slots/short.json" = '{"neoforge:conditions": [{"type": "always"}], "size": 2}'
+"data/t/curios/slots/nomodid.json" = '{"neoforge:conditions": [{"type": "neoforge:mod_loaded"}], "size": 2}'
+"data/t/curios/slots/nolist.json" = '{"neoforge:conditions": {"type": "neoforge:always"}, "size": 2}'
+"data/t/curios/slots/none.json" = '{"neoforge:conditions": [], "size": 2}'
+"data/t/curios/slots/two.json" = '{"neoforge:conditions": [{"type": "neoforge:always"}, {"type": "neoforge:never"}], "size": 2}'
+"data/t/curios/slots/fabric.json" = '{"fabric:load_conditions": [{"condition": "fabric:not", "value": {"condition": "fabric:true"}}], "size": 2}'
+"data/curios/curios/slots/ring.json" = '{"neoforge:conditions": [{"type": "neoforge:never"}], "size": 5}'
+"data/t/curios/entities/more.json" = '{"neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "not_there"}], "entities": ["minecraft:player"], "slots": ["curio", "necklace"]}'
+
+[[world]]
+name = "pages"
+properties = { allow-flight = "true" }
+[world.files]
+java = { "world/datapacks/look/pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}', "world/datapacks/look/data/minecraft/loot_table/entities/pig.json" = '{"type": "minecraft:entity", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:bone", "functions": [{"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting", "count": 1}]}]}]}', "world/datapacks/look/data/minecraft/loot_table/blocks/coal_ore.json" = '{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:coal", "functions": [{"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:binomial_with_bonus_count", "parameters": {"extra": 0, "probability": 1.0}}]}]}]}', "world/datapacks/look/data/look/function/home.mcfunction" = "spawnpoint @s ~ ~ ~\nreturn 1\n", "world/datapacks/look/data/look/function/mob.mcfunction" = "$summon $(kind) ~$(x) ~$(y) ~$(z) {$(more)\"neoforge:attachments\":{\"curios:inventory\":{Curios:[{ring:{ActiveStates:[1b,1b],BaseSize:2,Cosmetic:1b,Cosmetics:{Items:[],Size:2},DropRule:\"default\",Identifier:\"ring\",PermanentModifiers:[],Renders:[1b,1b],Size:2,Stacks:{Items:[{Slot:0b,count:1,id:\"minecraft:$(item)\"}],Size:2},ToggleRender:1b,Visible:1b}}]}}}\nreturn 1\n", "config/curios-server.toml" = "keepCurios = \"ON\"\n\n[menu]\n\tminimumColumns = 3\n\tmaxSlotsPerPage = 4\n", "config/curios-common.toml" = "slots = [\"id=charm;size=3;operation=SET\", \"id=belt;size=1;order=5;add_cosmetic=true;drop_rule=always_drop\"]\n" }
+horizon = { "world/datapacks/look/pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}', "world/datapacks/look/data/minecraft/loot_table/entities/pig.json" = '{"type": "minecraft:entity", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:bone", "modifier": [{"type": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting", "count": 1}]}]}]}', "world/datapacks/look/data/minecraft/loot_table/blocks/coal_ore.json" = '{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:coal", "modifier": [{"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:binomial_with_bonus_count", "parameters": {"extra": 0, "probability": 1.0}}]}]}]}', "world/datapacks/look/data/look/function/home.mcfunction" = "spawnpoint @s ~ ~ ~\nreturn 1\n", "world/datapacks/look/data/look/function/mob.mcfunction" = "$summon $(kind) ~$(x) ~$(y) ~$(z) {$(more)\"horizon:attachments\":{curios:{inventory:{value:{Curios:[{ring:{ActiveStates:[1b,1b],BaseSize:2,Cosmetic:1b,Cosmetics:{Items:[],Size:2},DropRule:\"default\",Identifier:\"ring\",PermanentModifiers:[],Renders:[1b,1b],Size:2,Stacks:{Items:[{Slot:0b,count:1,id:\"minecraft:$(item)\"}],Size:2},ToggleRender:1b,Visible:1b}}]}}}}}\nreturn 1\n", "config/curios-server.toml" = "keepCurios = \"ON\"\n\n[menu]\n\tminimumColumns = 3\n\tmaxSlotsPerPage = 4\n", "config/curios-common.toml" = "slots = [\"id=charm;size=3;operation=SET\", \"id=belt;size=1;order=5;add_cosmetic=true;drop_rule=always_drop\"]\n" }
+[world.packs.t]
+"pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}'
+"data/t/curios/slots/ring.json" = '{"size": 2, "add_cosmetic": true}'
+"data/t/curios/entities/all.json" = '{"entities": ["#curios:player_like", "minecraft:zombie"], "slots": ["curio", "necklace", "ring", "charm"]}'
+"data/curios/tags/item/ring.json" = '{"values": ["minecraft:diamond", "minecraft:iron_sword", "minecraft:leather", "minecraft:rabbit_foot", "minecraft:blaze_rod", "minecraft:coal", "minecraft:paper", "minecraft:stick", "minecraft:quartz", "minecraft:flint", "minecraft:brick", "minecraft:iron_ingot", "minecraft:copper_ingot", "minecraft:gold_nugget", "minecraft:feather", "minecraft:nether_brick", "minecraft:compass", "minecraft:leather_boots", "minecraft:leather_helmet"]}'
+"data/curios/tags/item/charm.json" = '{"values": ["minecraft:emerald", "minecraft:nether_brick", "minecraft:copper_ingot"]}'
+"data/curios/tags/item/necklace.json" = '{"values": ["minecraft:gold_ingot"]}'
+"data/curios/tags/item/curio.json" = '{"values": ["minecraft:bone"]}'
+"data/curios/tags/item/generic_exclusions.json" = '{"values": ["minecraft:stick"]}'
+
+[[world]]
+name = "a setting without a value"
+properties = { allow-flight = "true" }
+stops_because = { java = "ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1", row = "B51", why = "a mistake in a file: the original falls over it, and ours tells it and goes on" }
+[world.files]
+java = { "world/datapacks/look/pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}', "world/datapacks/look/data/minecraft/loot_table/entities/pig.json" = '{"type": "minecraft:entity", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:bone", "functions": [{"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting", "count": 1}]}]}]}', "world/datapacks/look/data/minecraft/loot_table/blocks/coal_ore.json" = '{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:coal", "functions": [{"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:binomial_with_bonus_count", "parameters": {"extra": 0, "probability": 1.0}}]}]}]}', "world/datapacks/look/data/look/function/home.mcfunction" = "spawnpoint @s ~ ~ ~\nreturn 1\n", "world/datapacks/look/data/look/function/mob.mcfunction" = "$summon $(kind) ~$(x) ~$(y) ~$(z) {$(more)\"neoforge:attachments\":{\"curios:inventory\":{Curios:[{ring:{ActiveStates:[1b,1b],BaseSize:2,Cosmetic:1b,Cosmetics:{Items:[],Size:2},DropRule:\"default\",Identifier:\"ring\",PermanentModifiers:[],Renders:[1b,1b],Size:2,Stacks:{Items:[{Slot:0b,count:1,id:\"minecraft:$(item)\"}],Size:2},ToggleRender:1b,Visible:1b}}]}}}\nreturn 1\n", "config/curios-common.toml" = "slots = [\"id=ring;size\", \"id=charm;size=3\"]\n" }
+horizon = { "world/datapacks/look/pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}', "world/datapacks/look/data/minecraft/loot_table/entities/pig.json" = '{"type": "minecraft:entity", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:bone", "modifier": [{"type": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting", "count": 1}]}]}]}', "world/datapacks/look/data/minecraft/loot_table/blocks/coal_ore.json" = '{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:coal", "modifier": [{"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:binomial_with_bonus_count", "parameters": {"extra": 0, "probability": 1.0}}]}]}]}', "world/datapacks/look/data/look/function/home.mcfunction" = "spawnpoint @s ~ ~ ~\nreturn 1\n", "world/datapacks/look/data/look/function/mob.mcfunction" = "$summon $(kind) ~$(x) ~$(y) ~$(z) {$(more)\"horizon:attachments\":{curios:{inventory:{value:{Curios:[{ring:{ActiveStates:[1b,1b],BaseSize:2,Cosmetic:1b,Cosmetics:{Items:[],Size:2},DropRule:\"default\",Identifier:\"ring\",PermanentModifiers:[],Renders:[1b,1b],Size:2,Stacks:{Items:[{Slot:0b,count:1,id:\"minecraft:$(item)\"}],Size:2},ToggleRender:1b,Visible:1b}}]}}}}}\nreturn 1\n", "config/curios-common.toml" = "slots = [\"id=ring;size\", \"id=charm;size=3\"]\n" }
+[world.packs.t]
+"pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}'
+"data/t/curios/slots/ring.json" = '{"size": 2, "add_cosmetic": true}'
+"data/t/curios/entities/all.json" = '{"entities": ["#curios:player_like", "minecraft:zombie"], "slots": ["curio", "necklace", "ring", "charm"]}'
+"data/curios/tags/item/ring.json" = '{"values": ["minecraft:diamond", "minecraft:iron_sword", "minecraft:leather", "minecraft:rabbit_foot", "minecraft:blaze_rod", "minecraft:coal", "minecraft:paper", "minecraft:stick", "minecraft:quartz", "minecraft:flint", "minecraft:brick", "minecraft:iron_ingot", "minecraft:copper_ingot", "minecraft:gold_nugget", "minecraft:feather", "minecraft:nether_brick", "minecraft:compass", "minecraft:leather_boots", "minecraft:leather_helmet"]}'
+"data/curios/tags/item/charm.json" = '{"values": ["minecraft:emerald", "minecraft:nether_brick", "minecraft:copper_ingot"]}'
+"data/curios/tags/item/necklace.json" = '{"values": ["minecraft:gold_ingot"]}'
+"data/curios/tags/item/curio.json" = '{"values": ["minecraft:bone"]}'
+"data/curios/tags/item/generic_exclusions.json" = '{"values": ["minecraft:stick"]}'
+
+[[world]]
+name = "a file outside a folder"
+properties = { allow-flight = "true" }
+stops_because = { java = "StringIndexOutOfBoundsException: Range [6, 5) out of bounds for length 5", row = "B51", why = "a mistake in a file: the original falls over it, and ours tells it and goes on" }
+[world.files]
+java = { "world/datapacks/look/pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}', "world/datapacks/look/data/minecraft/loot_table/entities/pig.json" = '{"type": "minecraft:entity", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:bone", "functions": [{"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting", "count": 1}]}]}]}', "world/datapacks/look/data/minecraft/loot_table/blocks/coal_ore.json" = '{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:coal", "functions": [{"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:binomial_with_bonus_count", "parameters": {"extra": 0, "probability": 1.0}}]}]}]}', "world/datapacks/look/data/look/function/home.mcfunction" = "spawnpoint @s ~ ~ ~\nreturn 1\n", "world/datapacks/look/data/look/function/mob.mcfunction" = "$summon $(kind) ~$(x) ~$(y) ~$(z) {$(more)\"neoforge:attachments\":{\"curios:inventory\":{Curios:[{ring:{ActiveStates:[1b,1b],BaseSize:2,Cosmetic:1b,Cosmetics:{Items:[],Size:2},DropRule:\"default\",Identifier:\"ring\",PermanentModifiers:[],Renders:[1b,1b],Size:2,Stacks:{Items:[{Slot:0b,count:1,id:\"minecraft:$(item)\"}],Size:2},ToggleRender:1b,Visible:1b}}]}}}\nreturn 1\n" }
+horizon = { "world/datapacks/look/pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}', "world/datapacks/look/data/minecraft/loot_table/entities/pig.json" = '{"type": "minecraft:entity", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:bone", "modifier": [{"type": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting", "count": 1}]}]}]}', "world/datapacks/look/data/minecraft/loot_table/blocks/coal_ore.json" = '{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:coal", "modifier": [{"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:binomial_with_bonus_count", "parameters": {"extra": 0, "probability": 1.0}}]}]}]}', "world/datapacks/look/data/look/function/home.mcfunction" = "spawnpoint @s ~ ~ ~\nreturn 1\n", "world/datapacks/look/data/look/function/mob.mcfunction" = "$summon $(kind) ~$(x) ~$(y) ~$(z) {$(more)\"horizon:attachments\":{curios:{inventory:{value:{Curios:[{ring:{ActiveStates:[1b,1b],BaseSize:2,Cosmetic:1b,Cosmetics:{Items:[],Size:2},DropRule:\"default\",Identifier:\"ring\",PermanentModifiers:[],Renders:[1b,1b],Size:2,Stacks:{Items:[{Slot:0b,count:1,id:\"minecraft:$(item)\"}],Size:2},ToggleRender:1b,Visible:1b}}]}}}}}\nreturn 1\n" }
+[world.packs.t]
+"pack.mcmeta" = '{"pack": {"description": "twin", "min_format": [80, 0], "max_format": [9999, 0]}}'
+"data/t/curios/slots/ring.json" = '{"size": 2, "add_cosmetic": true}'
+"data/t/curios/entities/all.json" = '{"entities": ["#curios:player_like", "minecraft:zombie"], "slots": ["curio", "necklace", "ring", "charm"]}'
+"data/curios/tags/item/ring.json" = '{"values": ["minecraft:diamond", "minecraft:iron_sword", "minecraft:leather", "minecraft:rabbit_foot", "minecraft:blaze_rod", "minecraft:coal", "minecraft:paper", "minecraft:stick", "minecraft:quartz", "minecraft:flint", "minecraft:brick", "minecraft:iron_ingot", "minecraft:copper_ingot", "minecraft:gold_nugget", "minecraft:feather", "minecraft:nether_brick", "minecraft:compass", "minecraft:leather_boots", "minecraft:leather_helmet"]}'
+"data/curios/tags/item/charm.json" = '{"values": ["minecraft:emerald", "minecraft:nether_brick", "minecraft:copper_ingot"]}'
+"data/curios/tags/item/necklace.json" = '{"values": ["minecraft:gold_ingot"]}'
+"data/curios/tags/item/curio.json" = '{"values": ["minecraft:bone"]}'
+"data/curios/tags/item/generic_exclusions.json" = '{"values": ["minecraft:stick"]}'
+"data/t/curios/slots.json" = '{}'
+
+[files.fewer]
+java = { "world/datapacks/t/data/t/curios/slots/ring.json" = '{"size": 1, "add_cosmetic": true}' }
+horizon = { "world/datapacks/t/data/t/curios/slots/ring.json" = '{"size": 1, "add_cosmetic": true}' }
+
+[files.gone]
+java = { "world/datapacks/t/data/t/curios/entities/all.json" = '{"entities": ["#curios:player_like", "minecraft:zombie"], "slots": ["curio", "necklace", "ring", "charm"]}' }
+horizon = { "world/datapacks/t/data/t/curios/entities/all.json" = '{"entities": ["#curios:player_like", "minecraft:zombie"], "slots": ["curio", "necklace", "ring", "charm"]}' }
+
+[files.broken]
+java = { "world/datapacks/t/data/t/curios/slots/belt.json" = '{"size": 2,' }
+horizon = { "world/datapacks/t/data/t/curios/slots/belt.json" = '{"size": 2,' }
+
+[files.again]
+java = { "world/datapacks/t/data/t/curios/slots/ring.json" = '{"size": 2, "add_cosmetic": true}', "world/datapacks/t/data/t/curios/slots/belt.json" = '{"size": 1, "drop_rule": "destroy", "order": 30}', "world/datapacks/t/data/t/curios/entities/all.json" = '{"entities": ["#curios:player_like", "minecraft:zombie"], "slots": ["curio", "necklace", "ring", "charm", "belt", "body"]}' }
+horizon = { "world/datapacks/t/data/t/curios/slots/ring.json" = '{"size": 2, "add_cosmetic": true}', "world/datapacks/t/data/t/curios/slots/belt.json" = '{"size": 1, "drop_rule": "destroy", "order": 30}', "world/datapacks/t/data/t/curios/entities/all.json" = '{"entities": ["#curios:player_like", "minecraft:zombie"], "slots": ["curio", "necklace", "ring", "charm", "belt", "body"]}' }
+
+
+# B24, B9, B10, B13. What doesn't fit anymore comes back to the bag.
+[[case]]
+world = "worn"
+name = "every form of the command, said by a player"
+players = ["Anna"]
+ticks = 32
+read = [4, 8, 12, 16, 20, 24, 28, 32]
+expect_text = ["commands.curios.add.success", "commands.curios.remove.success", "commands.curios.reset.success", "commands.curios.clear.success", "commands.curios.dropAll.success", "arguments.item.overstacked", "change ring2 - to coal*5", "commands.curios.clearAll.success", "commands.curios.drop.success", "entities/all - t"]
+do = [
+  'op @@Anna@@',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'items all',
+]
+step = [
+  { at = 1, do = [
+    '!Anna say curios list',
+    '!Anna say curios replace ring 0 @s with diamond',
+    '!Anna say curios replace ring 7 @s with diamond',
+    '!Anna say curios replace ring 1 @s with dirt 3',
+    '!Anna say curios replace charm 0 @s with copper_ingot 99',
+  ] },
+  { at = 2, do = ['!Anna say curios replace body 0 @s with emerald', '!Anna say curios replace curio 0 @s with bone'] },
+  { at = 5, do = ['!Anna say curios add ring @s', '!Anna say curios add charm @s 2'] },
+  { at = 6, do = ['!Anna say curios replace ring 2 @s with coal 5', '!Anna say curios replace charm 2 @s with copper_ingot 2'] },
+  { at = 9, do = ['!Anna say curios remove ring @s', '!Anna say curios remove charm @s 2'] },
+  { at = 10, do = ['!Anna say curios remove ring @s 30'] },
+  { at = 13, do = ['!Anna say curios add body @s 2', '!Anna say curios add ring @s 2'] },
+  { at = 14, do = ['!Anna say curios replace necklace 0 @s with gold_ingot', '!Anna say curios drop @s necklace'] },
+  { at = 17, do = ['!Anna say curios replace ring 0 @s with diamond 4'] },
+  { at = 18, do = ['!Anna say curios clear @s ring'] },
+  { at = 21, do = ['!Anna say curios replace ring 1 @s with diamond 5'] },
+  { at = 22, do = ['!Anna say curios clear @s'] },
+  { at = 25, do = ['!Anna say curios replace ring 1 @s with diamond 6'] },
+  { at = 26, do = ['!Anna say curios drop @s'] },
+  { at = 29, do = ['!Anna say curios replace ring 1 @s with diamond 7', '!Anna say curios add ring @s 1'] },
+  { at = 30, do = ['!Anna say curios reset @s'] },
+]
+
+# B24.
+[[case]]
+world = "worn"
+name = "a player who is no operator"
+players = ["Anna"]
+ticks = 4
+read = [4]
+expect_text = ["command.unknown.command", "curios list", "ring 2/2 [- -]"]
+do = [
+  'say hello',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+]
+step = [
+  { at = 1, do = ['!Anna say curios list', '!Anna say curios replace ring 0 @s with diamond'] },
+]
+
+[[case]]
+world = "worn"
+name = "how set answers"
+players = ["Anna"]
+ticks = 4
+read = [4]
+expect_text = ["Type ring now has been set to "]
+on_purpose = [{ watch = "command /curios set ring @@Anna@@ 3", port = "Type ring now has been set to 3 slots for @@Anna@@", row = "B46", why = "the original answers with the inside name of its text" }]
+do = [
+  'curios replace ring 0 @@Anna@@ with diamond',
+]
+watch = [
+  'command /curios set ring @@Anna@@ 3',
+]
+
+[[case]]
+world = "worn"
+name = "a slot below zero"
+players = ["Anna"]
+ticks = 4
+read = [4]
+expect_text = ["An unexpected error occurred"]
+on_purpose = [{ watch = "command /curios replace ring -1 @@Anna@@ with diamond", port = "Integer must not be less than 0: found -1", row = "B69", why = "the original breaks down over it" }]
+do = [
+  'curios replace ring 0 @@Anna@@ with diamond',
+]
+watch = [
+  'command /curios replace ring -1 @@Anna@@ with diamond',
+]
+
+[[case]]
+world = "worn"
+name = "the word curios between the brackets of @e"
+players = ["Anna"]
+ticks = 4
+read = [4]
+expect_text = ["Unexpected trailing data"]
+on_purpose = [{ watch = "command execute if entity @e[curios={slot:[\"ring\"]}]", port = "Unknown option 'curios'...entity @e[curios={slot:[\"ring\"]}]<--[HERE]", row = "B25", why = "the original knows the word and refuses all that follows it" }]
+do = [
+  'curios replace ring 0 @@Anna@@ with diamond',
+]
+watch = [
+  'command execute if entity @e[curios={slot:["ring"]}]',
+]
+
+[[case]]
+world = "worn"
+name = "the command in a function"
+players = ["Anna"]
+ticks = 4
+read = [4]
+expect_text = ["entity data: []"]
+on_purpose = [{ watch = "command data get entity @@Anna@@ Inventory", port = "@@Anna@@ has the following entity data: [{count: 2, Slot: -1b, id: \"minecraft:diamond\"}]", row = "B53", why = "the original reads its functions before it knows a slot, so this one is never there" }]
+do = [
+  'execute as @@Anna@@ run function t:both',
+]
+watch = [
+  'command data get entity @@Anna@@ Inventory',
+]
+
+# B12, B13, B14, B38, B39. The rod switches the first charm slot off, and on again when it goes.
+[[case]]
+world = "worn"
+name = "what other mods hear"
+players = ["Anna"]
+ticks = 28
+read = [4, 8, 12, 16, 20, 24, 28]
+expect_text = ["switch ring0 leather*1 to leather*3", "state ring0 leather*1 to leather*3", "off ring0 leather*3 to rabbit_foot*1", "is 4.0", "Ticks: [charm0 emerald*2]"]
+do = [
+  'curios replace ring 0 @@Anna@@ with leather',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'items all',
+  'command attribute @@Anna@@ minecraft:armor get',
+]
+step = [
+  { at = 5, do = ['curios replace ring 0 @@Anna@@ with leather 3'] },
+  { at = 6, do = ['curios replace ring 0 @@Anna@@ with rabbit_foot'] },
+  { at = 9, do = ['curios replace ring 0 @@Anna@@ with air', 'curios replace charm 0 @@Anna@@ with emerald'] },
+  { at = 13, do = ['curios replace ring 1 @@Anna@@ with blaze_rod'] },
+  { at = 17, do = ['curios replace ring 1 @@Anna@@ with air'] },
+  { at = 21, do = ['curios drop @@Anna@@'] },
+  { at = 25, do = ['curios replace charm 0 @@Anna@@ with emerald 2'] },
+]
+
+# B11.
+[[case]]
+world = "worn"
+name = "a helmet that gives slots"
+players = ["Anna"]
+ticks = 8
+read = [4, 8]
+not_with = { reopen = "What lies in a slot that another thing gives goes to the bag at each return in the original (B61), and three situations of their own play that" }
+expect_text = ["on charm3 - to emerald*2", "off charm3 emerald*2 to -", "charm 1/1"]
+do = [
+  'item replace entity @@Anna@@ armor.head with chainmail_helmet',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+  'command attribute @@Anna@@ minecraft:armor get',
+]
+step = [
+  { at = 2, do = ['curios replace charm 0 @@Anna@@ with emerald', 'curios replace charm 3 @@Anna@@ with emerald 2'] },
+  { at = 5, do = ['item replace entity @@Anna@@ armor.head with air'] },
+]
+
+# B10, B38.
+[[case]]
+world = "worn"
+name = "a ring that gives slots and luck"
+players = ["Anna"]
+ticks = 8
+read = [4, 8]
+not_with = { reopen = "What lies in a slot that another thing gives goes to the bag at each return in the original (B61), and three situations of their own play that" }
+expect_text = ["change charm2 - to copper_ingot*2", "off charm1 emerald*1 to -", "Luck", "is 0.0"]
+do = [
+  'curios replace ring 0 @@Anna@@ with quartz',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+  'command attribute @@Anna@@ minecraft:luck get',
+  'command attribute @@Anna@@ minecraft:armor get',
+]
+step = [
+  { at = 2, do = ['curios replace charm 1 @@Anna@@ with emerald', 'curios replace charm 2 @@Anna@@ with copper_ingot 2'] },
+  { at = 5, do = ['curios replace ring 0 @@Anna@@ with air'] },
+]
+
+[[case]]
+world = "worn"
+name = "a ring whose own slot goes, with slots of another kind"
+players = ["Anna"]
+ticks = 8
+read = [8]
+expect_text = ["Slot: -1b, id: \\\"minecraft:emerald"]
+on_purpose = [{ watch = "command data get entity @@Anna@@ Inventory", port = "@@Anna@@ has the following entity data: [{count: 1, Slot: 0b, id: \"minecraft:quartz\"}, {count: 2, Slot: 1b, id: \"minecraft:emerald\"}]", row = "B58", why = "the original keeps the charm slots that the ring gave, and what is in them" }]
+do = [
+  'curios add ring @@Anna@@ 1',
+]
+watch = [
+  'command data get entity @@Anna@@ Inventory',
+]
+step = [
+  { at = 1, do = ['curios replace ring 2 @@Anna@@ with quartz'] },
+  { at = 3, do = ['curios replace charm 2 @@Anna@@ with emerald 2'] },
+  { at = 5, do = ['curios remove ring @@Anna@@ 1'] },
+]
+
+[[case]]
+world = "worn"
+name = "slots times two and times one and a half"
+players = ["Anna"]
+ticks = 8
+read = [8]
+expect_text = ["Slot: -1b, id: \\\"minecraft:brick"]
+on_purpose = [{ watch = "command data get entity @@Anna@@ Inventory", port = "@@Anna@@ has the following entity data: [{count: 1, Slot: -1b, id: \"minecraft:brick\"}, {count: 3, Slot: -1b, id: \"minecraft:emerald\"}]", row = "B62", why = "the original multiplies without adding 1 first" }, { watch = "command data get entity @@Anna@@ Inventory", port = "@@Anna@@ has the following entity data: [{count: 1, Slot: -1b, id: \"minecraft:brick\"}, {count: 3, Slot: -1b, id: \"minecraft:emerald\"}]", row = "B62", why = "the original multiplies without adding 1 first" }]
+do = [
+  'curios replace ring 0 @@Anna@@ with flint',
+]
+watch = [
+  'command data get entity @@Anna@@ Inventory',
+]
+step = [
+  { at = 2, do = ['curios replace charm 1 @@Anna@@ with emerald 2'] },
+  { at = 4, do = ['curios clear @@Anna@@', 'curios add charm @@Anna@@ 1', 'curios replace ring 0 @@Anna@@ with brick'] },
+  { at = 6, do = ['curios replace charm 2 @@Anna@@ with emerald 3'] },
+]
+
+[[case]]
+world = "worn"
+name = "a bonus for two kinds of slots"
+players = ["Anna"]
+ticks = 4
+read = [4]
+expect_text = ["is 0.0"]
+on_purpose = [{ watch = "command attribute @@Anna@@ minecraft:luck get", port = "The value of attribute Luck for entity @@Anna@@ is 5.0", row = "B66", why = "in the original a bonus for more kinds of slots never counts" }]
+do = [
+  'curios replace ring 0 @@Anna@@ with nether_brick',
+]
+watch = [
+  'command attribute @@Anna@@ minecraft:luck get',
+]
+
+# B22.
+[[case]]
+world = "worn"
+name = "bonuses written on an item"
+players = ["Anna"]
+ticks = 8
+read = [4, 8]
+expect_text = ["change ring1 - to diamond*1", "Armor", "is 0.0"]
+do = [
+  'curios replace ring 0 @@Anna@@ with diamond[curios:attribute_modifiers=[{type:"minecraft:armor",id:"t:a",amount:3,operation:"add_value",slot:"ring"},{type:"minecraft:luck",id:"t:l",amount:2,operation:"add_value",slot:"charm"},{type:"minecraft:luck",id:"t:m",amount:1,operation:"add_value",slot:"ring"}]]',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'command attribute @@Anna@@ minecraft:armor get',
+  'command attribute @@Anna@@ minecraft:luck get',
+]
+step = [
+  { at = 5, do = [
+    'curios replace ring 1 @@Anna@@ with diamond[curios:attribute_modifiers=[{type:"minecraft:armor",id:"t:b",amount:1,operation:"add_multiplied_base",slot:"ring"}]]',
+  ] },
+  { at = 6, do = ['curios replace ring 0 @@Anna@@ with air'] },
+]
+
+[[case]]
+world = "worn"
+name = "a bonus written wrong on an item"
+players = ["Anna"]
+ticks = 4
+read = [4]
+nothing_left = "The original refuses an item with a wrong part (B52)"
+expect_text = ["entity data: []"]
+on_purpose = [{ watch = "command data get entity @@Anna@@ Inventory", port = "@@Anna@@ has the following entity data: [{components: {\"curios:attribute_modifiers\": [{type: \"minecraft:luck\"}]}, count: 1, Slot: 0b, id: \"minecraft:diamond\"}]", row = "B52", why = "the original refuses the command" }]
+do = [
+  'op @@Anna@@',
+]
+watch = [
+  'command data get entity @@Anna@@ Inventory',
+]
+step = [
+  { at = 1, do = ['!Anna say give @s diamond[curios:attribute_modifiers=[{type:"minecraft:luck"}]]'] },
+]
+
+[[case]]
+world = "worn"
+name = "reset takes the bonuses along, and more slots come at once"
+players = ["Anna"]
+ticks = 8
+read = [8]
+expect_text = ["is 3.0"]
+on_purpose = [{ watch = "command attribute @@Anna@@ minecraft:luck get", port = "The value of attribute Luck for entity @@Anna@@ is 0.0", row = "B63", why = "in the original the luck stays" }, { watch = "command worn @@Anna@@", port = "curio 1/1 [-] [-] 1 1 []; necklace 1/1 [-] [-] 1 1 []; ring 4/2 [- - - diamond*2] [- - - -] 1111 1111 [\"curios:command=2\"]; charm 1/1 [-] [-] 1 1 []. Ticks: []", row = "B48", why = "in the original the new slots only come with a /reload" }]
+do = [
+  'curios replace ring 0 @@Anna@@ with diamond[curios:attribute_modifiers=[{type:"minecraft:luck",id:"t:l",amount:3,operation:"add_value",slot:"ring"}]]',
+]
+watch = [
+  'command attribute @@Anna@@ minecraft:luck get',
+  'command worn @@Anna@@',
+]
+step = [
+  { at = 2, do = ['curios reset @@Anna@@'] },
+  { at = 3, do = ['curios add ring @@Anna@@ 2'] },
+  { at = 5, do = ['curios replace ring 3 @@Anna@@ with diamond 2'] },
+]
+
+# B18, B6.
+[[case]]
+world = "worn"
+name = "leather goes in a slot by using it, coal doesn't"
+players = ["Anna"]
+ticks = 24
+read = [4, 8, 12, 16, 20, 24]
+expect_text = ["curio 1/1 [leather*1]", "ring 2/2 [leather*2 leather*3]"]
+do = [
+  'item replace entity @@Anna@@ weapon.mainhand with leather',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+]
+step = [
+  { at = 1, do = ['!Anna use'] },
+  { at = 5, do = ['item replace entity @@Anna@@ weapon.mainhand with leather 2'] },
+  { at = 6, do = ['!Anna use'] },
+  { at = 9, do = ['item replace entity @@Anna@@ weapon.mainhand with leather 3'] },
+  { at = 10, do = ['!Anna use'] },
+  { at = 13, do = ['item replace entity @@Anna@@ weapon.mainhand with leather 4'] },
+  { at = 14, do = ['!Anna use'] },
+  { at = 17, do = ['item replace entity @@Anna@@ weapon.mainhand with coal 5'] },
+  { at = 18, do = ['!Anna use'] },
+]
+
+# B18.
+[[case]]
+world = "worn"
+name = "leather used takes the place of what is worn"
+players = ["Anna"]
+ticks = 8
+read = [4, 8]
+expect_text = ["curio 1/1 [leather*1]", "ring 2/2 [diamond*1 diamond*2]"]
+do = [
+  'curios replace ring 0 @@Anna@@ with diamond',
+  'curios replace ring 1 @@Anna@@ with diamond 2',
+  'item replace entity @@Anna@@ weapon.offhand with leather',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+]
+step = [
+  { at = 1, do = ['!Anna use offhand'] },
+]
+
+# B5, B6, B26. Dirt fits nowhere, a stick not in the general slot, coal not in the second ring slot.
+[[case]]
+world = "worn"
+name = "clicks in the window: take, put, swap and throw"
+players = ["Anna"]
+ticks = 12
+read = [4, 8, 12]
+expect_text = ["necklace 1/1 [gold_ingot*1]", "ring 2/2 [diamond*1 diamond*1]", "charm 1/1 [emerald*2]"]
+do = [
+  'item replace entity @@Anna@@ hotbar.0 with diamond 3',
+  'item replace entity @@Anna@@ hotbar.1 with dirt 4',
+  'item replace entity @@Anna@@ hotbar.2 with emerald 2',
+  'item replace entity @@Anna@@ hotbar.3 with bone',
+  'item replace entity @@Anna@@ hotbar.4 with stick',
+  'item replace entity @@Anna@@ hotbar.5 with gold_ingot',
+  'item replace entity @@Anna@@ hotbar.6 with coal 2',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+]
+step = [
+  { at = 2, do = ['!Anna message curios:open_curios [0]'] },
+  { at = 3, do = ['!Anna click 36 0 click', '!Anna click 48 0 click', '!Anna click 38 0 click', '!Anna click 50 0 click'] },
+  { at = 4, do = ['!Anna click 37 0 click', '!Anna click 48 0 click', '!Anna click 47 0 click', '!Anna click 37 0 click'] },
+  { at = 5, do = [
+    '!Anna click 39 0 click',
+    '!Anna click 46 0 click',
+    '!Anna click 40 0 click',
+    '!Anna click 46 0 click',
+    '!Anna click 40 0 click',
+  ] },
+  { at = 6, do = ['!Anna click 48 5 swap', '!Anna click 49 6 swap', '!Anna click 47 5 swap'] },
+  { at = 7, do = ['!Anna click 48 0 throw', '!Anna click 46 1 throw', '!Anna click 48 1 click', '!Anna click 49 0 click'] },
+  { at = 9, do = ['!Anna close'] },
+]
+
+# B27.
+[[case]]
+world = "worn"
+name = "shift-clicks in the window"
+players = ["Anna"]
+ticks = 12
+read = [4, 8, 12]
+expect_text = ["change ring0 stick*1 to -", "change curio0 diamond*3 to -", "necklace 1/1 [bone*1]"]
+do = [
+  'item replace entity @@Anna@@ hotbar.0 with diamond 3',
+  'item replace entity @@Anna@@ hotbar.1 with dirt 4',
+  'item replace entity @@Anna@@ hotbar.2 with emerald 2',
+  'item replace entity @@Anna@@ hotbar.3 with bone',
+  'item replace entity @@Anna@@ hotbar.4 with stick',
+  'item replace entity @@Anna@@ hotbar.5 with gold_ingot',
+  'item replace entity @@Anna@@ hotbar.6 with coal 2',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+]
+step = [
+  { at = 2, do = ['!Anna message curios:open_curios [0]'] },
+  { at = 3, do = [
+    '!Anna click 36 0 shift',
+    '!Anna click 37 0 shift',
+    '!Anna click 38 0 shift',
+    '!Anna click 39 0 shift',
+    '!Anna click 40 0 shift',
+    '!Anna click 41 0 shift',
+    '!Anna click 42 0 shift',
+  ] },
+  { at = 5, do = ['!Anna click 48 0 shift', '!Anna click 46 0 shift'] },
+  { at = 7, do = ['!Anna close'] },
+]
+
+# B26.
+[[case]]
+world = "worn"
+name = "gathering and dragging in the window"
+players = ["Anna"]
+ticks = 12
+read = [4, 8, 12]
+expect_text = ["ring 2/2 [diamond*6 diamond*6]"]
+do = [
+  'curios replace ring 0 @@Anna@@ with diamond 3',
+  'curios replace ring 1 @@Anna@@ with diamond 4',
+  'item replace entity @@Anna@@ hotbar.0 with diamond 5',
+  'item replace entity @@Anna@@ hotbar.1 with emerald 6',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+]
+step = [
+  { at = 2, do = ['!Anna message curios:open_curios [0]'] },
+  { at = 3, do = ['!Anna click 36 0 click', '!Anna click 36 0 gather', '!Anna click 36 0 click'] },
+  { at = 4, do = [
+    '!Anna click 36 0 click',
+    '!Anna click -999 0 drag',
+    '!Anna click 48 1 drag',
+    '!Anna click 49 1 drag',
+    '!Anna click -999 2 drag',
+    '!Anna click 36 0 click',
+  ] },
+  { at = 7, do = ['!Anna close'] },
+]
+
+# B6.
+[[case]]
+world = "worn"
+name = "a curse of binding and a foot that stays"
+players = ["Anna"]
+ticks = 16
+read = [4, 8, 12, 16]
+expect_text = ["ring 2/2 [diamond*1 rabbit_foot*1]"]
+do = [
+  'curios replace ring 0 @@Anna@@ with diamond[enchantments={"minecraft:binding_curse":1}]',
+  'curios replace ring 1 @@Anna@@ with rabbit_foot',
+  'item replace entity @@Anna@@ hotbar.1 with diamond 2',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+]
+step = [
+  { at = 2, do = ['!Anna message curios:open_curios [0]'] },
+  { at = 3, do = [
+    '!Anna click 48 0 click',
+    '!Anna click 48 0 shift',
+    '!Anna click 48 0 throw',
+    '!Anna click 48 0 swap',
+    '!Anna click 49 0 click',
+    '!Anna click 49 0 shift',
+    '!Anna click 49 0 throw',
+    '!Anna click 49 0 swap',
+  ] },
+  { at = 4, do = ['!Anna click 37 0 click', '!Anna click 48 0 click', '!Anna click 49 0 click', '!Anna click 37 0 click'] },
+  { at = 6, do = ['!Anna close'] },
+]
+
+# B6.
+[[case]]
+world = "worn"
+name = "a curse of binding in creative"
+players = ["Anna"]
+ticks = 12
+read = [4, 8, 12]
+mode = "creative"
+not_survival = "Only there the curse lets go"
+expect_text = ["change ring0 diamond*1 to -"]
+do = [
+  'curios replace ring 0 @@Anna@@ with diamond[enchantments={"minecraft:binding_curse":1}]',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+]
+step = [
+  { at = 2, do = ['!Anna message curios:open_curios [0]'] },
+  { at = 3, do = ['!Anna click 48 0 shift'] },
+  { at = 6, do = ['!Anna close'] },
+]
+
+# B26.
+[[case]]
+world = "worn"
+name = "crafting in the window"
+players = ["Anna"]
+ticks = 12
+read = [4, 8, 12]
+expect_text = ["minecraft:oak_log\": 1", "minecraft:oak_planks\": 8"]
+do = [
+  'item replace entity @@Anna@@ hotbar.0 with oak_log 3',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+]
+step = [
+  { at = 2, do = ['!Anna message curios:open_curios [0]'] },
+  { at = 3, do = [
+    '!Anna click 36 0 click',
+    '!Anna click 1 1 click',
+    '!Anna click 1 1 click',
+    '!Anna click 36 0 click',
+    '!Anna click 0 0 shift',
+  ] },
+  { at = 5, do = ['!Anna close'] },
+]
+
+[[case]]
+world = "worn"
+name = "what is left in the crafting squares"
+players = ["Anna"]
+ticks = 12
+read = [4, 8, 12]
+nothing_left = "The original loses what is in the squares (B43)"
+expect_text = ["minecraft:dirt\": 4"]
+on_purpose = [{ watch = "items all", port = { "minecraft:oak_log" = 3, "minecraft:dirt" = 4 }, row = "B43", why = "the original loses it" }]
+do = [
+  'item replace entity @@Anna@@ hotbar.0 with oak_log 3',
+  'item replace entity @@Anna@@ hotbar.1 with dirt 4',
+]
+watch = [
+  'items all',
+]
+step = [
+  { at = 2, do = ['!Anna message curios:open_curios [0]'] },
+  { at = 5, do = ['!Anna click 36 0 click', '!Anna click 1 0 click'] },
+  { at = 7, do = ['!Anna close'] },
+]
+
+# B28.
+[[case]]
+world = "worn"
+name = "what is held goes along to the window and back"
+players = ["Anna"]
+ticks = 16
+read = [4, 8, 12, 16]
+stop_loses = { items = { "minecraft:diamond" = 3, "minecraft:emerald" = 2 }, why = "By chance Java loses what is held when the server stops, or it lands on the ground" }
+expect_text = ["ring 2/2 [diamond*3 -]"]
+do = [
+  'item replace entity @@Anna@@ hotbar.0 with diamond 3',
+  'item replace entity @@Anna@@ hotbar.1 with emerald 2',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'items all',
+]
+step = [
+  { at = 2, do = ['!Anna click 36 0 click', '!Anna message curios:open_curios [0]'] },
+  { at = 4, do = ['!Anna click 48 0 click', '!Anna click 37 0 click', '!Anna message curios:open_vanilla [0]'] },
+  { at = 9, do = ['!Anna close'] },
+]
+
+# B28.
+[[case]]
+world = "worn"
+name = "the window closed with something held"
+players = ["Anna"]
+ticks = 12
+read = [4, 8, 12]
+expect_text = ["minecraft:diamond\": 3", "ring 2/2 [- -]"]
+do = [
+  'item replace entity @@Anna@@ hotbar.0 with diamond 3',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+]
+step = [
+  { at = 2, do = ['!Anna message curios:open_curios [0]'] },
+  { at = 3, do = ['!Anna click 36 0 click'] },
+  { at = 5, do = ['!Anna close'] },
+]
+
+# B30, B36.
+[[case]]
+world = "worn"
+name = "cosmetics and a closed eye"
+players = ["Anna"]
+ticks = 16
+read = [4, 8, 12, 16]
+expect_text = ["ring 2/2 [- diamond*1] [diamond*2 -]", "10 11"]
+do = [
+  'item replace entity @@Anna@@ hotbar.0 with diamond 3',
+  'curios replace ring 1 @@Anna@@ with diamond',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+]
+step = [
+  { at = 2, do = ['!Anna message curios:open_curios [0]'] },
+  { at = 3, do = ['!Anna message curios:toggle_render ["ring", 1]'] },
+  { at = 4, do = ['!Anna message curios:toggle_cosmetics [1]'] },
+  { at = 6, do = ['!Anna click 36 1 click', '!Anna click 48 0 click'] },
+  { at = 8, do = ['!Anna message curios:toggle_render ["ring", 1]'] },
+  { at = 9, do = ['!Anna message curios:toggle_render ["ring", 1]', '!Anna close'] },
+]
+
+# B29.
+[[case]]
+world = "worn"
+name = "creative empties everything"
+players = ["Anna"]
+ticks = 12
+read = [4, 8, 12]
+mode = "creative"
+not_survival = "Only creative has the cross that does it"
+expect_text = ["off charm0 emerald*1 to -", "charm 1/1 [-]"]
+do = [
+  'curios replace ring 0 @@Anna@@ with diamond 2',
+  'curios replace charm 0 @@Anna@@ with emerald[enchantments={"minecraft:binding_curse":1}]',
+  'item replace entity @@Anna@@ hotbar.0 with dirt',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+]
+step = [
+  { at = 2, do = ['!Anna message curios:destroy []'] },
+]
+
+# B29. The original doesn't ask what kind of player it is.
+[[case]]
+world = "worn"
+name = "the cross of creative, asked for in survival"
+players = ["Anna"]
+ticks = 8
+read = [4, 8]
+expect_text = ["change ring0 diamond*2 to -"]
+do = [
+  'curios replace ring 0 @@Anna@@ with diamond 2',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+]
+step = [
+  { at = 2, do = ['!Anna message curios:destroy []'] },
+]
+
+# B8, B16.
+[[case]]
+world = "worn"
+name = "dying drops what is worn, but for what stays and what vanishes"
+players = ["Anna"]
+ticks = 16
+read = [4, 8, 12, 16]
+expect_text = ["drops [bone*2, emerald*4]", "rules false", "ring 2/2 [leather*2 -]"]
+do = [
+  'op @@Anna@@',
+  '!Anna say function look:home',
+  'curios replace curio 0 @@Anna@@ with bone 2',
+  'curios replace necklace 0 @@Anna@@ with gold_ingot[enchantments={"minecraft:vanishing_curse":1}]',
+  'curios replace ring 0 @@Anna@@ with leather 2',
+  'curios replace ring 1 @@Anna@@ with paper 3',
+  'curios replace charm 0 @@Anna@@ with emerald 4',
+  'item replace entity @@Anna@@ hotbar.0 with dirt 5',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'items all',
+]
+step = [
+  { at = 2, do = ['kill @@Anna@@'] },
+  { at = 6, do = ['!Anna respawn'] },
+]
+
+# B16. Mods hear that a player did it.
+[[case]]
+world = "worn"
+name = "dying by another player"
+players = ["Anna", "Bob"]
+ticks = 16
+read = [4, 8, 12, 16]
+where = { Bob = ["~4", "~", "~4"] }
+expect_text = ["rules true", "drops [bone*2, diamond*2]"]
+do = [
+  'op @@Anna@@',
+  '!Anna say function look:home',
+  'curios replace curio 0 @@Anna@@ with bone 2',
+  'curios replace ring 0 @@Anna@@ with diamond 2',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'items all',
+]
+step = [
+  { at = 1, do = ['deop @@Anna@@', 'op @@Bob@@'] },
+  { at = 5, do = ['!Bob say damage @p[distance=5..6] 1000 minecraft:player_attack by @s'] },
+  { at = 8, do = ['!Anna respawn'] },
+]
+
+# B8, B16.
+[[case]]
+world = "worn"
+name = "dying where the inventory stays"
+players = ["Anna"]
+ticks = 16
+read = [4, 8, 12, 16]
+alone = true
+expect_text = ["drops []", "on charm0 - to emerald*1", "ring 2/2 [diamond*2 -]", "is 4.0"]
+do = [
+  'gamerule keep_inventory true',
+  'op @@Anna@@',
+  '!Anna say function look:home',
+  'curios replace ring 0 @@Anna@@ with diamond 2',
+  'curios replace charm 0 @@Anna@@ with emerald[enchantments={"minecraft:vanishing_curse":1}]',
+  'item replace entity @@Anna@@ hotbar.0 with dirt 5',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+  'command attribute @@Anna@@ minecraft:armor get',
+]
+step = [
+  { at = 2, do = ['kill @@Anna@@'] },
+  { at = 6, do = ['!Anna respawn'] },
+  { at = 14, do = ['gamerule keep_inventory false'] },
+]
+
+# B8, B40.
+[[case]]
+world = "worn"
+name = "to the Nether and back"
+players = ["Anna"]
+ticks = 16
+read = [4, 8, 12, 16]
+mode = "creative"
+not_survival = "Nobody should fall there"
+not_with = { reopen = "What lies in a slot that another thing gives goes to the bag at each return in the original (B61), and three situations of their own play that" }
+expect_text = ["minecraft:the_nether", "charm 3/1 [- emerald*2 -]", "is 4.0", "is 3.0"]
+do = [
+  'curios replace ring 0 @@Anna@@ with quartz',
+  'curios replace ring 1 @@Anna@@ with leather',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+  'command attribute @@Anna@@ minecraft:armor get',
+  'command attribute @@Anna@@ minecraft:luck get',
+]
+step = [
+  { at = 2, do = ['curios replace charm 1 @@Anna@@ with emerald 2'] },
+  { at = 5, do = ['execute in minecraft:the_nether run tp @@Anna@@ @@x+0@@ 200 @@z+0@@'] },
+  { at = 9, do = ['execute in minecraft:overworld run tp @@Anna@@ @@x+0@@ @@y+0@@ @@z+0@@'] },
+]
+
+# B7, B40.
+[[case]]
+world = "worn"
+name = "leaving and coming back"
+players = ["Anna"]
+ticks = 16
+read = [4, 8, 12, 16]
+expect_text = ["curio 1/1 [bone*1]", "ring 2/2 [diamond*2 -]", "is 4.0"]
+do = [
+  'curios replace curio 0 @@Anna@@ with bone',
+  'curios replace ring 0 @@Anna@@ with diamond 2',
+  'curios replace charm 0 @@Anna@@ with emerald',
+  'item replace entity @@Anna@@ hotbar.0 with dirt 5',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+  'command attribute @@Anna@@ minecraft:armor get',
+]
+step = [
+  { at = 4, do = ['save-all flush'] },  # with regions, Horizon reads an older file when somebody is back before the leaving is saved
+  { at = 5, do = ['!Anna leave'] },
+  { at = 7, do = ['!wait 1', '!Anna join'] },  # with regions the leaving takes a moment longer, and the game would send the older one away
+]
+
+[[case]]
+world = "worn"
+name = "coming back with a thing in a slot that another thing gives"
+players = ["Anna"]
+ticks = 16
+read = [16]
+not_with = { reopen = "There everybody leaves and comes back once more" }
+expect_text = ["count: 2, Slot: 0b"]
+on_purpose = [{ watch = "command data get entity @@Anna@@ Inventory", port = "@@Anna@@ has the following entity data: [{count: 1, Slot: -1b, id: \"minecraft:quartz\"}, {count: 2, Slot: -1b, id: \"minecraft:emerald\"}]", row = "B61", why = "in the original it goes to the bag each time" }]
+do = [
+  'curios replace ring 0 @@Anna@@ with quartz',
+]
+watch = [
+  'command data get entity @@Anna@@ Inventory',
+]
+step = [
+  { at = 2, do = ['curios replace charm 2 @@Anna@@ with emerald 2'] },
+  { at = 4, do = ['save-all flush'] },  # with regions, Horizon reads an older file when somebody is back before the leaving is saved
+  { at = 5, do = ['!Anna leave'] },
+  { at = 7, do = ['!wait 1', '!Anna join'] },  # with regions the leaving takes a moment longer, and the game would send the older one away
+]
+
+[[case]]
+world = "worn"
+name = "coming back with a thing in a slot that a command gave"
+players = ["Anna"]
+ticks = 16
+read = [16]
+not_with = { reopen = "There everybody leaves and comes back once more" }
+expect_text = ["count: 3, Slot: 0b"]
+on_purpose = [{ watch = "command data get entity @@Anna@@ Inventory", port = "@@Anna@@ has the following entity data: [{count: 3, Slot: -1b, id: \"minecraft:diamond\"}]", row = "B61", why = "in the original it goes to the bag each time" }]
+do = [
+  'curios add ring @@Anna@@ 1',
+]
+watch = [
+  'command data get entity @@Anna@@ Inventory',
+]
+step = [
+  { at = 2, do = ['curios replace ring 2 @@Anna@@ with diamond 3'] },
+  { at = 4, do = ['save-all flush'] },  # with regions, Horizon reads an older file when somebody is back before the leaving is saved
+  { at = 5, do = ['!Anna leave'] },
+  { at = 7, do = ['!wait 1', '!Anna join'] },  # with regions the leaving takes a moment longer, and the game would send the older one away
+]
+
+[[case]]
+world = "worn"
+name = "coming back with a thing that has its slots written on it"
+players = ["Anna"]
+ticks = 16
+read = [16]
+nothing_left = "The original can't save it (B44)"
+expect_text = ["entity data: []"]
+on_purpose = [{ watch = "command data get entity @@Anna@@ Inventory", port = "@@Anna@@ has the following entity data: [{components: {\"curios:attribute_modifiers\": [{amount: 2, id: \"t:c\", slot: \"ring\", type: \"curios:charm\", operation: \"add_value\"}]}, count: 1, Slot: -1b, id: \"minecraft:diamond\"}]", row = "B44", why = "the original can't save it" }]
+do = [
+  'curios replace ring 0 @@Anna@@ with diamond[curios:attribute_modifiers=[{type:"curios:charm",id:"t:c",amount:2,operation:"add_value",slot:"ring"}]]',
+]
+watch = [
+  'command data get entity @@Anna@@ Inventory',
+]
+step = [
+  { at = 4, do = ['save-all flush'] },  # with regions, Horizon reads an older file when somebody is back before the leaving is saved
+  { at = 5, do = ['!Anna leave'] },
+  { at = 7, do = ['!wait 1', '!Anna join'] },  # with regions the leaving takes a moment longer, and the game would send the older one away
+]
+
+[[case]]
+world = "worn"
+name = "dying with a thing that has its slots written on it"
+players = ["Anna"]
+ticks = 16
+read = [4, 8, 12, 16]
+alone = true
+expect_text = ["minecraft:dirt\": 2"]
+on_purpose = [{ watch = "items all", port = { "minecraft:dirt" = 2, "minecraft:diamond" = 1, "minecraft:diamond with {\"curios:attribute_modifiers\": ({\"amount\": 2, \"id\": \"t:c\", \"operation\": \"add_value\", \"slot\": \"ring\", \"type\": \"curios:charm\"})}" = 1 }, row = "B56", why = "in the original its wearer can't come back" }]
+do = [
+  'op @@Anna@@',
+  '!Anna say function look:home',
+  'curios replace ring 0 @@Anna@@ with diamond[curios:attribute_modifiers=[{type:"curios:charm",id:"t:c",amount:2,operation:"add_value",slot:"ring"}]]',
+  'item replace entity @@Anna@@ hotbar.0 with dirt 2',
+]
+watch = [
+  'items all',
+]
+step = [
+  { at = 3, do = ['kill @@Anna@@'] },
+  { at = 7, do = ['!Anna respawn'] },
+]
+
+# B17.
+[[case]]
+world = "worn"
+name = "an orb mends what is worn"
+players = ["Anna"]
+ticks = 32
+read = [4, 8, 12, 16, 20, 24, 28, 32]
+expect_text = ["minecraft:mending", "entity data: 18"]
+do = [
+  'curios replace ring 0 @@Anna@@ with iron_sword[damage=5,enchantments={"minecraft:mending":1}]',
+]
+watch = [
+  'command data get entity @@Anna@@ Inventory',
+  'command data get entity @@Anna@@ XpTotal',
+]
+step = [
+  { at = 1, do = ['summon experience_orb ~ ~ ~ {Value:20,Count:1}'] },
+]
+
+[[case]]
+world = "worn"
+name = "ten balls in one orb mend what is worn"
+players = ["Anna"]
+ticks = 60
+read = [60]
+expect_text = ["minecraft:damage\\\": 80"]
+on_purpose = [{ watch = "command data get entity @@Anna@@ Inventory", port = "@@Anna@@ has the following entity data: [{components: {\"minecraft:enchantments\": {\"minecraft:mending\": 1}}, count: 1, Slot: -1b, id: \"minecraft:iron_sword\"}]", row = "B64", why = "in the original one ball mends and the others are gone" }, { watch = "command data get entity @@Anna@@ XpTotal", port = "@@Anna@@ has the following entity data: 50", row = "B64", why = "in the original one ball mends and the others are gone" }]
+do = [
+  'curios replace ring 0 @@Anna@@ with iron_sword[damage=100,enchantments={"minecraft:mending":1}]',
+]
+watch = [
+  'command data get entity @@Anna@@ Inventory',
+  'command data get entity @@Anna@@ XpTotal',
+]
+step = [
+  { at = 1, do = ['summon experience_orb ~ ~ ~ {Value:10,Count:10}'] },
+]
+
+# B20. It gets angry.
+[[case]]
+world = "worn"
+name = "an enderman that is looked at"
+players = ["Anna"]
+ticks = 12
+read = [4, 8, 12]
+nothing_left = "The enderman is angry"
+expect_text = ["Test failed"]
+do = [
+  'fill ~-3 ~5 ~-2 ~3 ~5 ~10 stone',
+  'fill ~-3 ~ ~11 ~3 ~4 ~11 stone',
+  'curios replace ring 0 @@Anna@@ with diamond',
+  'summon enderman ~ ~ ~6 {Tags:["m@@x+0@@"],Rotation:[180f,0f],attributes:[{id:"minecraft:movement_speed",base:0.0d}]}',
+]
+watch = [
+  'command execute if entity @e[tag=m@@x+0@@,nbt={anger_end_time:-1L}]',
+]
+step = [
+  { at = 1, do = ['!Anna look 0 -9'] },
+]
+
+# B20.
+[[case]]
+world = "worn"
+name = "an enderman that is looked at by somebody with a mask"
+players = ["Anna"]
+ticks = 12
+read = [4, 8, 12]
+expect_text = ["Test passed. Count: 1"]
+do = [
+  'fill ~-3 ~5 ~-2 ~3 ~5 ~10 stone',
+  'fill ~-3 ~ ~11 ~3 ~4 ~11 stone',
+  'curios replace ring 0 @@Anna@@ with copper_ingot',
+  'summon enderman ~ ~ ~6 {Tags:["m@@x+0@@"],Rotation:[180f,0f],attributes:[{id:"minecraft:movement_speed",base:0.0d}]}',
+]
+watch = [
+  'command execute if entity @e[tag=m@@x+0@@,nbt={anger_end_time:-1L}]',
+]
+step = [
+  { at = 1, do = ['!Anna look 0 -9'] },
+]
+
+[[case]]
+world = "worn"
+name = "three endermen that are looked at by somebody with a mask"
+players = ["Anna"]
+ticks = 12
+read = [12]
+not_with = { parallel = "How many the original forgets depends on which of them ask in the same tick. That is chance when the clock runs on, also in Java", regions = "How many the original forgets depends on which of them ask in the same tick. That is chance when the clock runs on, also in Java" }
+expect_text = ["Test passed. Count: 2"]
+on_purpose = [{ watch = "command execute if entity @e[tag=m@@x+0@@,nbt={anger_end_time:-1L}]", port = "Test passed. Count: 3", row = "B67", why = "in the original only the first enderman of each tick minds the mask" }]
+do = [
+  'fill ~-3 ~5 ~-2 ~3 ~5 ~10 stone',
+  'fill ~-3 ~ ~11 ~3 ~4 ~11 stone',
+  'curios replace ring 0 @@Anna@@ with copper_ingot',
+  'summon enderman ~ ~ ~6 {Tags:["m@@x+0@@"],Rotation:[180f,0f],attributes:[{id:"minecraft:movement_speed",base:0.0d}]}',
+  'summon enderman ~ ~ ~6 {Tags:["m@@x+0@@"],Rotation:[180f,0f],attributes:[{id:"minecraft:movement_speed",base:0.0d}]}',
+  'summon enderman ~ ~ ~6 {Tags:["m@@x+0@@"],Rotation:[180f,0f],attributes:[{id:"minecraft:movement_speed",base:0.0d}]}',
+]
+watch = [
+  'command execute if entity @e[tag=m@@x+0@@,nbt={anger_end_time:-1L}]',
+]
+step = [
+  { at = 1, do = ['!Anna look 0 -9'] },
+]
+
+# B20. Whether it hits is read at the end: when it does is chance.
+[[case]]
+world = "worn"
+name = "a piglin near somebody who wears a diamond"
+players = ["Anna"]
+ticks = 48
+read = [48]
+nothing_left = "The piglin hit"
+expect_text = ["Test failed"]
+do = [
+  'gamerule natural_health_regeneration false',
+  'fill ~-3 ~5 ~-2 ~3 ~5 ~10 stone',
+  'fill ~-3 ~ ~11 ~3 ~4 ~11 stone',
+  'curios replace ring 0 @@Anna@@ with diamond',
+]
+watch = [
+  'command execute if entity @a[name=@@Anna@@,nbt={Health:20.0f}]',
+]
+step = [
+  { at = 2, do = [
+    'summon piglin ~-1 ~ ~3 {IsImmuneToZombification:1b,Rotation:[180f,0f]}',
+    'summon piglin ~0 ~ ~3 {IsImmuneToZombification:1b,Rotation:[180f,0f]}',
+    'summon piglin ~1 ~ ~3 {IsImmuneToZombification:1b,Rotation:[180f,0f]}',
+  ] },
+]
+
+# B20. Whether it hits is read at the end: when it does is chance.
+[[case]]
+world = "worn"
+name = "a piglin near somebody who wears a gold nugget"
+players = ["Anna"]
+ticks = 48
+read = [48]
+expect_text = ["Test passed. Count: 1"]
+do = [
+  'gamerule natural_health_regeneration false',
+  'fill ~-3 ~5 ~-2 ~3 ~5 ~10 stone',
+  'fill ~-3 ~ ~11 ~3 ~4 ~11 stone',
+  'curios replace ring 0 @@Anna@@ with gold_nugget',
+]
+watch = [
+  'command execute if entity @a[name=@@Anna@@,nbt={Health:20.0f}]',
+]
+step = [
+  { at = 2, do = [
+    'summon piglin ~-1 ~ ~3 {IsImmuneToZombification:1b,Rotation:[180f,0f]}',
+    'summon piglin ~0 ~ ~3 {IsImmuneToZombification:1b,Rotation:[180f,0f]}',
+    'summon piglin ~1 ~ ~3 {IsImmuneToZombification:1b,Rotation:[180f,0f]}',
+  ] },
+]
+
+# B20. Who gets cold gets slow, and the leather helmet keeps the cold away. How cold goes by the player's own clock, so this only asks whether it began.
+[[case]]
+world = "worn"
+name = "cold in powder snow"
+players = ["Anna", "Bob"]
+ticks = 8
+read = [8]
+alone = true
+where = { Bob = ["~4", "~", "~"] }
+never = [{ says = "score Bob_", why = "the helmet keeps the cold away" }]
+expect_text = ["Test passed", "Test failed"]
+do = [
+  'fill ~-1 ~ ~-1 ~5 ~2 ~1 powder_snow',
+  'curios replace ring 0 @@Anna@@ with diamond',
+  'curios replace ring 0 @@Bob@@ with leather_helmet',
+]
+watch = [
+  'command execute if score @@Anna@@ speed matches ..990',
+  'command execute if score @@Bob@@ speed matches ..990',
+]
+step = [
+  { at = 2, do = ['scoreboard objectives add speed dummy'] },
+  { at = 4, do = ['!wait 2'] },
+  { at = 6, do = [
+    'execute store result score @@Anna@@ speed run attribute @@Anna@@ minecraft:movement_speed get 10000',
+    'execute store result score @@Bob@@ speed run attribute @@Bob@@ minecraft:movement_speed get 10000',
+  ] },
+]
+
+# B2, B20. The one with a feather stays on top.
+[[case]]
+world = "worn"
+name = "a zombie on powder snow"
+players = ["Anna"]
+ticks = 32
+read = [32]
+expect_text = ["Test passed. Count: 1"]
+on_purpose = [{ watch = "command execute if entity @e[type=zombie,x=@@x+0@@,y=@@y+2@@,z=@@z+3@@,dx=7,dy=3,dz=3]", port = "Test failed", row = "B71", why = "in the original the one that wears it stays on top" }]
+do = [
+  'fill ~-1 ~ ~3 ~7 ~1 ~5 powder_snow',
+  'function look:mob {kind:"zombie",x:0,y:3,z:4,item:"feather",more:"equipment:{head:{id:\"minecraft:leather_helmet\"}},PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\","}',
+  'function look:mob {kind:"zombie",x:6,y:3,z:4,item:"diamond",more:"equipment:{head:{id:\"minecraft:leather_helmet\"}},PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\","}',
+]
+watch = [
+  'command execute if entity @e[type=zombie,x=@@x+0@@,y=@@y+2@@,z=@@z+3@@,dx=7,dy=3,dz=3]',
+]
+
+# B2, B7, B16.
+[[case]]
+world = "worn"
+name = "a zombie that wears something dies"
+players = ["Anna"]
+ticks = 8
+read = [4, 8]
+expect_text = ["minecraft:diamond\": 1"]
+do = [
+  'function look:mob {kind:"zombie",x:0,y:0,z:4,item:"diamond",more:"PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\","}',
+  'function look:mob {kind:"zombie",x:5,y:0,z:4,item:"leather",more:"PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0.0d}],DeathLootTable:\"minecraft:empty\","}',
+]
+watch = [
+  'items all',
+]
+step = [
+  { at = 3, do = ['kill @e[type=zombie,distance=..20]'] },
+]
+
+[[case]]
+world = "worn"
+name = "what a worn thing gives makes a mob drop more"
+players = ["Anna"]
+ticks = 12
+read = [4, 8, 12]
+expect_text = ["minecraft:bone\": 1,"]
+on_purpose = [{ watch = "items all", port = { "minecraft:bone" = 11, "minecraft:iron_ingot" = 1 }, row = "B50", why = "in the original worn Looting does nothing" }]
+do = [
+  'curios replace ring 0 @@Anna@@ with iron_ingot',
+  'summon pig ~ ~ ~4 {NoAI:1b,Tags:["pig@@x+0@@"]}',
+]
+watch = [
+  'items all',
+]
+step = [
+  { at = 2, do = ['damage @e[tag=pig@@x+0@@,limit=1] 1000 minecraft:player_attack by @@Anna@@'] },
+]
+
+[[case]]
+world = "worn"
+name = "what a worn thing gives makes a block drop more"
+players = ["Anna"]
+ticks = 32
+read = [4, 8, 12, 16, 20, 24, 28, 32]
+expect_text = ["minecraft:coal\": 1,"]
+on_purpose = [{ watch = "items all", port = { "minecraft:coal" = 11, "minecraft:diamond_pickaxe" = 1, "minecraft:diamond_pickaxe with {\"minecraft:damage\": 1}" = 1, "minecraft:iron_ingot" = 1 }, row = "B49", why = "in the original worn Fortune only gives more experience" }]
+do = [
+  'curios replace ring 0 @@Anna@@ with iron_ingot',
+  'item replace entity @@Anna@@ hotbar.0 with diamond_pickaxe',
+  'setblock ~ ~ ~3 coal_ore',
+]
+watch = [
+  'items all',
+]
+step = [
+  { at = 2, do = ['!Anna dig 0 0 3 2 12'] },
+]
+
+# B21. What is taken off again doesn't count.
+[[case]]
+world = "worn"
+name = "what is worn counts as had"
+players = ["Anna"]
+ticks = 8
+read = [4, 8]
+expect_text = ["Test passed. Count: 1", "Test failed", "Slot: -1b, id: \\\"minecraft:diamond"]
+do = [
+  'curios replace ring 0 @@Anna@@ with diamond 2',
+  'curios replace ring 1 @@Anna@@ with coal',
+]
+watch = [
+  'command execute if entity @a[name=@@Anna@@,nbt={Inventory:[{id:"minecraft:diamond"}]}]',
+  'command execute if entity @a[name=@@Anna@@,nbt={Inventory:[{id:"minecraft:coal"}]}]',
+  'command data get entity @@Anna@@ Inventory',
+]
+step = [
+  { at = 3, do = ['curios replace ring 1 @@Anna@@ with air'] },
+]
+
+# B21.
+[[case]]
+world = "worn"
+name = "what two commands make of what is worn"
+players = ["Anna"]
+ticks = 4
+read = [4]
+never = [{ says = "items entity", why = "the original doesn't count its slots as places of the player" }]
+not_with = { regions = "with regions on, Horizon's console says `No player was found` to these two commands" }
+expect_text = ["No items were found", "Found 5"]
+do = [
+  'curios replace ring 0 @@Anna@@ with diamond 2',
+  'item replace entity @@Anna@@ hotbar.0 with dirt 5',
+]
+watch = [
+  'command clear @@Anna@@ minecraft:diamond 0',
+  'command execute if items entity @@Anna@@ container.* minecraft:diamond',
+  'command clear @@Anna@@ minecraft:dirt 0',
+]
+
+# B15.
+[[case]]
+world = "worn"
+name = "advancements for what is worn"
+players = ["Anna"]
+ticks = 8
+read = [4, 8]
+never = [{ says = "t:far", why = "nobody is that high" }, { says = "t:unnamed", why = "a question that names no kind of slot never fits in the original" }]
+expect_text = ["Test passed. Count: 1", "Test failed"]
+do = [
+  'curios replace ring 0 @@Anna@@ with stick',
+]
+watch = [
+  'command execute if entity @a[name=@@Anna@@,advancements={t:any=true}]',
+  'command execute if entity @a[name=@@Anna@@,advancements={t:diamond=true}]',
+  'command execute if entity @a[name=@@Anna@@,advancements={t:charm=true}]',
+  'command execute if entity @a[name=@@Anna@@,advancements={t:second=true}]',
+  'command execute if entity @a[name=@@Anna@@,advancements={t:unnamed=true}]',
+  'command execute if entity @a[name=@@Anna@@,advancements={t:far=true}]',
+  'command execute if entity @a[name=@@Anna@@,advancements={t:near=true}]',
+]
+step = [
+  { at = 2, do = ['curios replace ring 1 @@Anna@@ with diamond'] },
+  { at = 4, do = ['curios replace charm 0 @@Anna@@ with emerald'] },
+]
+
+# B12.
+[[case]]
+world = "worn"
+name = "a compass whose lodestone is gone"
+players = ["Anna"]
+ticks = 8
+read = [4, 8]
+expect_text = ["minecraft:lodestone_tracker\\\": {}"]
+do = [
+  'curios replace ring 0 @@Anna@@ with compass[lodestone_tracker={target:{pos:[I;@@x+3@@,-50,@@z+0@@],dimension:"minecraft:overworld"}}]',
+]
+watch = [
+  'command data get entity @@Anna@@ Inventory',
+]
+
+# B13. Bonuses for the hand and for armour don't count in a slot.
+[[case]]
+world = "worn"
+name = "a sword and boots, which only count in the hand and on the feet"
+players = ["Anna"]
+ticks = 8
+read = [4, 8]
+expect_text = ["ring 2/2 [iron_sword*1 leather_boots*1]", "Armor", "is 0.0", "is 1.0"]
+do = [
+  'curios replace ring 0 @@Anna@@ with iron_sword',
+  'curios replace ring 1 @@Anna@@ with leather_boots',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+  'command attribute @@Anna@@ minecraft:armor get',
+  'command attribute @@Anna@@ minecraft:attack_damage get',
+]
+
+# B4, B27, B31, B35. Four slots on a page, and a slot of the setting.
+[[case]]
+world = "pages"
+name = "slots by the setting, and pages"
+players = ["Anna"]
+ticks = 16
+read = [4, 8, 12, 16]
+expect_text = ["belt 1/1", "charm 3/3 [- emerald*6 -]"]
+do = [
+  'item replace entity @@Anna@@ hotbar.0 with emerald 2',
+  'item replace entity @@Anna@@ hotbar.1 with diamond 3',
+  'item replace entity @@Anna@@ hotbar.2 with gold_ingot',
+  'item replace entity @@Anna@@ hotbar.3 with emerald 4',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+]
+step = [
+  { at = 2, do = ['!Anna message curios:open_curios [0]'] },
+  { at = 5, do = ['!Anna message curios:client_page [1, true]'] },
+  { at = 6, do = ['!Anna click 36 0 click', '!Anna click 48 0 click', '!Anna click 39 0 shift'] },
+  { at = 9, do = ['!Anna message curios:client_page [1, false]'] },
+  { at = 10, do = ['!Anna click 37 0 click', '!Anna click 49 0 click', '!Anna click 38 0 shift'] },
+  { at = 13, do = ['!Anna close'] },
+]
+
+# B1, B16, B35. The belt of the setting always drops.
+[[case]]
+world = "pages"
+name = "dying with the setting that keeps everything"
+players = ["Anna"]
+ticks = 12
+read = [4, 8, 12]
+expect_text = ["ring 2/2 [diamond*2 -]", "charm 3/3 [- - emerald*1]", "drops [bone*2]"]
+do = [
+  'op @@Anna@@',
+  '!Anna say function look:home',
+  'curios replace belt 0 @@Anna@@ with bone 2',
+  'curios replace ring 0 @@Anna@@ with diamond 2',
+  'curios replace charm 2 @@Anna@@ with emerald',
+  'item replace entity @@Anna@@ hotbar.0 with dirt 5',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'items all',
+]
+step = [
+  { at = 2, do = ['kill @@Anna@@'] },
+  { at = 6, do = ['!Anna respawn'] },
+]
+
+# B3, B16, B35. The necklace has a rule of its own, and three data packs say something about the slots.
+[[case]]
+world = "keeps"
+name = "dying with the setting that keeps nothing"
+players = ["Anna"]
+ticks = 12
+read = [4, 8, 12]
+expect_text = ["drops [diamond*2, emerald*1]", "necklace 1/1 [gold_ingot*1]"]
+do = [
+  'gamerule keep_inventory true',
+  'op @@Anna@@',
+  '!Anna say function look:home',
+  'curios replace ring 0 @@Anna@@ with diamond 2',
+  'curios replace necklace 0 @@Anna@@ with gold_ingot',
+  'curios replace charm 2 @@Anna@@ with emerald',
+  'item replace entity @@Anna@@ hotbar.0 with dirt 5',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'items all',
+]
+step = [
+  { at = 2, do = ['kill @@Anna@@'] },
+  { at = 6, do = ['!Anna respawn'] },
+]
+
+# B1, B16.
+[[case]]
+world = "keeps"
+name = "a slot whose things are gone at death"
+players = ["Anna"]
+ticks = 12
+read = [4, 8, 12]
+expect_text = ["drops [emerald*1]", "belt 1/1 [-]"]
+do = [
+  'op @@Anna@@',
+  '!Anna say function look:home',
+  'curios replace belt 0 @@Anna@@ with diamond 2',
+  'curios replace body 0 @@Anna@@ with emerald',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'items all',
+]
+step = [
+  { at = 2, do = ['kill @@Anna@@'] },
+  { at = 6, do = ['!Anna respawn'] },
+]
+
+# B40.
+[[case]]
+world = "keeps"
+name = "a reload that changes nothing"
+players = ["Anna"]
+ticks = 12
+read = [4, 8, 12]
+alone = true
+expect_text = ["charm 4/4 [- emerald*2 - -]"]
+do = [
+  'curios replace ring 0 @@Anna@@ with diamond 2',
+  'curios replace charm 1 @@Anna@@ with emerald 2',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+]
+step = [
+  { at = 5, do = ['!reload'] },
+]
+
+[[case]]
+world = "keeps"
+name = "a reload with a thing in a slot that another thing gives"
+players = ["Anna"]
+ticks = 12
+read = [12]
+alone = true
+expect_text = ["count: 2, Slot: 0b"]
+on_purpose = [{ watch = "command data get entity @@Anna@@ Inventory", port = "@@Anna@@ has the following entity data: [{count: 1, Slot: -1b, id: \"minecraft:quartz\"}, {count: 2, Slot: -1b, id: \"minecraft:emerald\"}]", row = "B61", why = "in the original it goes to the bag" }]
+do = [
+  'curios replace ring 0 @@Anna@@ with quartz',
+]
+watch = [
+  'command data get entity @@Anna@@ Inventory',
+]
+step = [
+  { at = 2, do = ['curios replace charm 4 @@Anna@@ with emerald 2'] },
+  { at = 5, do = ['!reload'] },
+]
+
+[[case]]
+world = "keeps"
+name = "fewer slots after a reload"
+players = ["Anna"]
+ticks = 12
+read = [4, 8, 12]
+alone = true
+expect_text = ["is 3.0", "ring 2/2 [coal*2 -]"]
+on_purpose = [{ watch = "command attribute @@Anna@@ minecraft:luck get", port = "The value of attribute Luck for entity @@Anna@@ is 0.0", row = "B70", why = "in the original the luck stays until its wearer leaves" }]
+do = [
+  'curios replace ring 1 @@Anna@@ with diamond[curios:attribute_modifiers=[{type:"minecraft:luck",id:"t:l",amount:3,operation:"add_value",slot:"ring"}]]',
+  'curios replace ring 0 @@Anna@@ with coal 2',
+]
+watch = [
+  'command worn @@Anna@@',
+  'command attribute @@Anna@@ minecraft:luck get',
+]
+step = [
+  { at = 5, do = ['!files fewer', '!reload'] },
+  { at = 9, do = ['!files again', '!reload'] },
+]
+
+# B9.
+[[case]]
+world = "keeps"
+name = "a kind of slot that is gone after a reload"
+players = ["Anna"]
+ticks = 12
+read = [4, 8, 12]
+alone = true
+expect_text = ["belt 1/1 [-]", "minecraft:diamond\": 2"]
+do = [
+  'curios replace belt 0 @@Anna@@ with diamond 2',
+  'curios replace body 0 @@Anna@@ with emerald',
+]
+watch = [
+  'heard Anna',
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+]
+step = [
+  { at = 5, do = ['!files gone', '!reload'] },
+  { at = 9, do = ['!files again', '!reload'] },
+]
+
+# B9, B51.
+[[case]]
+world = "keeps"
+name = "a slot file that can't be read after a reload"
+players = ["Anna"]
+ticks = 12
+read = [4, 8, 12]
+alone = true
+expect_text = ["body 1/1 [emerald*1]", "belt 1/1 [diamond*2]"]
+do = [
+  'curios replace belt 0 @@Anna@@ with diamond 2',
+  'curios replace body 0 @@Anna@@ with emerald',
+]
+watch = [
+  'command worn @@Anna@@',
+  'player Anna',
+  'items all',
+]
+step = [
+  { at = 5, do = ['!files broken', '!reload'] },
+  { at = 9, do = ['!files again', '!reload'] },
+]
+
+# B1. One slot for each kind of condition, and some that can't be read.
+[[case]]
+world = "conditions"
+name = "slot files that only count under a condition"
+players = ["Anna"]
+ticks = 4
+read = [4]
+expect_text = ["charm 1/1", "always 2/2", "mod 2/2", "never 1/1", "nomod 1/1", "unknown 1/1", "nolist 1/1", "ring 2/2 [diamond*1 -]"]
+do = [
+  'curios replace ring 0 @@Anna@@ with diamond',
+]
+watch = [
+  'command worn @@Anna@@',
+]
+
+# B22.
+[[case]]
+world = "worn"
+name = "a bonus on an item for an attribute that another mod adds"
+players = ["Anna"]
+ticks = 4
+read = [4]
+expect_text = ["is 3.0", "curio 1/1 [-]", "ring 2/2 [diamond*1 -]"]
+do = [
+  'curios replace ring 0 @@Anna@@ with diamond[curios:attribute_modifiers=[{type:"testcurios:thing",id:"t:a",amount:3,operation:"add_value",slot:"ring"}]]',
+]
+watch = [
+  'command attribute @@Anna@@ testcurios:thing get',
+  'command worn @@Anna@@',
+]
+
+# B10. Three go to the other diamonds, and two fall at the feet, for anyone, after two seconds.
+[[case]]
+world = "worn"
+name = "slots go while the bag is full"
+players = ["Anna"]
+ticks = 8
+read = [4, 8]
+not_with = { parallel = "It is about the very tick in which the item falls, and here the clock runs on", regions = "It is about the very tick in which the item falls, and with regions the clock runs on", reopen = "What lies in a slot that a command gave goes to the bag at each return in the original (B61), and three situations of their own play that" }
+expect_text = ["36s", "no elements matching Owner", "{count: 2, id: \\\"minecraft:diamond\\\"}"]
+do = [
+  'curios add ring @@Anna@@ 1',
+  'gamemode survival @@Anna@@',
+  'item replace entity @@Anna@@ container.0 with stone 64',
+  'item replace entity @@Anna@@ container.1 with stone 64',
+  'item replace entity @@Anna@@ container.2 with stone 64',
+  'item replace entity @@Anna@@ container.3 with stone 64',
+  'item replace entity @@Anna@@ container.4 with stone 64',
+  'item replace entity @@Anna@@ container.5 with stone 64',
+  'item replace entity @@Anna@@ container.6 with stone 64',
+  'item replace entity @@Anna@@ container.7 with stone 64',
+  'item replace entity @@Anna@@ container.8 with stone 64',
+  'item replace entity @@Anna@@ container.9 with stone 64',
+  'item replace entity @@Anna@@ container.10 with stone 64',
+  'item replace entity @@Anna@@ container.11 with stone 64',
+  'item replace entity @@Anna@@ container.12 with stone 64',
+  'item replace entity @@Anna@@ container.13 with stone 64',
+  'item replace entity @@Anna@@ container.14 with stone 64',
+  'item replace entity @@Anna@@ container.15 with stone 64',
+  'item replace entity @@Anna@@ container.16 with stone 64',
+  'item replace entity @@Anna@@ container.17 with stone 64',
+  'item replace entity @@Anna@@ container.18 with stone 64',
+  'item replace entity @@Anna@@ container.19 with stone 64',
+  'item replace entity @@Anna@@ container.20 with diamond 61',
+  'item replace entity @@Anna@@ container.21 with stone 64',
+  'item replace entity @@Anna@@ container.22 with stone 64',
+  'item replace entity @@Anna@@ container.23 with stone 64',
+  'item replace entity @@Anna@@ container.24 with stone 64',
+  'item replace entity @@Anna@@ container.25 with stone 64',
+  'item replace entity @@Anna@@ container.26 with stone 64',
+  'item replace entity @@Anna@@ container.27 with stone 64',
+  'item replace entity @@Anna@@ container.28 with stone 64',
+  'item replace entity @@Anna@@ container.29 with stone 64',
+  'item replace entity @@Anna@@ container.30 with stone 64',
+  'item replace entity @@Anna@@ container.31 with stone 64',
+  'item replace entity @@Anna@@ container.32 with stone 64',
+  'item replace entity @@Anna@@ container.33 with stone 64',
+  'item replace entity @@Anna@@ container.34 with stone 64',
+  'item replace entity @@Anna@@ container.35 with stone 64',
+]
+watch = [
+  'items all',
+  'command data get entity @e[type=item,limit=1,sort=nearest,distance=..1.5] Pos[0]',
+  'command data get entity @e[type=item,limit=1,sort=nearest,distance=..1.5] Pos[2]',
+  'command data get entity @e[type=item,limit=1,sort=nearest,distance=..1.5] Motion[0]',
+  'command data get entity @e[type=item,limit=1,sort=nearest,distance=..1.5] Motion[2]',
+  'command data get entity @e[type=item,limit=1,sort=nearest,distance=..1.5] PickupDelay',
+  'command data get entity @e[type=item,limit=1,sort=nearest,distance=..1.5] Owner',
+  'command data get entity @e[type=item,limit=1,sort=nearest,distance=..1.5] Item',
+  'command data get entity @@Anna@@ Inventory',
+]
+step = [
+  { at = 2, do = ['curios replace ring 2 @@Anna@@ with diamond 5'] },
+  { at = 4, do = ['curios remove ring @@Anna@@ 1'] },
+]
+
+[[case]]
+world = "a setting without a value"
+name = "the slots that are left"
+players = ["Anna"]
+ticks = 4
+read = [4]
+expect_text = ["@@@@@@ not said yet"]
+do = [
+  'curios replace charm 0 @@Anna@@ with emerald',
+]
+watch = [
+  'command worn @@Anna@@',
+]
+
+[[case]]
+world = "a file outside a folder"
+name = "the slots beside a file that is none"
+players = ["Anna"]
+ticks = 4
+read = [4]
+expect_text = ["@@@@@@ not said yet"]
+do = [
+  'curios replace charm 0 @@Anna@@ with emerald',
+]
+watch = [
+  'command worn @@Anna@@',
+]

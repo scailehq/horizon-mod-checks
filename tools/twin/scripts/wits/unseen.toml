@@ -1,6 +1,0 @@
-# Lines of the original that no test runs, and why. See tools/twin/unseen.py.
-
-[[never]]
-file = "GeneralUtils.java"
-code = "ServiceLoader.load"
-why = "The line runs in every start; the report counts only its end, which throws when the original's own file is broken"

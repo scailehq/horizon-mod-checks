@@ -46,14 +46,18 @@ from concurrent.futures import ThreadPoolExecutor, wait
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(REPO / 'tools/map'), str(REPO / 'tools/twin'), str(REPO / 'tools/launcher-build')]
+sys.path[:0] = [str(REPO / 'tools/map'), str(REPO / 'tools/twin'), str(REPO / 'tools/launcher-build'), str(REPO / 'tools/beside')]
 import cut  # noqa: E402
 import games  # noqa: E402
 import hour  # noqa: E402
 import keep  # noqa: E402
+import looks  # noqa: E402
+import everyday as ordinary  # noqa: E402
+import own_test  # noqa: E402
 import results as saved  # noqa: E402
 import together  # noqa: E402
 import settings  # noqa: E402
+import speed  # noqa: E402
 import touches  # noqa: E402
 
 TWIN = REPO / 'tools/twin'
@@ -113,6 +117,12 @@ def handed_over(mod, version):
     if len(files) > 1:
         raise Outcome(FAIL, f'{BUILDS / mod / version} has {len(files)} builds, and nobody can tell which one was handed over')
     return files[0] if files else None
+
+
+def made_for(package):
+    """The Horizon build that a native mod's finished file was made for."""
+    with zipfile.ZipFile(package) as inside:
+        return tomllib.loads(inside.read('horizon-mod.toml').decode()).get('native', {}).get('horizon')
 
 
 def order(version):
@@ -334,9 +344,23 @@ class Mod:
     def lint(self):
         if not self.code:
             raise Outcome(SKIPPED, 'this mod has no code')
+        if prints := self.prints():
+            raise Outcome(FAIL, f'{prints[0]}{f" and {len(prints) - 1} more" if prints[1:] else ""}: this stops the game once nobody reads its messages any more, such as when the launcher\'s window is closed. Write with writeln! and let go of what it answers')
         self.has_kit()
         self.rust('clippy', '--all-targets', '--', '-D', 'warnings')
         raise Outcome(PASS)
+
+    def prints(self):
+        """Where the mod itself writes with a macro that panics when its messages have no reader. Its tests may."""
+        found, files = [], {file: file.read_text() for file in sorted((self.folder / 'src').rglob('*.rs'))}
+        tests = {name for text in files.values() for name in re.findall(r'#\[cfg\(test\)\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))? )?mod (\w+);', text)}
+        for file, text in files.items():
+            if file.stem.endswith('tests') or tests & {file.stem, *file.relative_to(self.folder / 'src').parent.parts}:
+                continue
+            own = re.split(r'(?m)^\s*#\[cfg\(test\)\]\s*\n\s*(?:pub )?mod \w+ *\{', text)[0]
+            found += [f'{file.relative_to(self.folder)}:{n} {said[1]}!' for n, line in enumerate(own.splitlines(), 1)
+                      if (said := re.search(r'\b(e?print(?:ln)?|dbg)!', line.partition('//')[0]))]
+        return found
 
     def rust(self, *words):
         """cargo for this mod. One that calls the code of another mod of ours only builds beside it, see together.py."""
@@ -367,7 +391,7 @@ class Mod:
     def kit(self, *words, **how):
         """Horizon's mod tool. A new computer has to fetch Horizon's list once, see docs/frozen-build.md."""
         code, text = self.call('cargo', 'horizon-mod', *words, **how)
-        if "list isn't current" in text:
+        if "list isn't current" in text or "releases list this computer has doesn't name it" in text:
             whole, self.env = self.env, {k: v for k, v in self.env.items() if k != 'HORIZON_SDK_BASE'}
             try:
                 self.call('cargo', 'horizon-mod', *(word for word in words if word != '--uses'), **how)
@@ -536,17 +560,30 @@ class Mod:
         try:
             self.old_horizon(sent)
             with self.one_build:
-                game = self.build_game([sent, *self.beside()], self.out / 'old-game', *self.hurry('update'))
+                game = self.build_game([sent, *self.beside_old(sent)], self.out / 'old-game', *self.hurry('update'))
             return sent.parent, game
         except Outcome as end:
-            raise Outcome(NOT_TESTED, f'{sent.parent.name} can\'t be built any more', end.details[-6:])
+            raise Outcome(NOT_TESTED, f'{sent.parent.name} can\'t be built any more: {end.note}', end.details[-6:])
         finally:
             games.give(self, 'update', game)
 
+    def beside_old(self, sent):
+        """The mods that the version before needs. One made for another Horizon can't be in a game with today's: then each is the newest
+        that was handed over for that same Horizon."""
+        commit = made_for(sent)
+        if commit == self.env['COMMIT']:
+            return self.beside()
+        found = {}
+        for name in self.others_beside():
+            fits = [file for folder in (BUILDS / name).glob('*') if (file := handed_over(name, folder.name)) and made_for(file) == commit]
+            if not fits:
+                raise Outcome(NOT_TESTED, f'it needs {name}, and no version of that was handed over for the same Horizon')
+            found[name] = max(fits, key=lambda file: order(file.parent.name))
+        return list(found.values())
+
     def old_horizon(self, package):
         """Right after a move to a newer Horizon the version before was made for the old one, and is built for that one."""
-        with zipfile.ZipFile(package) as inside:
-            commit = tomllib.loads(inside.read('horizon-mod.toml').decode())['native']['horizon']
+        commit = made_for(package)
         files, lists = Path(self.env['FROZEN']), REPO / 'horizon-files-before.txt'  # only the public test project has that list there
         if commit != self.env['COMMIT'] and not (files / f'sdk-{commit}').exists() and lists.exists() and commit in lists.read_text():
             with self.one_build:
@@ -642,7 +679,9 @@ class Mod:
         return found
 
     def scripts_there(self):
-        """The same scripts as they are saved, without playing anything."""
+        """The same scripts as they are saved, without playing anything. What every mod is asked is written anew each time, see everyday.py."""
+        if self.scripts == TWIN / 'scripts' / self.id and (TWIN / 'everyday.py').exists():  # named here, so that touches.py knows that the answers hang on it
+            ordinary.write(self.id)
         return [p for p in sorted(self.scripts.glob('*.toml')) if 'case' in read_script(p.read_text())]
 
     def played(self, script, mode):
@@ -750,7 +789,7 @@ class Mod:
         rows = self.own_mistakes()
         # On several computers one of them answers for all old proofs, see every_piece()
         self.relied = self.proven if self.pieces is None or 'mistakes' in self.pieces else {}
-        results = self.play_mistakes(plan, rows) if rows else []
+        results, compared = self.play_mistakes(plan, rows) if rows else ([], [])
         when = f'{datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%M} UTC'
         self.proved = {r['name']: {'key': self.keys[r['name']], 'noticed': len(r['noticed']), 'plays': r['plays'],
                                    'situations': r.get('situations', 0), 'run': f'{when}, version {self.version}'}
@@ -774,26 +813,111 @@ class Mod:
         self.explained = [f'{r["name"]}: {reasons[r["name"]]}' for r in silent if r['plays'] and r['name'] in reasons]
         if len(self.explained) != len(unproven):
             self.explained = []
+        details += compared
         raise Outcome(FAIL if missed else NOT_TESTED if broken or not results else NOT_PROVEN if unproven else PASS, note, details)
 
     def play_mistakes(self, plan, rows):
-        script, setup = next(s for s in self.play_scripts() if s.stem == 'twin'), self.setup()
-        results = []
+        script, results, compared = next(s for s in self.play_scripts() if s.stem == 'twin'), [], []
+        for mode in ('twin', 'regions'):  # before anything can go wrong here, because others wait for it
+            self.give_sound(mode, script)
+        setup = self.setup_for_mistakes()
         for on in sorted({b.get('threads', False) for b in rows}):
             mode = 'regions' if on else 'twin'
-            reference = self.played(script, mode)
-            if not (reference / 'runs.json').exists():
+            reference, out = self.played(script, mode), self.out / f'mistakes-{mode}'
+            comes = games.asked(self, f'sound-{mode}', 'GETS')
+            if comes:
+                reference = self.out / f'sound-{mode}'
+                coming = threading.Thread(target=self.sound_comes, args=(comes, reference, mode, script), daemon=True)
+                coming.start()
+            elif not (reference / 'runs.json').exists():
                 raise Outcome(NOT_TESTED, f'needs "{CHECKS[mode][0]}", which has no result')
-            out = self.out / f'mistakes-{mode}'
-            code, text = self.call('python3', TWIN / 'twin.py', 'breaks', script, plan, '--setup', setup,
-                                   '--reference', reference, '--out', out, *(['--threads', 'regions'] if on else []),
-                                   *(part for b in rows for part in ('--only', b['name']) if b.get('threads', False) == on),
-                                   *(part for world in self.own_worlds(mode, script) or () for part in ('--world', world) if cut.read(world)[0] == world),
-                                   timeout=8 * HOUR)
+            command = ['python3', TWIN / 'planted.py', script, plan, '--setup', setup, '--out', out, *(['--threads', 'regions'] if on else []),
+                       *(part for b in rows for part in ('--only', b['name']) if b.get('threads', False) == on),
+                       *(part for world in self.own_worlds(mode, script) or () for part in ('--world', world) if cut.read(world)[0] == world)]
+            code, text = self.call(*command, '--reference', reference, timeout=8 * HOUR)
+            if comes:
+                coming.join()
+                if not (reference / 'runs.json').exists():  # nothing to compare with, so everything is done here after all
+                    self.play_sound(mode)
+                    reference = self.played(script, mode)
+                    shutil.rmtree(out, ignore_errors=True)
+                    code, text = self.call(*command, '--reference', reference, timeout=8 * HOUR)
+                    comes = None
             if not (out / 'breaks.json').exists():
                 raise Outcome(NOT_TESTED, 'the mistakes stopped with an error', tail(text, 12))
             results += json.loads((out / 'breaks.json').read_text())
-        return results
+            compared += [line[:400] for line in text.splitlines() if line.startswith('The game with a switch for each mistake')]
+            compared.append(f'{games.FROM_ANOTHER if comes else games.PLAYED_HERE} {mode} {games.print_of(reference)}')
+        return results, compared
+
+    def give_sound(self, mode, script):
+        """Hands what this computer's sound play said to those that wait for it. Only a play that passed."""
+        if key := games.asked(self, f'sound-{mode}', 'GIVES'):
+            made, passed = self.out / 'to-give' / mode, self.done.get(mode) == PASS
+            if passed:
+                played = self.played(script, mode)
+                self.keep(played, made)
+                for took in played.glob('port*/*/took'):  # what a mistake may take is measured by it, see ../twin/planted.py
+                    (made / took.relative_to(played)).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(took, made / took.relative_to(played))
+            games.give(self, key, made / 'runs.json' if passed else None, json.dumps(self.own_worlds(mode, script)))
+
+    def sound_comes(self, key, reference, mode, script):
+        """Puts what another computer's sound play said in `reference`, or says that it won't come."""
+        got = games.get(self, key, games.PATIENCE_SOUND, 'runs.json')
+        there, needed = json.loads(got[1]) if got else [], self.own_worlds(mode, script)
+        if got and (there is None or needed is not None and set(needed) <= set(there)):
+            made = reference.with_name(f'{reference.name}.part')
+            shutil.copytree(got[0].parent, made)
+            made.rename(reference)  # at once, because the mistakes wait for it
+        else:
+            reference.with_name(f'{reference.name}.none').touch()
+
+    def play_sound(self, *mode):
+        """The sound game and its play after all. Their names are looked up, or every check would count as a part of this one, see touches.py."""
+        for check in ('package', 'launcher', *mode):
+            if check not in self.done:
+                try:
+                    CHECKS[check][1](self.for_check(check))
+                    end = Outcome(NOT_TESTED, 'the check ended without an answer')
+                except Outcome as outcome:
+                    end = outcome
+                self.done[check] = end.status
+                if end.status != PASS:
+                    raise Outcome(NOT_TESTED, f'needs "{CHECKS[check][0]}", which said {end.status}: {end.note}', end.details)
+
+    def setup_for_mistakes(self):
+        """The setup file. A computer that gets the sound play from another one has no sound game, and its launcher only the parts of Horizon."""
+        home = self.hz / 'launcher-work/launcher'
+        if 'launcher' in self.done:
+            return self.setup()
+        source = home / 'native/source' / self.env['COMMIT']
+        if not (source / '.pin').exists() and not (source / '.horizon-revision').exists():  # nothing was kept of an earlier run
+            self.play_sound()
+            return self.setup()
+        if self.fetching:
+            self.fetching.wait()
+        self.must(*self.fetch_games(self.scripts / 'original.toml'))
+        self.empty_versions(home)
+        text = (self.hz / 'twin' / f'{self.id}-{self.env["TAG"]}.toml').read_text()
+        for name, there in (('version', 'native-ours'), ('HORIZON_LAUNCHER_HOME', str(home))):
+            text = re.sub(rf'(?m)^{name} = .*$', lambda _: f'{name} = {json.dumps(there)}', text)
+        if (self.scripts / 'log.toml').exists():
+            text = f'log = {json.dumps(str(self.scripts / "log.toml"))}\n{text}'
+        made = self.out / 'setup-for-mistakes.toml'
+        made.write_text(text)
+        return made
+
+    def empty_versions(self, home):
+        """What ../launcher-build/build.sh puts in the launcher's folder before it builds. A test compares the two."""
+        resources = home / 'versions/base/.local/horizon-client/26.4.1'
+        resources.mkdir(parents=True, exist_ok=True)
+        (home / 'versions/native-ours').mkdir(exist_ok=True)
+        for name in ('horizon-resources.json', 'registries.json'):
+            (resources / name).write_text('{}\n')
+        for version in ('base', 'native-ours'):
+            (home / 'versions' / version / '.installed').touch()
+        (home / 'versions/native-ours/native-mods.json').write_text(json.dumps({'base': 'base', 'horizon': self.env['COMMIT'], 'target': 'server'}) + '\n')
 
     def facts(self):
         """Every number of every block, item and recipe in both games, and every text."""
@@ -846,10 +970,25 @@ class Mod:
         rows = json.loads((out / 'speed.json').read_text())
         said = [f'{r["scene"]}, {r["copies"]} copies: the mod costs {r["cost"]["java"]:.1f} ms a tick in Java, '
                 f'{r["cost"]["port"]:.1f} ms in ours, and it adds {r["cost"]["java_first"]:.0f} and {r["cost"]["port_first"]:.0f} ms to the slowest tick at the start' for r in rows]
-        slow = [line for line, r in zip(said, rows) if r['verdict'] == 'slower']
+        agreed = self.slower_as_agreed(tomllib.loads(script.read_text())['scene'], rows)
+        slow = [line for line, r in zip(said, rows) if r['verdict'] == 'slower' and r['scene'] not in agreed]
+        slow += [f'{scene}: {why}' for scene, why in agreed.items() if why]
         silent = json.loads((out / 'not-measured.json').read_text())
-        raise Outcome(FAIL if slow else NOT_TESTED if silent or code else PASS, f'{said[-1] if said else "nothing could be measured"}. All numbers: {out / "speed.md"}',
+        wrong = code != any(r['verdict'] == 'slower' for r in rows)  # it ends with 1 for every slower scene, also for an agreed one
+        raise Outcome(FAIL if slow else NOT_TESTED if silent or wrong else PASS, f'{said[-1] if said else "nothing could be measured"}{", slower as decided: " + ", ".join(agreed) if agreed else ""}. All numbers: {out / "speed.md"}',
                       slow + [f'not measured: {line}' for line in silent])
+
+    def slower_as_agreed(self, scenes_of_it, rows):
+        """{scene that may cost more than in Java: what is wrong all the same, or ''}. Its `row` in PORT.md needs a decision, and it may never cost more than its `up_to`."""
+        said, found = {s['name']: s for s in scenes_of_it if 'row' in s}, {}
+        for r in rows:
+            scene, cost = said.get(r['scene']), r['cost']
+            if r['verdict'] != 'slower' or not scene or scene['row'] not in self.decided:
+                continue
+            late = speed.clearly(cost['java_first'], cost['port_first'], speed.AT_FIRST)
+            why = f'{cost["port"]:.1f} ms a tick, and {self.decided[scene["row"]]} was given for {scene["up_to"]} ms at most' if cost['port'] > scene['up_to'] else ''
+            found[r['scene']] = found.get(r['scene']) or why or ('the decision is about each tick, not about the first ones' if late else '')
+        return found
 
     def hour(self):
         """An hour of the game's own time played in minutes, with the mod and without it: does it keep memory, or freeze the server now and then?"""
@@ -868,6 +1007,25 @@ class Mod:
         status = FAIL if said[FAIL] else NOT_TESTED if said[NOT_TESTED] or code or {r['scene'] for r in rows} != set(own) else PASS
         raise Outcome(status, ', '.join(f'{r["scene"]}: {r["grows"]} MB more' for r in rows if 'grows' in r) or 'nothing could be played',
                       said[FAIL] + said[NOT_TESTED] or ([] if status == PASS else tail(text, 6)))
+
+    def pictures(self):
+        """What both real windows show: every block, item and text, what opens with a click or a key, and Minecraft's own windows. See ../beside/pictures.py."""
+        pieces = [piece for piece in looks.pieces(self.id) if self.pieces is None or f'pictures/{piece}' in self.pieces]
+        if not pieces:
+            raise Outcome(SKIPPED, 'this mod has nothing to see')
+        given, out = {'BESIDE_SETUP': str(self.setup())}, self.out / 'pictures'
+        self.must(REPO / 'tools/beside/tools.sh')
+        self.must('python3', REPO / 'tools/beside/client.py', self.id, **given)
+        code, text = self.call('python3', REPO / 'tools/beside/pictures.py', self.id, '--out', out, *(part for piece in pieces for part in ('--piece', piece)), **given)
+        if not (out / 'pictures.json').exists():
+            raise Outcome(NOT_TESTED, 'the two windows didn\'t do it', tail(text, 12))
+        said = json.loads((out / 'pictures.json').read_text())
+        if quiet := [piece for piece in pieces if piece not in said['seconds']]:
+            raise Outcome(NOT_TESTED, f'not looked at: {", ".join(quiet)}', tail(text, 6))
+        wrong, meant = [one for one in said['looks'] if not one['same']], [one for one in said['looks'] if one.get('why')]
+        raise Outcome(PASS if said['looks'] and not wrong else FAIL if wrong else NOT_TESTED,
+                      f'{len(said["looks"]) - len(wrong)} of {len(said["looks"])} pictures the same{f", {len(meant)} differ as decided" if meant else ""}',
+                      [f'{one["name"]}: {one.get("missing") or str(one["dots"]) + " dots differ"}' for one in wrong][:40])
 
     def own(self):
         """Programs that only this mod has, for what no script can say, such as a village whose ground passes to another region while
@@ -956,21 +1114,23 @@ CHECKS = {
     'regions': ('same as Java, many regions', Mod.regions, False),
     'world': ('save and reopen halfway', Mod.reopened, False),
     'own': ('programs of its own', Mod.own, False),
+    'pictures': ('looks the same in both real windows', Mod.pictures, False),
     'mistakes': ('mistakes made on purpose', Mod.mistakes, False),
     'speed': ('speed and memory', Mod.speed, False),
     'hour': ('an hour of play: memory and freezes', Mod.hour, False),
     'update': ('an older world, updated', Mod.updated, False),
 }
+CUT_MOST = 16  # parts of one world: getting its servers ready costs every part the same again
 # The builds a check needs besides the mod's own game, see Mod.built
 OTHER_GAMES = {'regions': Mod.pausing_game, 'update': Mod.old_game, 'speed': Mod.idle_game, 'hour': Mod.idle_game}
 # What goes on at the same time, one row beside the other. The original plays once for `parallel` and `regions`, and once for `world` and
 # `update`: the first one there lets it play, and the other plays only ours meanwhile. Everything is built before `mistakes`, and `speed` has the computer for itself.
 FIRST, LAST = ('papers', 'source', 'package', 'launcher'), ('mistakes', 'speed')
-BESIDE = ('tests', 'lint'), ('rules', 'delivered', 'starts', 'facts'), ('parallel',), ('regions',), ('world',), ('update',), ('own',), ('twin',), ('hour',)
+BESIDE = ('tests', 'lint'), ('rules', 'delivered', 'starts', 'facts'), ('parallel',), ('regions',), ('world',), ('update',), ('own',), ('pictures',), ('twin',), ('hour',)
 NEEDED = {'tests': ('source',), 'lint': ('source',), 'package': ('source',),
           'delivered': ('package',), 'launcher': ('package',), 'starts': ('package', 'launcher'), 'twin': ('package', 'launcher'),
           'parallel': ('package', 'launcher'), 'regions': ('package', 'launcher'), 'world': ('package', 'launcher'),
-          'speed': ('package', 'launcher'), 'hour': ('package', 'launcher'), 'own': ('package', 'launcher'), 'facts': ('package', 'launcher'), 'update': ('package', 'launcher'), 'mistakes': ('package', 'launcher', 'twin', 'regions')}
+          'speed': ('package', 'launcher'), 'hour': ('package', 'launcher'), 'own': ('package', 'launcher'), 'pictures': ('package', 'launcher'), 'facts': ('package', 'launcher'), 'update': ('package', 'launcher'), 'mistakes': ('package', 'launcher', 'twin', 'regions')}
 
 
 def unfit(mod):
@@ -990,9 +1150,13 @@ def after_fixes(mod, build):
     runs = saved.read(mod, broken)
     if broken:  # one that can't be read could be the one that failed
         return {key: broken[0] for key in CHECKS}, {}
+    # Of each check only its last run on this Horizon build matters, and the last one that really played it. Small tests are saved too, so that can be many runs ago
+    runs = [run for run in runs if run['build'] == build]
+    last = {(one['check'], blank): number for blank in (True, False) for number, run in enumerate(runs) for one in run['checks'] if blank or one['status'] != 'NOT TESTED'}
+    runs = [saved.renewed(mod, runs[number]) for number in sorted(set(last.values()))]
     learned = {tuple(json.loads(p.read_text())[k] for k in ('kind', 'check')) for p in GUESSES.glob('*.json')}
     return touches.pick(CHECKS, runs, build, saved.here(mod), lambda run: saved.changed(mod, run),
-                        lib.read_text() if lib.exists() else '', learned, unfit(mod))
+                        lib.read_text() if lib.exists() else '', learned, unfit(mod), lambda run, path: saved.texts(mod, run, path), lambda run: saved.own_changes(mod, run))
 
 
 def remember(run, runs):
@@ -1149,11 +1313,14 @@ def with_needed(chosen, needed=NEEDED):
     return chosen
 
 
-def for_pieces(pieces, rows, wasm=False):
+def for_pieces(pieces, rows, wasm=False, comes=()):
     """The checks for these pieces, with what they need. `rows` are the mistakes among them. Packing alone doesn't need Horizon's
-    check of the source: the package comes out the same without it (tried on five mods). Only a mod in WebAssembly is compiled then."""
+    check of the source: the package comes out the same without it (tried on five mods). Only a mod in WebAssembly is compiled then.
+    `comes`: the checks whose sound play another computer hands to this one, which has nothing but mistakes to play."""
     played = {'regions' if row.get('threads') else 'twin' for row in rows}
     needed = {**NEEDED, 'mistakes': tuple(n for n in NEEDED['mistakes'] if n not in ('twin', 'regions') or n in played)}
+    if comes:
+        needed['mistakes'] = tuple(n for n in needed['mistakes'] if n not in comes and (n not in ('package', 'launcher') or played - set(comes)))
     if 'package' not in pieces and not wasm:
         needed['package'] = ()
     return with_needed({p.partition('/')[0] for p in pieces}, needed)
@@ -1189,7 +1356,7 @@ def most_parts(mod, piece):
         return 1
     ways = [cases for way in WAYS if CLOCKS[way] == CLOCKS[key] and (cases := situations(script, way)[world]) and not all(c['left out'] for c in cases)]
     running, parts = CLOCKS[key] == 'running', 1
-    while all(len(cut.units(cases, running)) > parts and
+    while parts < CUT_MOST and all(len(cut.units(cases, running)) > parts and
               all(any(not c['left out'] for c in cut.cut(cases, n, parts + 1, running)) for n in range(1, parts + 2)) for cases in ways):
         parts += 1
     return parts
@@ -1225,6 +1392,8 @@ def every_piece(mod, relied=None):
             found += [f'hour/{scene}' for scene in hour.scenes(tomllib.loads((mod.scripts / 'speed.toml').read_text()))]
         elif key == 'own' and (tests := own_tests(mod.scripts)):
             found += [f'own/{row["name"]}' for row in tests]
+        elif key == 'pictures' and (seen := looks.pieces(mod.id)):
+            found += [f'pictures/{piece}' for piece in seen]
         elif key in WAYS and (scripts := mod.scripts_there()):
             found += [f'{key}/{script.stem}:{world}' for script in scripts for world in worlds(script, key)]
         else:
@@ -1255,6 +1424,7 @@ def main():
     parser.add_argument('--after-fixes', action='store_true', help='the checks that failed, and those that the changes since could touch')
     parser.add_argument('--trial', action='store_true', help="don't save the result for the map, such as for a mod broken on purpose")
     parser.add_argument('--pieces', type=Path, metavar='FILE', help='only these pieces of a full run, for a run on several computers, see split.py')
+    parser.add_argument('--test', type=int, metavar='NUMBER', help='another test than the one the mod belongs to, see own_test.py')
     parser.add_argument('--list', action='store_true', help='the names of the checks')
     args = parser.parse_args()
     if args.list and not args.after_fixes:
@@ -1264,6 +1434,11 @@ def main():
     mods = there if args.all else args.mod
     if not mods or set(mods) - set(there):
         parser.error(f'which mod? There are: {", ".join(there)}')
+    if len(mods) == 1 and not args.pieces and (ended := own_test.instead(mods[0], args.test, workshop()['HZ'])) is not None:
+        return ended
+    if not args.pieces and saved.only_a_try(saved.tomllib.loads((REPO / touches.STILL).read_text())) and not args.trial:
+        print('The test that lies here isn\'t in main yet, so this only tries the test itself, and nothing is saved for the map.', flush=True)
+        args.trial = True
     chosen = set(args.only) or {key for key, (_, _, quick) in CHECKS.items() if quick or not args.quick}
     chosen, pieces = with_needed(chosen), None
     if args.pieces:
@@ -1273,7 +1448,7 @@ def main():
         if unknown := {p for p in pieces if cut.read(p)[0] not in every_piece(one) or cut.read(p)[2] > most_parts(one, cut.read(p)[0])}:
             parser.error(f'{mods[0]} has no such pieces: {", ".join(sorted(unknown))}')
         one.pieces = pieces
-        chosen = for_pieces(pieces, one.own_mistakes(), 'wasm' in one.manifest)
+        chosen = for_pieces(pieces, one.own_mistakes(), 'wasm' in one.manifest, [mode for mode in ('twin', 'regions') if games.asked(one, f'sound-{mode}', 'GETS')])
         args.trial = True  # a part is no run for the map: join.py saves the whole
 
     if args.after_fixes and (args.only or args.quick):
@@ -1291,9 +1466,9 @@ def main():
     runs = hz / 'checks' / stamp
     runs.mkdir(parents=True)
     found = [Mod(name, env, runs / name) for name in mods]
-    with (runs / 'setup.log').open('w') as log, (runs / 'games.log').open('w') as games:
+    with (runs / 'setup.log').open('w') as log, (runs / 'games.log').open('w') as games_log:
         if any(key in chosen for key, (_, _, quick) in CHECKS.items() if not quick):
-            found[0].fetch_early(games)
+            found[0].fetch_early(games_log)
         try:
             return run(found, args, chosen, pieces, runs, log, (FIRST, BESIDE, LAST), OTHER_GAMES.items())
         finally:
@@ -1313,6 +1488,11 @@ def run(found, args, chosen, pieces, runs, log, rows, builds):
         name, out, mod.pieces = mod.id, mod.out, pieces
         out.mkdir()
         before = saved.here(name)
+        try:  # nothing is saved for the map without the number of the test that played it (map, D192)
+            test = saved.played_with() if args.pieces or not args.trial else None
+        except (ValueError, KeyError, OSError) as error:
+            print(f'NOT TESTED: {error}. To try something: --trial')
+            return 2
         wanted, left = chosen, {}
         if args.after_fixes:
             why, left = after_fixes(name, env['TAG'])
@@ -1322,13 +1502,13 @@ def run(found, args, chosen, pieces, runs, log, rows, builds):
         text = report(title, results, env['TAG'], out)
         (out / 'report.txt').write_text(text + '\n')
         (out / 'report.json').write_text(json.dumps({
-            'mod': name, 'title': title, 'version': version, 'build': env['TAG'], 'marks': before, 'checks': results}, indent=1))
+            'mod': name, 'title': title, 'version': version, 'build': env['TAG'], 'marks': before, 'played with': test, 'checks': results}, indent=1))
         print(text, flush=True)
         if not args.trial:
             try:  # the map only believes what is written here
                 keep_proofs(name, env, results)
                 earlier = saved.read(name, [])
-                file = saved.save(name, version, env['TAG'], before, results, CHECKS, left)
+                file = saved.save(name, version, env['TAG'], before, results, CHECKS, left, test)
                 print(f'Saved for the map: {file}', flush=True)
                 if any(r['check'] == 'package' and r['status'] == PASS for r in results):
                     print(f'This version is kept: {keep.tested(REPO / "mods" / name / "target/horizon-mod" / f"{name}.hmod", name, version)}', flush=True)

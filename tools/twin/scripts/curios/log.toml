@@ -1,0 +1,7 @@
+# Lines in Horizon's log that are expected.
+
+[[line]]
+says = '''curios: couldn't read t:slots/(badflag|nolist|nomodid|notunknown|orunknown|short|unknown): '''
+why = "Seven slot files of the world `conditions` have a condition that nobody can read. Java leaves the same seven out and says `Couldn't parse data file` for each"
+situation = "slot files that only count under a condition"
+most = 70

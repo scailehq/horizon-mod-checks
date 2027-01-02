@@ -1,0 +1,319 @@
+# Mistakes made on purpose. Each is built into the original or into ours, one at a time, and a situation has to notice it.
+
+[[break]]
+name = "a player who dies loses what was worn, and nothing falls"
+by = ["dying drops what is worn, but for what stays and what vanishes", "dying by another player"]
+side = "horizon"
+file = "src/events.rs"
+find = '''    if stay {
+        event.drops.extend(drops);'''
+put = '''    if stay && wearer.player.is_none() {
+        event.drops.extend(drops);'''
+
+[[break]]
+name = "a mob that dies keeps what it wore"
+by = ["a zombie that wears something dies"]
+side = "horizon"
+file = "src/events.rs"
+find = '''    if worn.handlers.is_empty() || wearer.player.is_some_and('''
+put = '''    if worn.handlers.is_empty() || wearer.player.is_none() || wearer.player.is_some_and('''
+
+[[break]]
+name = "what is worn falls, also where the inventory stays"
+by = ["dying where the inventory stays"]
+side = "horizon"
+file = "src/events.rs"
+find = '''host.game_rule("minecraft:keep_inventory") == Ok(GameRuleValue::Bool(true)),'''
+put = '''host.game_rule("minecraft:keep_inventory") == Ok(GameRuleValue::Bool(true)) && wearer.player.is_none(),'''
+
+[[break]]
+name = "the curse of vanishing doesn't count for what is worn"
+by = ["dying drops what is worn, but for what stays and what vanishes"]
+side = "horizon"
+file = "src/events.rs"
+find = '''"minecraft:prevent_equipment_drop"'''
+put = '''"minecraft:prevent_armor_change"'''
+
+[[break]]
+name = "a slot that destroys lets its things fall"
+by = ["a slot whose things are gone at death"]
+side = "horizon"
+file = "src/events.rs"
+find = '''        if rule != DropRule::Destroy
+'''
+put = '''        if (rule != DropRule::Destroy || index == 0)
+'''
+
+[[break]]
+name = "the setting that keeps everything does nothing"
+by = ["dying with the setting that keeps everything"]
+side = "horizon"
+file = "src/events.rs"
+find = '''            Keep::On => true,'''
+put = '''            Keep::On => false,'''
+
+[[break]]
+name = "an orb mends, and its experience comes too"
+by = ["an orb mends what is worn"]
+side = "horizon"
+file = "src/events.rs"
+find = '''        Some(value - repaired / 2)'''
+put = '''        Some(value)'''
+
+[[break]]
+name = "what is put on by using it also stays in the hand"
+by = ["leather goes in a slot by using it, coal doesn't"]
+side = "horizon"
+file = "src/events.rs"
+find = '''set_hand_item(host, hand, there)'''
+put = '''set_hand_item(host, hand, there.or_else(|| Some(stack.clone())))'''
+
+[[break]]
+name = "worn Looting counts as one, however high it is"
+by = ["what a worn thing gives makes a mob drop more"]
+side = "horizon"
+file = "src/events.rs"
+find = '''curio.looting(slot, stack))).sum()'''
+put = '''curio.looting(slot, stack))).count() as i32'''
+
+[[break]]
+name = "endermen don't mind the mask"
+by = ["an enderman that is looked at by somebody with a mask"]
+side = "horizon"
+file = "src/events.rs"
+find = '''        event.cancelled = true;'''
+put = '''        event.cancelled = false;'''
+
+[[break]]
+name = "things that may not go in the general slot go in it"
+by = ["clicks in the window: take, put, swap and throw"]
+side = "horizon"
+file = "src/rules.rs"
+find = ''' && !in_tag(host, stack, GENERIC_EXCLUSIONS)'''
+put = ''' && !in_tag(host, stack, NONE)'''
+
+[[break]]
+name = "what no longer has a slot is lost"
+by = ["a ring that gives slots and luck", "every form of the command, said by a player"]
+side = "horizon"
+file = "src/server.rs"
+find = '''worn.invalid.extend(stack.iter().cloned().chain(cosmetic));'''
+put = '''worn.invalid.extend(cosmetic);'''
+
+[[break]]
+name = "a bonus stays when its item is taken off"
+by = ["bonuses written on an item"]
+side = "horizon"
+file = "src/server.rs"
+find = '''        bonuses(host, wearer, slot, stack, false, false);
+        if let Some(curio) = curio::of(stack).filter(|_| !same) {'''
+put = '''        if let Some(curio) = curio::of(stack).filter(|_| !same) {'''
+
+[[break]]
+name = "more of the same item is told as another item"
+by = ["what other mods hear"]
+side = "horizon"
+file = "src/server.rs"
+find = '''    let change = if same { Change::State } else { Change::Item };'''
+put = '''    let change = if same && before.is_none() { Change::State } else { Change::Item };'''
+
+[[break]]
+name = "an advancement doesn't look at which slot it was"
+by = ["advancements for what is worn"]
+side = "horizon"
+file = "src/server.rs"
+find = '''    named && exactly.is_none_or('''
+put = '''    (named || !slot.is_empty()) && exactly.is_none_or('''
+
+[[break]]
+name = "bonuses are gone in another dimension"
+by = ["to the Nether and back"]
+side = "horizon"
+file = "src/mixins/new_body.rs"
+find = '''    if given.is_empty() || INSIDE.get() {'''
+put = '''    if given.len() < 99 || INSIDE.get() {'''
+
+[[break]]
+name = "everybody may use the command"
+by = ["a player who is no operator"]
+side = "horizon"
+file = "src/lib.rs"
+find = '''Command::op(usage, 2)'''
+put = '''Command::op(usage, 0)'''
+
+[[break]]
+name = "a shift-click leaves the last one behind"
+by = ["shift-clicks in the window"]
+side = "horizon"
+file = "src/game/clicks.rs"
+find = '''            self.put(from, rest);
+            if !same {'''
+put = '''            self.put(from, if same { rest } else { Some(stack) });
+            if !same {'''
+
+[[break]]
+name = "the curse of binding lets go"
+by = ["a curse of binding and a foot that stays"]
+side = "horizon"
+file = "src/curio.rs"
+find = '''        (creative || !ItemResource::of(stack)'''
+put = '''        (creative || stack.count() > 0 || !ItemResource::of(stack)'''
+
+[[break]]
+name = "what is held is lost on the way to the window"
+by = ["what is held goes along to the window and back"]
+side = "horizon"
+file = "src/game/window.rs"
+find = '''    if host.hub.guests[gi].creative() {
+        carried = held;
+    }
+    let grid'''
+put = '''    if host.hub.guests[gi].creative() || carried.is_some() {
+        carried = held;
+    }
+    let grid'''
+
+[[break]]
+name = "a page is one slot too long"
+by = ["slots by the setting, and pages"]
+side = "horizon"
+file = "src/view.rs"
+find = '''    let most = limits.most_on_a_page.max(1);'''
+put = '''    let most = limits.most_on_a_page.max(1) + 1;'''
+
+[[break]]
+name = "a kind of slot that goes takes its things along"
+by = ["a kind of slot that is gone after a reload"]
+side = "horizon"
+file = "src/inventory.rs"
+find = '''pairs.flat_map(|(stack, cosmetic)| [stack, cosmetic]).flatten()'''
+put = '''pairs.flat_map(|(_, cosmetic)| [cosmetic]).flatten()'''
+
+[[break]]
+name = "what is worn counts as something in the first place of the bag"
+by = ["what is worn counts as had"]
+side = "horizon"
+file = "src/game/worn.rs"
+find = '''one.insert("Slot".into(), Tag::Byte(-1));'''
+put = '''one.insert("Slot".into(), Tag::Byte(0));'''
+
+[[break]]
+name = "a worn compass doesn't tick"
+by = ["a compass whose lodestone is gone"]
+side = "horizon"
+file = "src/game/worn.rs"
+find = '''"minecraft:compass" | "minecraft:filled_map"'''
+put = '''"minecraft:filled_map"'''
+
+[[break]]
+name = "worn gold doesn't calm piglins"
+by = ["a piglin near somebody who wears a gold nugget"]
+side = "horizon"
+file = "src/game/worn.rs"
+find = '''    worn(game).is_some_and(|worn| {
+        worn.each().any(|(handler, index, stack)| {'''
+put = '''    worn(game).is_some_and(|worn| {
+        worn.each().skip(1).any(|(handler, index, stack)| {'''
+
+[[break]]
+name = "a worn leather helmet doesn't keep warm"
+by = ["cold in powder snow"]
+side = "horizon"
+file = "src/game/worn.rs"
+find = '''worn.each().any(|(_, _, stack)| immune.contains('''
+put = '''worn.each().skip(1).any(|(_, _, stack)| immune.contains('''
+
+[[break]]
+name = "slot files that shouldn't count, count"
+by = ["slot files that only count under a condition"]
+side = "horizon"
+file = "src/files.rs"
+find = '''    files.retain(|(id, value)| counts(id, value));'''
+put = '''    files.retain(|(id, value)| counts(id, value) || true);'''
+
+[[break]]
+name = "a bonus for an attribute of another mod gives slots"
+by = ["a bonus on an item for an attribute that another mod adds"]
+side = "horizon"
+file = "src/attributes.rs"
+find = '''.is_some() || added(name).is_some();'''
+put = '''.is_some();'''
+
+[[break]]
+name = "what doesn't fit in the bag can be picked up at once"
+by = ["slots go while the bag is full"]
+side = "horizon"
+file = "src/bag.rs"
+find = '''[0.0, 0.2, 0.0], 40)'''
+put = '''[0.0, 0.2, 0.0], 0)'''
+
+# Two players in two places change what they wear at the same moment, and one of the two changes is forgotten
+[[break]]
+name = "one list of what everybody wears, copied and put back"
+threads = true
+try = ["worn"]
+by = ["bonuses written on an item", "shift-clicks in the window", "reset takes the bonuses along, and more slots come at once"]
+side = "horizon"
+file = "src/server.rs"
+find = '''    NOW.write().unwrap_or_else(|broken| broken.into_inner()).insert(wearer.holder(), worn);
+}
+
+/// Changes what'''
+put = '''    let mut all = NOW.read().unwrap_or_else(|broken| broken.into_inner()).clone();
+    std::thread::sleep(std::time::Duration::from_millis(2)); // the same mistake, only easier to run into
+    all.insert(wearer.holder(), worn);
+    *NOW.write().unwrap_or_else(|broken| broken.into_inner()) = all;
+}
+
+/// Changes what'''
+
+# A command for a player that another region holds
+[[break]]
+name = "a command for somebody in another region is forgotten"
+threads = true
+try = ["worn"]
+by = ["bonuses written on an item", "a bonus for two kinds of slots", "advancements for what is worn"]
+side = "horizon"
+file = "src/commands.rs"
+find = '''        None => server::soon(player.uuid(), deed),'''
+put = '''        None => std::mem::drop((server::soon as fn(u128, Deed), deed)),'''
+
+# The same kind of mistakes in the original: ours has to be the one that is told apart then
+[[break]]
+name = "original: the curse of vanishing doesn't count for what is worn"
+by = ["dying drops what is worn, but for what stays and what vanishes"]
+side = "java"
+file = "src/main/java/top/theillusivec4/curios/common/CuriosCommonEvents.java"
+find = '''        if (!EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP) &&'''
+put = '''        if ('''
+
+[[break]]
+name = "original: what is worn never mends"
+by = ["an orb mends what is worn"]
+side = "java"
+file = "src/main/java/top/theillusivec4/curios/common/CuriosCommonEvents.java"
+find = '''    if (!player.level().isClientSide()) {
+      CuriosApi.getCuriosInventory(player).ifPresent(handler -> {
+        Map<String, ICurioStacksHandler> curios = handler.getCurios();
+        for ('''
+put = '''    if (player.level().isClientSide()) {
+      CuriosApi.getCuriosInventory(player).ifPresent(handler -> {
+        Map<String, ICurioStacksHandler> curios = handler.getCurios();
+        for ('''
+
+[[break]]
+name = "original: endermen don't mind the mask"
+by = ["an enderman that is looked at by somebody with a mask"]
+side = "java"
+file = "src/main/java/top/theillusivec4/curios/common/CuriosCommonEvents.java"
+find = '''            evt.setCanceled(true);
+            break all;'''
+put = '''            break all;'''
+
+[[break]]
+name = "original: an advancement takes every place in a slot"
+by = ["advancements for what is worn"]
+side = "java"
+file = "src/main/java/top/theillusivec4/curios/api/SlotPredicate.java"
+find = '''      return this.index.matches(slotContext.index());'''
+put = '''      return true;'''

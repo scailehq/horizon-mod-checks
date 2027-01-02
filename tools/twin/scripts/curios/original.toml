@@ -1,0 +1,10 @@
+# The original mod, exactly as All the Mods 11 has it, and the NeoForge it runs on.
+neoforge = "26.1.2.130"
+url = "https://cdn.modrinth.com/data/vvuO3ImH/versions/afbhPndf/curios-neoforge-15.0.1%2B26.1.2.jar"
+sha512 = "688b4013e664143ca3acc10c211703cff2893f4cf9bf9d3ea89473488dc2f189579fd17e87b7c800c24a2286a17e6966a3b2ee3e379ed4e92823ce343f913abe"
+# Its source (LGPL-3.0-or-later).
+repository = "https://github.com/TheIllusiveC4/Curios.git"
+commit = "8cc0b1f16c7348d0358f1d01bda2fe473d3a71ad"
+source_roots = ["src/main/java"]
+# Things with a behaviour that only another mod can give them.
+helper = "tools/test-curios"

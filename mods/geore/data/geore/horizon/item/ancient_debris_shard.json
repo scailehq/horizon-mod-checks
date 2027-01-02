@@ -1,9 +1,0 @@
-{
-  "template": "minecraft:flint",
-  "components": {
-    "minecraft:item_model": "geore:ancient_debris_shard",
-    "minecraft:item_name": {
-      "translate": "item.geore.ancient_debris_shard"
-    }
-  }
-}

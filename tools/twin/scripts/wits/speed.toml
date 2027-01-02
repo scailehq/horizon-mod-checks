@@ -1,9 +1,0 @@
-# How much the mod costs, see tools/twin/speed.py. It only works when a command is given, so command blocks give it
-# every tick.
-
-[[scene]]
-name = "command blocks that ask every tick"
-copies = [100, 1000]
-apart = 2
-do = ['setblock ~ ~ ~ minecraft:repeating_command_block{auto:1b,TrackOutput:0b,Command:"witsop minecraft:overworld ~ ~ ~"}']
-plain_do = ['setblock ~ ~ ~ minecraft:repeating_command_block{auto:1b,TrackOutput:0b,Command:"execute if block ~ ~ ~ minecraft:air"}']

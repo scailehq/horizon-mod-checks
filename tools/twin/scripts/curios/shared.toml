@@ -1,0 +1,161 @@
+# Everything in this mod that all regions share, and why that is safe. tools/twin/shared.py finds what is missing here.
+
+[[shared]]
+file = "src/client.rs"
+name = "SEEN"
+why = "The player's own game keeps it, one entry for each entity it sees. A server never touches it"
+
+[[shared]]
+file = "src/client.rs"
+name = "MISSED"
+why = "The player's own game keeps it: who wasn't there at the last look. A server never touches it"
+
+[[shared]]
+file = "src/client.rs"
+name = "SINCE"
+why = "Counts the ticks of the player's own game, so that it looks every hundredth. A server never touches it"
+
+[[shared]]
+file = "src/commands.rs"
+name = "SHOWN"
+why = "One entry for each player, written by the region that holds the player just before it reads it"
+
+[[shared]]
+file = "src/curio.rs"
+name = "CURIOS"
+why = "Filled while the mods load, before any region exists. After that it is only read, whole"
+
+[[shared]]
+file = "src/curio.rs"
+name = "LISTENERS"
+why = "Filled while the mods load, before any region exists. After that it is only read, whole"
+
+[[shared]]
+file = "src/drawing.rs"
+name = "DRAWINGS"
+why = "Filled while the mods load, and only the player's own game draws"
+
+[[shared]]
+file = "src/files.rs"
+name = "READ"
+why = "Taken once with a swap, by the server's own tick alone"
+
+[[shared]]
+file = "src/files.rs"
+name = "WORLD"
+why = "Written once when a world's settings load, before its first tick"
+
+[[shared]]
+file = "src/files.rs"
+name = "FILES"
+why = "Written whole when the game has read all its files, and read by the first tick after that, before the regions go on"
+
+[[shared]]
+file = "src/files.rs"
+name = "NEW"
+why = "One yes or no, taken in one step, so that only one tick uses the files"
+
+[[shared]]
+file = "src/files.rs"
+name = "UNTOLD"
+why = "One yes or no, taken in one step, so that everybody is told once"
+
+[[shared]]
+file = "src/game/clicks.rs"
+name = "KINDS"
+why = "One entry for each number of slots, made once behind the lock and never changed"
+
+[[shared]]
+file = "src/game/window.rs"
+name = "KEPT"
+why = "One entry for each player, and only the region that holds the player touches it"
+
+[[shared]]
+file = "src/inventory.rs"
+name = "WORN"
+why = "Never changes: it says how the game saves what somebody wears"
+
+[[shared]]
+file = "src/looks.rs"
+name = "LOOKS"
+why = "Filled while the mods load, and only the player's own game reads it"
+
+[[shared]]
+file = "src/net.rs"
+name = "TOKENS"
+why = "Written once while the mod loads, and only read after that"
+
+[[shared]]
+file = "src/rules.rs"
+name = "RULES"
+why = "Filled while the mods load, before any region exists. After that it is only read"
+
+[[shared]]
+file = "src/server.rs"
+name = "NOW"
+why = "One entry for everybody who wears something, and only the region that holds them changes it. The others only read, and get it whole"
+
+[[shared]]
+file = "src/server.rs"
+name = "PLAYERS"
+why = "One entry for each player, written whole when the player comes or gets another number. Whoever reads gets the old or the new one"
+
+[[shared]]
+file = "src/server.rs"
+name = "TELL"
+why = "Behind one lock: each player is taken out by the region that holds them"
+
+[[shared]]
+file = "src/server.rs"
+name = "GIVEN"
+why = "One entry for each player, changed behind the lock by the region that holds the player"
+
+[[shared]]
+file = "src/settings.rs"
+name = "ALL"
+why = "Written whole when a file with settings is read, and only read after that"
+
+[[shared]]
+file = "src/settings.rs"
+name = "TOLD"
+why = "Only the player's own game writes and reads it"
+
+[[shared]]
+file = "src/slots.rs"
+name = "SERVER"
+why = "Replaced whole when the game has read its files again. Whoever reads keeps the one they began with"
+
+[[shared]]
+file = "src/slots.rs"
+name = "CLIENT"
+why = "Only the player's own game writes and reads it, whole"
+
+[[shared]]
+file = "src/view.rs"
+name = "OPEN"
+why = "One entry for each player, and only the region that holds the player touches it"
+
+[[shared]]
+file = "src/view.rs"
+name = "WANTS"
+why = "Behind one lock: a region adds what its players want and takes only theirs"
+
+[[shared]]
+file = "src/view.rs"
+name = "SHOWN"
+why = "What the player's own window shows. A server never touches it"
+
+[[shared]]
+file = "src/view.rs"
+name = "TURNS"
+why = "What the player's own mouse did. A server never touches it"
+
+[[shared]]
+file = "src/server.rs"
+name = "SOON"
+why = "Behind one lock: a command adds what it wants of a player, and only the region that holds them takes it out"
+
+[[shared]]
+file = "src/inventory.rs"
+name = "NAME"
+why = "A name that is made once and never changes"

@@ -1,0 +1,18 @@
+# Never in the pack: ../README.md says what it is for.
+id = "testcurios"
+name = "Test curios"
+version = "0.1"
+description = "Tries what other mods can ask of Curios."
+authors = ["scaileflorida"]
+license = "MIT"
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+
+[dependencies]
+curios = "^0.1"
+
+[native]
+game = "26.4.1"
+horizon = "fbf1ec3bd1fa6b7749fb4e9c66f58f94a2e6c5b6"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"
