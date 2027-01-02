@@ -1,0 +1,31 @@
+# Lines in Horizon's log that are expected. Java writes a line of its own for each of these too.
+
+[[line]]
+says = "JEI can't move a recipe: "
+why = "Wrong requests, and slots that refuse an item. The server says why it moved nothing, as the original does in other words"
+most = 60
+situation = "wrong requests"
+
+[[line]]
+says = "A player tried to delete another item than the one on the mouse"
+why = "`throwing away what is on the mouse` names another item once. The original warns too"
+most = 6
+situation = "throwing away what is on the mouse"
+
+[[line]]
+says = "JEI/ERROR. Encountered an invalid line."
+why = "`settings that are wrong` has a line that is no setting"
+most = 6
+situation = "settings that are wrong"
+
+[[line]]
+says = "JEI/ERROR. string must be 'true' or 'false'"
+why = "`settings that are wrong` has a setting that is neither"
+most = 6
+situation = "settings that are wrong"
+
+[[line]]
+says = "payload jei:"
+why = "Ten players send a broken message in `what the original refuses`, and are thrown out as in Java. Horizon says so in its log"
+most = 10
+situation = "what the original refuses"

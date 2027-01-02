@@ -1,9 +1,0 @@
-{
-  "template": "minecraft:flint",
-  "components": {
-    "minecraft:item_model": "geore:platinum_shard",
-    "minecraft:item_name": {
-      "translate": "item.geore.platinum_shard"
-    }
-  }
-}

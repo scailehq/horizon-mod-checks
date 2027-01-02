@@ -137,12 +137,40 @@ public class Facts {
                 put(fact, "book", () -> BuiltInRegistries.RECIPE_BOOK_CATEGORY.getKey(recipe.value().recipeBookCategory()).toString());
                 out.println(fact);
             }
+            // Which items lie in which tab of the creative inventory, in which order. Of Minecraft's own tabs only what the mod put there
+            CreativeModeTabs.tryRebuildTabContents(server.getWorldData().enabledFeatures(), true, server.registryAccess());
+            for (var tab : BuiltInRegistries.CREATIVE_MODE_TAB) {
+                var id = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
+                boolean own = id.getNamespace().equals(of);
+                if (tab.getType() != CreativeModeTab.Type.CATEGORY || !own && !id.getNamespace().equals("minecraft")) continue;
+                var fact = new JsonObject();
+                fact.addProperty("kind", "tab");
+                fact.addProperty("id", id.toString());
+                put(fact, "title", () -> tab.getDisplayName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents words
+                    ? words.getKey() : tab.getDisplayName().getString());
+                if (own) fact.add("icon", stack(ops, tab.getIconItem()));
+                var items = new JsonArray();
+                for (var stack : tab.getDisplayItems())
+                    if (own || BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(of)) items.add(stack(ops, stack));
+                fact.add("items", items);
+                int last = 0;  // how many of the mod's are the last ones of the tab
+                for (var stack : tab.getDisplayItems()) last = BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(of) ? last + 1 : 0;
+                fact.addProperty("last", last);
+                if (own || !items.isEmpty()) out.println(fact);
+            }
             var end = new JsonObject();
             end.addProperty("kind", "end");
             out.println(end);
         } catch (Throwable error) {
             error.printStackTrace();
         }
+    }
+
+    static JsonObject stack(com.mojang.serialization.DynamicOps<JsonElement> ops, ItemStack stack) {
+        var said = new JsonObject();
+        said.addProperty("id", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+        said.add("components", net.minecraft.core.component.DataComponentPatch.CODEC.encodeStart(ops, stack.getComponentsPatch()).getOrThrow());
+        return said;
     }
 
     static <T extends Comparable<T>> String name(BlockState state, net.minecraft.world.level.block.state.properties.Property<T> property) {

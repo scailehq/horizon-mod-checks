@@ -1,0 +1,327 @@
+# Mistakes made on purpose, one at a time, to see whether the twin run notices them. The code a window runs is not played there.
+
+[[break]]
+name = "as many as fit is only one"
+try = ["recipes"]
+by = ["as many as fit"]
+side = "horizon"
+file = "src/transfer/fill.rs"
+find = '''
+let taken = if request.max {'''
+put = '''
+let taken = if request.max && request.crafting.is_empty() {'''
+
+[[break]]
+name = "one slot gets more than the others"
+try = ["recipes"]
+by = ["as many as fit, but of some only one fits"]
+side = "horizon"
+file = "src/transfer/fill.rs"
+find = '''
+let limit = if request.complete_sets {'''
+put = '''
+let limit = if request.complete_sets && request.crafting.is_empty() {'''
+
+[[break]]
+name = "what lay in the grid is gone"
+try = ["recipes"]
+by = ["the same recipe again, and then another"]
+side = "horizon"
+file = "src/transfer/fill.rs"
+find = '''
+            left.push(stack);'''
+put = '''
+            drop(stack);'''
+
+[[break]]
+name = "the slot that was named does not matter"
+try = ["recipes"]
+by = ["as many as fit", "from two places into one slot"]
+side = "horizon"
+file = "src/transfer/fill.rs"
+find = '''
+std::iter::once(&want.hint).chain(crafting)'''
+put = '''
+crafting.iter()'''
+
+[[break]]
+name = "a recipe that is not whole takes its items along"
+try = ["recipes"]
+by = ["not enough for a whole recipe"]
+side = "horizon"
+file = "src/transfer/fill.rs"
+find = '''
+                    window.set(slot, Some(stack));
+'''
+put = '''
+                    drop((slot, stack));
+'''
+
+[[break]]
+name = "two kinds go into one slot"
+try = ["recipes"]
+by = ["names and other data stay apart"]
+side = "horizon"
+file = "src/transfer/fill.rs"
+find = '''
+.is_some_and(|other| !W::same(&other.stack, &stack))'''
+put = '''
+.is_some_and(|_| false)'''
+
+[[break]]
+name = "a slot may be in both lists"
+try = ["recipes"]
+by = ["wrong requests"]
+side = "horizon"
+file = "src/transfer/fill.rs"
+find = '''
+crafting.intersection(&inventory).next()'''
+put = '''
+crafting.intersection(&inventory).next().filter(|_| false)'''
+
+[[break]]
+name = "a list may be too long"
+try = ["recipes"]
+by = ["wrong requests"]
+side = "horizon"
+file = "src/transfer/fill.rs"
+find = '''
+slots.len() > window.slots()'''
+put = '''
+slots.len() > window.slots() + 100'''
+
+[[break]]
+name = "items come from slots that were not named"
+try = ["recipes"]
+by = ["wrong requests"]
+side = "horizon"
+file = "src/transfer/fill.rs"
+find = '''
+!crafting.contains(&op.from) && !inventory.contains(&op.from)'''
+put = '''
+!crafting.contains(&op.from) && op.from == u32::MAX'''
+
+[[break]]
+name = "what goes back does not join others of its kind"
+try = ["recipes"]
+by = ["the same recipe again, and then another"]
+side = "horizon"
+file = "src/transfer/fill.rs"
+find = '''
+window.gives(slot) && window.get(slot).is_some_and(|there| window.stackable(&there))'''
+put = '''
+window.gives(slot) && window.get(slot).is_some_and(|there| window.stackable(&there)) && slots.is_empty()'''
+
+[[break]]
+name = "what fits nowhere is gone"
+try = ["recipes"]
+by = ["a full bag, so what lay there falls"]
+side = "horizon"
+file = "src/game/fill.rs"
+find = '''
+self.fallen.push(stack);'''
+put = '''
+drop(stack);'''
+
+[[break]]
+name = "who only watches is not heard"
+try = ["cheating"]
+by = ["an operator who only watches"]
+side = "horizon"
+file = "src/game/fill.rs"
+find = '''
+game.online_player_record(player).is_some()'''
+put = '''
+game.online_player_record(player).is_some_and(|guest| !guest.spectator())'''
+
+[[break]]
+name = "who only watches moves a recipe"
+try = ["watching"]
+by = ["who only watches moves nothing into a chest"]
+side = "horizon"
+file = "src/net.rs"
+find = '''
+let watches = player.is_spectator(host) == Some(true);'''
+put = '''
+let watches = player.is_spectator(host).is_none();'''
+
+[[break]]
+name = "more on the mouse than a stack"
+try = ["cheating"]
+by = ["on the mouse"]
+side = "horizon"
+file = "src/game/fill.rs"
+find = '''
+let count = most.min(there.count + new.count);'''
+put = '''
+let count = there.count + new.count + most - most;'''
+
+[[break]]
+name = "any item is thrown away"
+try = ["cheating"]
+by = ["throwing away what is on the mouse"]
+side = "horizon"
+file = "src/game/fill.rs"
+find = '''
+Some(there) if there.item == asked.item =>'''
+put = '''
+Some(there) if there.item == asked.item || there.count > 0 =>'''
+
+[[break]]
+name = "every player is an operator"
+try = ["cheating"]
+by = ["who may not cheat"]
+side = "horizon"
+file = "src/server.rs"
+find = '''
+        level >= 2
+    } else'''
+put = '''
+        level < 9
+    } else'''
+
+[[break]]
+name = "creative players may always cheat"
+try = ["operators"]
+by = ["operators, but no creative players"]
+side = "horizon"
+file = "src/server.rs"
+find = '''
+if settings.creative && creative {'''
+put = '''
+if creative {'''
+
+[[break]]
+name = "everybody may use the give command"
+try = ["give"]
+by = ["who may use the give command"]
+side = "horizon"
+file = "src/server.rs"
+find = '''
+settings.give && give()'''
+put = '''
+settings.give || give()'''
+
+[[break]]
+name = "the same item again is told again"
+try = ["cheating"]
+by = ["in the hotbar"]
+side = "horizon"
+file = "src/server.rs"
+find = '''
+there.count() == stack.count() && there.is_stackable_with(&stack)'''
+put = '''
+there.count() == stack.count() && there.is_stackable_with(&stack) && slot > 9'''
+
+[[break]]
+name = "everybody hears who gave what"
+try = ["cheating"]
+by = ["an operator gives"]
+side = "horizon"
+file = "src/server.rs"
+find = '''
+if other == player || other.permission_level(host).is_some_and(|level| level >= 2) {'''
+put = '''
+if other == player || other.permission_level(host).is_some_and(|level| level < 9) {'''
+
+[[break]]
+name = "it is said although the world says no"
+try = ["quiet"]
+by = ["nothing is said"]
+side = "horizon"
+file = "src/server.rs"
+find = '''
+    if says {'''
+put = '''
+    if says || logs {'''
+
+[[break]]
+name = "all items are written in white"
+try = ["cheating"]
+by = ["an operator gives"]
+side = "horizon"
+file = "src/server.rs"
+find = '''
+        rarity = [2, 2, 3, 3][rarity];
+    }'''
+put = '''
+        rarity = [2, 2, 3, 3][rarity];
+    }
+    rarity = 0;'''
+
+[[break]]
+name = "a changed settings file is not read again"
+try = ["changes"]
+by = ["the settings change while playing"]
+side = "horizon"
+file = "src/server.rs"
+find = '''
+if time.is_some() && time != watched.1 {'''
+put = '''
+if time.is_some() && time < watched.1 {'''
+
+[[break]]
+name = "the settings of an older JEI are forgotten"
+try = ["older"]
+by = ["the settings of an older JEI"]
+side = "horizon"
+file = "src/server.rs"
+find = '''
+        take_over(name, &text, &mut settings);'''
+put = '''
+        take_over(name, "", &mut settings); drop(text);'''
+
+[[break]]
+name = "the settings of a pack are forgotten"
+try = ["pack"]
+by = ["the settings that a pack gives to new worlds"]
+side = "horizon"
+file = "src/server.rs"
+find = '''
+"jei/server/world/default/{}"'''
+put = '''
+"jei/server/world/none/{}"'''
+
+[[break]]
+name = "who may cheat is not told"
+try = ["nobody", "give"]
+by = ["who may use the give command"]
+side = "horizon"
+file = "src/server.rs"
+find = '''
+.filter(|(may, _)| *may)'''
+put = '''
+.filter(|(may, who)| *may && who.is_empty())'''
+
+[[break]]
+name = "moving none is only refused"
+try = ["thrown out"]
+by = ["what the original refuses"]
+side = "horizon"
+file = "src/net.rs"
+find = '''
+op.count.0 < 1'''
+put = '''
+op.count.0 < -9'''
+
+[[break]]
+name = "the answer is always yes"
+try = ["recipes"]
+by = ["wrong requests"]
+side = "horizon"
+file = "src/net.rs"
+find = '''
+ANSWERS.lock().unwrap_or_else(PoisonError::into_inner).push((player, id, moved));'''
+put = '''
+ANSWERS.lock().unwrap_or_else(PoisonError::into_inner).push((player, id, moved || id > 0));'''
+
+[[break]]
+name = "a region throws away what players of another one asked"
+try = ["blocks"]
+threads = true
+side = "horizon"
+file = "src/net.rs"
+find = '''
+ASKED.lock().unwrap_or_else(PoisonError::into_inner).extract_if(.., |asked| mine(asked.player)).collect()'''
+put = '''
+std::mem::take(&mut *ASKED.lock().unwrap_or_else(PoisonError::into_inner)).into_iter().filter(|asked| mine(asked.player)).collect()'''

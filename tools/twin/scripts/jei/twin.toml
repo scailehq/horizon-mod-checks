@@ -1,0 +1,2499 @@
+# Twin run of Just Enough Items 29.54.0.123 and our port: only what the server does. Anna and the others are players who really are on the
+# server, and send JEI's own messages as its + button and its cheat mode do. What the window shows is not here, see Checks in the mod's MOD.md.
+# Slots of the crafting table: 0 the result, 1 to 9 the grid, 10 to 36 the bag (container.9 to 35), 37 to 45 the hotbar (container.0 to 8).
+# Every window is closed before the middle of a situation, because Java loses by chance what lies in an open one when the server stops.
+tolerance = 0.0
+plain = false  # without the mod nobody knows its messages, and a player who sends one is thrown out
+channels = [
+  [1, "jei:recipe_transfer_counted_with_result", "3", 0],
+  [1, "jei:request_cheat_permission", "3", 0],
+  [1, "jei:give_item_stack", "3", 0],
+  [1, "jei:set_hotbar_item_stack", "3", 0],
+  [1, "jei:delete_player_item", "3", 0],
+  [1, "jei:recipe_transfer_result", "3", 1],
+  [1, "jei:cheat_permission", "3", 1],
+]
+
+[messages]
+"jei:recipe_transfer_counted_with_result" = "[number number number] [number] [number] bool bool number"  # [from, to, how many], the recipe's slots, the player's slots, all that fit, whole sets, its number
+"jei:recipe_transfer_result" = "number bool"
+"jei:request_cheat_permission" = ""
+"jei:cheat_permission" = "bool [string]"
+"jei:give_item_stack" = "item number"  # 0 in the bag, 1 on the mouse
+"jei:set_hotbar_item_stack" = "item number"
+"jei:delete_player_item" = "item"
+
+[[world]]
+name = "recipes"
+
+[[world]]
+name = "watching"
+
+[[world]]
+name = "blocks"
+
+[[world]]
+name = "cheating"
+
+[[world]]
+name = "quiet"
+
+[[world]]
+name = "thrown out"
+
+[[world]]
+name = "give"
+[world.files]
+[world.files.java]
+"world/serverconfig/jei/jei-server.ini" = '''
+[permissions]
+enableCheatModeForOp = false
+enableCheatModeForCreative = false
+enableCheatModeForGive = true
+'''
+[world.files.horizon]
+"world/serverconfig/jei/jei-server.ini" = '''
+[permissions]
+enableCheatModeForOp = false
+enableCheatModeForCreative = false
+enableCheatModeForGive = true
+'''
+
+[[world]]
+name = "nobody"
+[world.files]
+[world.files.java]
+"world/serverconfig/jei/jei-server.ini" = '''
+[permissions]
+enableCheatModeForOp = false
+enableCheatModeForCreative = false
+enableCheatModeForGive = false
+'''
+[world.files.horizon]
+"world/serverconfig/jei/jei-server.ini" = '''
+[permissions]
+enableCheatModeForOp = false
+enableCheatModeForCreative = false
+enableCheatModeForGive = false
+'''
+
+[[world]]
+name = "operators"
+[world.files]
+[world.files.java]
+"world/serverconfig/jei/jei-server.ini" = '''
+[permissions]
+enableCheatModeForOp = true
+enableCheatModeForCreative = false
+enableCheatModeForGive = false
+'''
+[world.files.horizon]
+"world/serverconfig/jei/jei-server.ini" = '''
+[permissions]
+enableCheatModeForOp = true
+enableCheatModeForCreative = false
+enableCheatModeForGive = false
+'''
+
+[[world]]
+name = "creative"
+[world.files]
+[world.files.java]
+"world/serverconfig/jei/jei-server.ini" = '''
+[permissions]
+enableCheatModeForOp = false
+enableCheatModeForCreative = true
+enableCheatModeForGive = false
+'''
+[world.files.horizon]
+"world/serverconfig/jei/jei-server.ini" = '''
+[permissions]
+enableCheatModeForOp = false
+enableCheatModeForCreative = true
+enableCheatModeForGive = false
+'''
+
+# The file of JEI before it had one of its own form.
+[[world]]
+name = "older"
+[world.files]
+[world.files.java]
+"world/serverconfig/jei-server.toml" = '''
+["cheat mode"]
+	enableCheatModeForOp = false
+	enableCheatModeForCreative = true
+	enableCheatModeForGive = true
+'''
+[world.files.horizon]
+"world/serverconfig/jei-server.toml" = '''
+["cheat mode"]
+	enableCheatModeForOp = false
+	enableCheatModeForCreative = true
+	enableCheatModeForGive = true
+'''
+
+[[world]]
+name = "pack"
+[world.files]
+[world.files.java]
+"config/jei/server/world/default/jei-server.ini" = '''
+[permissions]
+enableCheatModeForOp = true
+enableCheatModeForCreative = false
+enableCheatModeForGive = true
+'''
+[world.files.horizon]
+"config/jei/server/world/default/jei-server.ini" = '''
+[permissions]
+enableCheatModeForOp = true
+enableCheatModeForCreative = false
+enableCheatModeForGive = true
+'''
+
+[[world]]
+name = "broken"
+[world.files]
+[world.files.java]
+"world/serverconfig/jei/jei-server.ini" = '''
+[permissions]
+enableCheatModeForOp = maybe
+enableCheatModeForCreative = false
+what is this
+'''
+[world.files.horizon]
+"world/serverconfig/jei/jei-server.ini" = '''
+[permissions]
+enableCheatModeForOp = maybe
+enableCheatModeForCreative = false
+what is this
+'''
+
+[[world]]
+name = "changes"
+[world.files]
+[world.files.java]
+"world/serverconfig/jei/jei-server.ini" = '''
+[permissions]
+enableCheatModeForOp = true
+enableCheatModeForCreative = true
+enableCheatModeForGive = false
+'''
+[world.files.horizon]
+"world/serverconfig/jei/jei-server.ini" = '''
+[permissions]
+enableCheatModeForOp = true
+enableCheatModeForCreative = true
+enableCheatModeForGive = false
+'''
+
+[files.refused]
+[files.refused.java]
+"world/serverconfig/jei/jei-server.ini" = '''
+[permissions]
+enableCheatModeForOp = false
+enableCheatModeForCreative = false
+enableCheatModeForGive = false
+'''
+[files.refused.horizon]
+"world/serverconfig/jei/jei-server.ini" = '''
+[permissions]
+enableCheatModeForOp = false
+enableCheatModeForCreative = false
+enableCheatModeForGive = false
+'''
+
+[files.allowed]
+[files.allowed.java]
+"world/serverconfig/jei/jei-server.ini" = '''
+[permissions]
+enableCheatModeForOp = true
+enableCheatModeForCreative = false
+enableCheatModeForGive = false
+'''
+[files.allowed.horizon]
+"world/serverconfig/jei/jei-server.ini" = '''
+[permissions]
+enableCheatModeForOp = true
+enableCheatModeForCreative = false
+enableCheatModeForGive = false
+'''
+
+# B40
+[[case]]
+world = "recipes"
+name = "one recipe into a crafting table"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:crafting_table',
+  'item replace entity @@Anna@@ container.0 with minecraft:coal 5',
+  'item replace entity @@Anna@@ container.9 with minecraft:stick 7',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:coal", "recipe_transfer_result"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 2, 1], [10, 5, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 1]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40. What lay there goes back first
+[[case]]
+world = "recipes"
+name = "the same recipe again, and then another"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:crafting_table',
+  'item replace entity @@Anna@@ container.0 with minecraft:coal 5',
+  'item replace entity @@Anna@@ container.9 with minecraft:stick 7',
+  'item replace entity @@Anna@@ container.10 with minecraft:oak_planks 9',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:oak_planks"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 2, 1], [10, 5, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 1]',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 2, 1], [10, 5, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 2]',
+]
+[[case.step]]
+at = 4
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[11, 1, 1], [11, 2, 1], [11, 4, 1], [11, 5, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 3]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40
+[[case]]
+world = "recipes"
+name = "as many as fit"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:crafting_table',
+  'item replace entity @@Anna@@ container.0 with minecraft:oak_planks 64',
+  'item replace entity @@Anna@@ container.1 with minecraft:oak_planks 40',
+  'item replace entity @@Anna@@ container.9 with minecraft:oak_planks 64',
+  'item replace entity @@Anna@@ container.20 with minecraft:stick 23',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:oak_planks"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 1, 1], [37, 2, 1], [37, 3, 1], [37, 5, 1], [21, 8, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], true, true, 1]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40
+[[case]]
+world = "recipes"
+name = "as many as fit, but of some only one fits"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:crafting_table',
+  'item replace entity @@Anna@@ container.0 with minecraft:milk_bucket',
+  'item replace entity @@Anna@@ container.1 with minecraft:milk_bucket',
+  'item replace entity @@Anna@@ container.2 with minecraft:milk_bucket',
+  'item replace entity @@Anna@@ container.3 with minecraft:milk_bucket',
+  'item replace entity @@Anna@@ container.4 with minecraft:sugar 20',
+  'item replace entity @@Anna@@ container.5 with minecraft:egg 9',
+  'item replace entity @@Anna@@ container.6 with minecraft:wheat 30',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:milk_bucket"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 1, 1], [38, 2, 1], [39, 3, 1], [41, 4, 1], [42, 5, 1], [41, 6, 1], [43, 7, 1], [43, 8, 1], [43, 9, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], true, true, 1]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40. A window of a mod may ask for this
+[[case]]
+world = "recipes"
+name = "as many as fit, whole sets or not"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:crafting_table',
+  'item replace entity @@Anna@@ container.0 with minecraft:coal 3',
+  'item replace entity @@Anna@@ container.9 with minecraft:stick 40',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:stick"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 2, 1], [10, 5, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], true, false, 1]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40
+[[case]]
+world = "recipes"
+name = "from two places into one slot"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:crafting_table',
+  'item replace entity @@Anna@@ container.0 with minecraft:stick 2',
+  'item replace entity @@Anna@@ container.9 with minecraft:stick 3',
+  'item replace entity @@Anna@@ container.10 with minecraft:coal 1',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:stick"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 5, 2], [10, 5, 2], [11, 2, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 1]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40
+[[case]]
+world = "recipes"
+name = "the slot that was named has too few, another has enough"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:crafting_table',
+  'item replace entity @@Anna@@ container.0 with minecraft:stick 1',
+  'item replace entity @@Anna@@ container.9 with minecraft:stick 9',
+  'item replace entity @@Anna@@ container.10 with minecraft:coal 4',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:stick"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 5, 3], [11, 2, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 1]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B42. Nothing moves
+[[case]]
+world = "recipes"
+name = "not enough for a whole recipe"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:crafting_table',
+  'item replace entity @@Anna@@ container.0 with minecraft:oak_planks 3',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:oak_planks"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 1, 1], [37, 2, 1], [37, 4, 1], [37, 5, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 1]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40
+[[case]]
+world = "recipes"
+name = "not enough, and what is in the table counts too"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:crafting_table',
+  'item replace entity @@Anna@@ container.0 with minecraft:oak_planks 4',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:oak_planks"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 1, 1], [37, 2, 1], [37, 4, 1], [37, 5, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 1]',
+]
+[[case.step]]
+at = 4
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[1, 7, 1], [2, 8, 1], [4, 9, 1], [5, 1, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 2]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40, B42. Two kinds in one slot are refused
+[[case]]
+world = "recipes"
+name = "names and other data stay apart"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:crafting_table',
+  'item replace entity @@Anna@@ container.0 with minecraft:paper[custom_name="one"] 5',
+  'item replace entity @@Anna@@ container.1 with minecraft:paper[custom_name="two"] 5',
+  'item replace entity @@Anna@@ container.2 with minecraft:paper 5',
+  'item replace entity @@Anna@@ container.3 with minecraft:diamond_sword[damage=12]',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["one", "two"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 1, 1], [38, 1, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 1]',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 1, 1], [38, 2, 1], [39, 3, 1], [40, 4, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 2]',
+]
+[[case.step]]
+at = 4
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[39, 1, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], true, true, 3]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40. Not read at tick 3: what a command puts in the bag shows in an open window a tick later in Horizon
+[[case]]
+world = "recipes"
+name = "a full bag, so what lay there falls"
+players = ["Anna"]
+ticks = 16
+read = [0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+ignore = [{ path = "minecraft:item.*.Motion*", why = "Which way it falls is chance, in Java too" }, { path = "minecraft:item.*.Rotation*", why = "Which way it falls is chance, in Java too" }, { path = "minecraft:item.*.Pos*", why = "Which way it falls is chance, in Java too" }, { path = "minecraft:item.*.fall_distance*", why = "Which way it falls is chance, in Java too" }, { path = "minecraft:item.*.OnGround*", why = "Which way it falls is chance, in Java too" }, { path = "minecraft:item.*.Lifespan", why = "NeoForge writes this itself, with every item. Horizon has no such field" }, { path = "minecraft:item.*.Item.id", why = "Which of the two lies first in the list is chance, in Java too. How many of each there are is in items all" }]
+do = [
+  'setblock ~2 ~ ~ minecraft:crafting_table',
+  'item replace entity @@Anna@@ container.0 with minecraft:coal 1',
+  'item replace entity @@Anna@@ container.1 with minecraft:stick 1',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+  'entities minecraft:item',
+]
+expect_text = ["minecraft:oak_planks"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 2, 1], [38, 5, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 1]',
+]
+[[case.step]]
+at = 3
+do = [
+  'item replace entity @@Anna@@ container.1 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.2 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.3 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.4 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.5 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.6 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.7 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.8 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.9 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.10 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.11 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.12 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.13 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.14 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.15 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.16 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.17 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.18 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.19 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.20 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.21 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.22 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.23 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.24 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.25 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.26 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.27 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.28 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.29 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.30 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.31 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.32 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.33 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.34 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.35 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.0 with minecraft:oak_planks 64',
+]
+[[case.step]]
+at = 4
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 1, 1], [37, 2, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 2]',
+]
+[[case.step]]
+at = 7
+do = [
+  '!Anna close',
+]
+
+# B42. In this order: a slot that is not there; a place that is not one of the recipe's; from the result; from an empty slot; from a slot that was not named; one slot in both lists; the result is one of the slots; a list that is too long; a slot below zero; a list with a slot below zero; nothing at all; without any slots.
+# Each gets a no, nothing moves, and the last request still works
+[[case]]
+world = "recipes"
+name = "wrong requests"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:crafting_table',
+  'item replace entity @@Anna@@ container.0 with minecraft:coal 5',
+  'item replace entity @@Anna@@ container.9 with minecraft:stick 7',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:coal", "99"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[99, 2, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 1]',
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 11, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 2]',
+  '!Anna message jei:recipe_transfer_counted_with_result [[[0, 2, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 3]',
+  '!Anna message jei:recipe_transfer_counted_with_result [[[20, 2, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 4]',
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 2, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14], false, true, 5]',
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 2, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9, 37], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 6]',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 2, 1]], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 7]',
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 2, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37], false, true, 8]',
+  '!Anna message jei:recipe_transfer_counted_with_result [[[-1, 2, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 9]',
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 2, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, -1], false, true, 10]',
+  '!Anna message jei:recipe_transfer_counted_with_result [[], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 11]',
+  '!Anna message jei:recipe_transfer_counted_with_result [[], [], [], false, true, 12]',
+]
+[[case.step]]
+at = 4
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 2, 1], [10, 5, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], false, true, 99]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40. What was made shows that it really lay in the grid
+[[case]]
+world = "recipes"
+name = "the grid of the bag"
+players = ["Anna"]
+ticks = 14
+do = [
+  'item replace entity @@Anna@@ container.0 with minecraft:oak_log 9',
+  'item replace entity @@Anna@@ container.1 with minecraft:oak_planks 9',
+]
+watch = [
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:oak_planks"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[36, 1, 1]], [1, 2, 3, 4], [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44], false, true, 1]',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna click 0 0 shift',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 1, 1], [37, 2, 1], [37, 3, 1], [37, 4, 1]], [1, 2, 3, 4], [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44], true, true, 2]',
+]
+[[case.step]]
+at = 4
+do = [
+  '!Anna click 0 0 shift',
+]
+[[case.step]]
+at = 5
+do = [
+  '!Anna close',
+]
+
+# B40, B42
+[[case]]
+world = "blocks"
+name = "a recipe into a furnace"
+players = ["Anna"]
+ticks = 14
+# A diamond never melts: with regions on the clock runs, and how far it had cooked at the look was chance.
+do = [
+  'setblock ~2 ~ ~ minecraft:furnace',
+  'item replace entity @@Anna@@ container.0 with minecraft:diamond 9',
+  'item replace entity @@Anna@@ container.1 with minecraft:coal 9',
+  'item replace entity @@Anna@@ container.2 with minecraft:dirt 9',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+  'command data get block ~2 ~ ~ Items',
+]
+expect_text = ["minecraft:diamond"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[30, 0, 1]], [0], [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], false, true, 1]',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[31, 1, 1]], [1], [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], true, true, 2]',
+]
+[[case.step]]
+at = 4
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[32, 1, 1]], [1], [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], false, true, 3]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40, B42
+[[case]]
+world = "blocks"
+name = "a recipe into a smoker"
+players = ["Anna"]
+ticks = 14
+saves_late = "What burns goes on by itself, and when its land was saved is chance"
+do = [
+  'setblock ~2 ~ ~ minecraft:smoker',
+  'item replace entity @@Anna@@ container.0 with minecraft:beef 9',
+  'item replace entity @@Anna@@ container.1 with minecraft:potato 9',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+  'command data get block ~2 ~ ~ Items',
+]
+expect_text = ["minecraft:beef"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[30, 0, 1]], [0], [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], true, true, 1]',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[31, 0, 1]], [0], [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], false, true, 2]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40, B42
+[[case]]
+world = "blocks"
+name = "a recipe into a blast furnace"
+players = ["Anna"]
+ticks = 14
+# Beef never cooks in here, for the same reason as in the furnace.
+do = [
+  'setblock ~2 ~ ~ minecraft:blast_furnace',
+  'item replace entity @@Anna@@ container.0 with minecraft:beef 9',
+  'item replace entity @@Anna@@ container.1 with minecraft:lava_bucket',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+  'command data get block ~2 ~ ~ Items',
+]
+expect_text = ["minecraft:beef"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[30, 0, 1]], [0], [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], true, true, 1]',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[31, 1, 1]], [1], [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], false, true, 2]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40, B42
+[[case]]
+world = "blocks"
+name = "a recipe into a brewing stand"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:brewing_stand',
+  'item replace entity @@Anna@@ container.0 with minecraft:glass_bottle 3',
+  'item replace entity @@Anna@@ container.1 with minecraft:potion',
+  'item replace entity @@Anna@@ container.2 with minecraft:potion',
+  'item replace entity @@Anna@@ container.3 with minecraft:nether_wart 9',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+  'command data get block ~2 ~ ~ Items',
+]
+expect_text = ["minecraft:nether_wart"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[32, 0, 1], [33, 1, 1], [34, 2, 1], [35, 3, 1]], [0, 1, 2, 3], [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40], true, true, 1]',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[35, 0, 1]], [0, 1, 2, 3], [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40], false, true, 2]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40, B42
+[[case]]
+world = "blocks"
+name = "a recipe into an anvil"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:anvil',
+  'item replace entity @@Anna@@ container.0 with minecraft:iron_sword[damage=100]',
+  'item replace entity @@Anna@@ container.1 with minecraft:iron_ingot 9',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+  'command data get block ~2 ~ ~ Items',
+]
+expect_text = ["minecraft:iron_sword"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[30, 0, 1], [31, 1, 1]], [0, 1], [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], false, true, 1]',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[31, 1, 1], [0, 0, 1]], [0, 1], [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], true, true, 2]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40, B42
+[[case]]
+world = "blocks"
+name = "a recipe into a smithing table"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:smithing_table',
+  'item replace entity @@Anna@@ container.0 with minecraft:netherite_upgrade_smithing_template 2',
+  'item replace entity @@Anna@@ container.1 with minecraft:diamond_sword',
+  'item replace entity @@Anna@@ container.2 with minecraft:netherite_ingot 3',
+  'item replace entity @@Anna@@ container.3 with minecraft:dirt 3',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+  'command data get block ~2 ~ ~ Items',
+]
+expect_text = ["minecraft:netherite_ingot"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[31, 0, 1], [32, 1, 1], [33, 2, 1]], [0, 1, 2], [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39], false, true, 1]',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[34, 1, 1]], [0, 1, 2], [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39], false, true, 2]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40, B42
+[[case]]
+world = "blocks"
+name = "a recipe into a stonecutter"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:stonecutter',
+  'item replace entity @@Anna@@ container.0 with minecraft:stone 9',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+  'command data get block ~2 ~ ~ Items',
+]
+expect_text = ["minecraft:stone"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[29, 0, 1]], [0], [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37], true, true, 1]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40, B42
+[[case]]
+world = "blocks"
+name = "a recipe into a grindstone"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:grindstone',
+  'item replace entity @@Anna@@ container.0 with minecraft:iron_sword[damage=100]',
+  'item replace entity @@Anna@@ container.1 with minecraft:iron_sword[damage=50]',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+  'command data get block ~2 ~ ~ Items',
+]
+expect_text = ["minecraft:iron_sword"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[30, 0, 1], [31, 1, 1]], [0, 1], [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], false, true, 1]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40, B42
+[[case]]
+world = "blocks"
+name = "a recipe into a chest"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:chest',
+  'item replace entity @@Anna@@ container.0 with minecraft:stone 9',
+  'item replace entity @@Anna@@ container.1 with minecraft:dirt 9',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+  'command data get block ~2 ~ ~ Items',
+]
+expect_text = ["minecraft:stone"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[54, 0, 3], [55, 26, 1]], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26], [27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62], true, true, 1]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40, B42
+[[case]]
+world = "blocks"
+name = "a recipe into a crafter"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:crafter',
+  'item replace entity @@Anna@@ container.0 with minecraft:stone 9',
+  'item replace entity @@Anna@@ container.1 with minecraft:dirt 9',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+  'command data get block ~2 ~ ~ Items',
+]
+expect_text = ["minecraft:stone"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[36, 0, 1], [37, 4, 1]], [0, 1, 2, 3, 4, 5, 6, 7, 8], [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44], true, true, 1]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B40, B42. One takes what the other put there
+[[case]]
+world = "recipes"
+name = "two players at one chest"
+players = ["Anna", "Bert"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:chest',
+  'item replace entity @@Anna@@ container.0 with minecraft:stone 20',
+  'item replace entity @@Bert@@ container.0 with minecraft:dirt 20',
+]
+watch = [
+  'menu Anna',
+  'menu Bert',
+  'player Anna',
+  'player Bert',
+  'heard Anna',
+  'heard Bert',
+  'items all',
+]
+expect_text = ["minecraft:stone"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+  '!Bert use_on 2 0 0 4',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[54, 0, 5]], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26], [27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62], false, true, 1]',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Bert message jei:recipe_transfer_counted_with_result [[[54, 1, 5]], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26], [27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62], false, true, 1]',
+]
+[[case.step]]
+at = 4
+do = [
+  '!Bert message jei:recipe_transfer_counted_with_result [[[0, 2, 5]], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26], [27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62], false, true, 2]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+  '!Bert close',
+]
+
+# B42
+[[case]]
+world = "recipes"
+name = "a creative player"
+players = ["Anna"]
+ticks = 14
+not_survival = "The game mode is what this is about"
+do = [
+  'gamemode creative @@Anna@@',
+  'item replace entity @@Anna@@ container.0 with minecraft:oak_log 9',
+]
+watch = [
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:oak_log"]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[36, 1, 1]], [1, 2, 3, 4], [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44], false, true, 1]',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna click 0 0 shift',
+]
+[[case.step]]
+at = 5
+do = [
+  '!Anna close',
+]
+
+# B84
+[[case]]
+world = "watching"
+name = "who only watches moves nothing into a furnace"
+players = ["Anna"]
+ticks = 14
+not_survival = "The game mode is what this is about"
+do = [
+  'gamemode spectator @@Anna@@',
+  'setblock ~2 ~ ~ minecraft:furnace',
+  'item replace entity @@Anna@@ container.0 with minecraft:diamond 9',
+  'item replace entity @@Anna@@ container.1 with minecraft:coal 9',
+  'item replace entity @@Anna@@ container.2 with minecraft:dirt 9',
+]
+watch = [
+  'heard Anna',
+  'command /data get entity @@Anna@@ Inventory[0].count',
+]
+expect_text = ["jei:recipe_transfer_result"]
+on_purpose = [
+  { watch = 'heard Anna', port = [[["gameMode.changed", {}, [[["gameMode.spectator", {}, []]]]]], ["message", "jei:recipe_transfer_result", [1, false]]], row = "B84", why = "a spectator moves nothing" },
+  { watch = 'command /data get entity @@Anna@@ Inventory[0].count', port = "@@Anna@@ has the following entity data: 9", row = "B84", why = "so it is all still there" },
+]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[30, 0, 1]], [0], [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], false, true, 1]',
+]
+
+# B84
+[[case]]
+world = "watching"
+name = "who only watches moves nothing into a smoker"
+players = ["Anna"]
+ticks = 14
+not_survival = "The game mode is what this is about"
+do = [
+  'gamemode spectator @@Anna@@',
+  'setblock ~2 ~ ~ minecraft:smoker',
+  'item replace entity @@Anna@@ container.0 with minecraft:beef 9',
+  'item replace entity @@Anna@@ container.1 with minecraft:potato 9',
+]
+watch = [
+  'heard Anna',
+  'command /data get entity @@Anna@@ Inventory[0].count',
+]
+expect_text = ["jei:recipe_transfer_result"]
+on_purpose = [
+  { watch = 'heard Anna', port = [[["gameMode.changed", {}, [[["gameMode.spectator", {}, []]]]]], ["message", "jei:recipe_transfer_result", [1, false]]], row = "B84", why = "a spectator moves nothing" },
+  { watch = 'command /data get entity @@Anna@@ Inventory[0].count', port = "@@Anna@@ has the following entity data: 9", row = "B84", why = "so it is all still there" },
+]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[30, 0, 1]], [0], [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], true, true, 1]',
+]
+
+# B84
+[[case]]
+world = "watching"
+name = "who only watches moves nothing into a blast furnace"
+players = ["Anna"]
+ticks = 14
+not_survival = "The game mode is what this is about"
+do = [
+  'gamemode spectator @@Anna@@',
+  'setblock ~2 ~ ~ minecraft:blast_furnace',
+  'item replace entity @@Anna@@ container.0 with minecraft:beef 9',
+  'item replace entity @@Anna@@ container.1 with minecraft:lava_bucket',
+]
+watch = [
+  'heard Anna',
+  'command /data get entity @@Anna@@ Inventory[0].count',
+]
+expect_text = ["jei:recipe_transfer_result"]
+on_purpose = [
+  { watch = 'heard Anna', port = [[["gameMode.changed", {}, [[["gameMode.spectator", {}, []]]]]], ["message", "jei:recipe_transfer_result", [1, false]]], row = "B84", why = "a spectator moves nothing" },
+  { watch = 'command /data get entity @@Anna@@ Inventory[0].count', port = "@@Anna@@ has the following entity data: 9", row = "B84", why = "so it is all still there" },
+]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[30, 0, 1]], [0], [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], true, true, 1]',
+]
+
+# B84
+[[case]]
+world = "watching"
+name = "who only watches moves nothing into a brewing stand"
+players = ["Anna"]
+ticks = 14
+not_survival = "The game mode is what this is about"
+do = [
+  'gamemode spectator @@Anna@@',
+  'setblock ~2 ~ ~ minecraft:brewing_stand',
+  'item replace entity @@Anna@@ container.0 with minecraft:glass_bottle 3',
+  'item replace entity @@Anna@@ container.1 with minecraft:potion',
+  'item replace entity @@Anna@@ container.2 with minecraft:potion',
+  'item replace entity @@Anna@@ container.3 with minecraft:nether_wart 9',
+]
+watch = [
+  'heard Anna',
+  'command /data get entity @@Anna@@ Inventory[0].count',
+]
+expect_text = ["jei:recipe_transfer_result"]
+on_purpose = [
+  { watch = 'heard Anna', port = [[["gameMode.changed", {}, [[["gameMode.spectator", {}, []]]]]], ["message", "jei:recipe_transfer_result", [1, false]]], row = "B84", why = "a spectator moves nothing" },
+  { watch = 'command /data get entity @@Anna@@ Inventory[0].count', port = "@@Anna@@ has the following entity data: 3", row = "B84", why = "so it is all still there" },
+]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[32, 0, 1], [33, 1, 1], [34, 2, 1], [35, 3, 1]], [0, 1, 2, 3], [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40], true, true, 1]',
+]
+
+# B84
+[[case]]
+world = "watching"
+name = "who only watches moves nothing into an anvil"
+players = ["Anna"]
+ticks = 14
+not_survival = "The game mode is what this is about"
+do = [
+  'gamemode spectator @@Anna@@',
+  'setblock ~2 ~ ~ minecraft:anvil',
+  'item replace entity @@Anna@@ container.0 with minecraft:iron_sword[damage=100]',
+  'item replace entity @@Anna@@ container.1 with minecraft:iron_ingot 9',
+]
+watch = [
+  'heard Anna',
+  'command /data get entity @@Anna@@ Inventory[0].count',
+]
+expect_text = ["jei:recipe_transfer_result"]
+on_purpose = [
+  { watch = 'heard Anna', port = [[["gameMode.changed", {}, [[["gameMode.spectator", {}, []]]]]], ["message", "jei:recipe_transfer_result", [1, false]]], row = "B84", why = "a spectator moves nothing" },
+  { watch = 'command /data get entity @@Anna@@ Inventory[0].count', port = "@@Anna@@ has the following entity data: 1", row = "B84", why = "so it is all still there" },
+]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[30, 0, 1], [31, 1, 1]], [0, 1], [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], false, true, 1]',
+]
+
+# B84
+[[case]]
+world = "watching"
+name = "who only watches moves nothing into a smithing table"
+players = ["Anna"]
+ticks = 14
+not_survival = "The game mode is what this is about"
+do = [
+  'gamemode spectator @@Anna@@',
+  'setblock ~2 ~ ~ minecraft:smithing_table',
+  'item replace entity @@Anna@@ container.0 with minecraft:netherite_upgrade_smithing_template 2',
+  'item replace entity @@Anna@@ container.1 with minecraft:diamond_sword',
+  'item replace entity @@Anna@@ container.2 with minecraft:netherite_ingot 3',
+  'item replace entity @@Anna@@ container.3 with minecraft:dirt 3',
+]
+watch = [
+  'heard Anna',
+  'command /data get entity @@Anna@@ Inventory[0].count',
+]
+expect_text = ["jei:recipe_transfer_result"]
+on_purpose = [
+  { watch = 'heard Anna', port = [[["gameMode.changed", {}, [[["gameMode.spectator", {}, []]]]]], ["message", "jei:recipe_transfer_result", [1, false]]], row = "B84", why = "a spectator moves nothing" },
+  { watch = 'command /data get entity @@Anna@@ Inventory[0].count', port = "@@Anna@@ has the following entity data: 2", row = "B84", why = "so it is all still there" },
+]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[31, 0, 1], [32, 1, 1], [33, 2, 1]], [0, 1, 2], [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39], false, true, 1]',
+]
+
+# B84
+[[case]]
+world = "watching"
+name = "who only watches moves nothing into a stonecutter"
+players = ["Anna"]
+ticks = 14
+not_survival = "The game mode is what this is about"
+do = [
+  'gamemode spectator @@Anna@@',
+  'setblock ~2 ~ ~ minecraft:stonecutter',
+  'item replace entity @@Anna@@ container.0 with minecraft:stone 9',
+]
+watch = [
+  'heard Anna',
+  'command /data get entity @@Anna@@ Inventory[0].count',
+]
+expect_text = ["jei:recipe_transfer_result"]
+on_purpose = [
+  { watch = 'heard Anna', port = [[["gameMode.changed", {}, [[["gameMode.spectator", {}, []]]]]], ["message", "jei:recipe_transfer_result", [1, false]]], row = "B84", why = "a spectator moves nothing" },
+  { watch = 'command /data get entity @@Anna@@ Inventory[0].count', port = "@@Anna@@ has the following entity data: 9", row = "B84", why = "so it is all still there" },
+]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[29, 0, 1]], [0], [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37], true, true, 1]',
+]
+
+# B84
+[[case]]
+world = "watching"
+name = "who only watches moves nothing into a grindstone"
+players = ["Anna"]
+ticks = 14
+not_survival = "The game mode is what this is about"
+do = [
+  'gamemode spectator @@Anna@@',
+  'setblock ~2 ~ ~ minecraft:grindstone',
+  'item replace entity @@Anna@@ container.0 with minecraft:iron_sword[damage=100]',
+  'item replace entity @@Anna@@ container.1 with minecraft:iron_sword[damage=50]',
+]
+watch = [
+  'heard Anna',
+  'command /data get entity @@Anna@@ Inventory[0].count',
+]
+expect_text = ["jei:recipe_transfer_result"]
+on_purpose = [
+  { watch = 'heard Anna', port = [[["gameMode.changed", {}, [[["gameMode.spectator", {}, []]]]]], ["message", "jei:recipe_transfer_result", [1, false]]], row = "B84", why = "a spectator moves nothing" },
+  { watch = 'command /data get entity @@Anna@@ Inventory[0].count', port = "@@Anna@@ has the following entity data: 1", row = "B84", why = "so it is all still there" },
+]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[30, 0, 1], [31, 1, 1]], [0, 1], [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], false, true, 1]',
+]
+
+# B84
+[[case]]
+world = "watching"
+name = "who only watches moves nothing into a chest"
+players = ["Anna"]
+ticks = 14
+not_survival = "The game mode is what this is about"
+do = [
+  'gamemode spectator @@Anna@@',
+  'setblock ~2 ~ ~ minecraft:chest',
+  'item replace entity @@Anna@@ container.0 with minecraft:stone 9',
+  'item replace entity @@Anna@@ container.1 with minecraft:dirt 9',
+]
+watch = [
+  'heard Anna',
+  'command /data get entity @@Anna@@ Inventory[0].count',
+]
+expect_text = ["jei:recipe_transfer_result"]
+on_purpose = [
+  { watch = 'heard Anna', port = [[["gameMode.changed", {}, [[["gameMode.spectator", {}, []]]]]], ["message", "jei:recipe_transfer_result", [1, false]]], row = "B84", why = "a spectator moves nothing" },
+  { watch = 'command /data get entity @@Anna@@ Inventory[0].count', port = "@@Anna@@ has the following entity data: 9", row = "B84", why = "so it is all still there" },
+]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[54, 0, 3], [55, 26, 1]], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26], [27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62], true, true, 1]',
+]
+
+# B84
+[[case]]
+world = "watching"
+name = "who only watches moves nothing into a crafter"
+players = ["Anna"]
+ticks = 14
+not_survival = "The game mode is what this is about"
+do = [
+  'gamemode spectator @@Anna@@',
+  'setblock ~2 ~ ~ minecraft:crafter',
+  'item replace entity @@Anna@@ container.0 with minecraft:stone 9',
+  'item replace entity @@Anna@@ container.1 with minecraft:dirt 9',
+]
+watch = [
+  'heard Anna',
+  'command /data get entity @@Anna@@ Inventory[0].count',
+]
+expect_text = ["jei:recipe_transfer_result"]
+on_purpose = [
+  { watch = 'heard Anna', port = [[["gameMode.changed", {}, [[["gameMode.spectator", {}, []]]]]], ["message", "jei:recipe_transfer_result", [1, false]]], row = "B84", why = "a spectator moves nothing" },
+  { watch = 'command /data get entity @@Anna@@ Inventory[0].count', port = "@@Anna@@ has the following entity data: 9", row = "B84", why = "so it is all still there" },
+]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[36, 0, 1], [37, 4, 1]], [0, 1, 2, 3, 4, 5, 6, 7, 8], [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44], true, true, 1]',
+]
+
+# B84
+[[case]]
+world = "watching"
+name = "who only watches moves nothing into a crafting table"
+players = ["Anna"]
+ticks = 14
+not_survival = "The game mode is what this is about"
+do = [
+  'gamemode spectator @@Anna@@',
+  'setblock ~2 ~ ~ minecraft:crafting_table',
+  'item replace entity @@Anna@@ container.0 with minecraft:stone 9',
+]
+watch = [
+  'heard Anna',
+  'command /data get entity @@Anna@@ Inventory[0].count',
+]
+expect_text = ["jei:recipe_transfer_result"]
+on_purpose = [
+  { watch = 'heard Anna', port = [[["gameMode.changed", {}, [[["gameMode.spectator", {}, []]]]]], ["message", "jei:recipe_transfer_result", [1, false]]], row = "B84", why = "a spectator moves nothing" },
+  { watch = 'command /data get entity @@Anna@@ Inventory[0].count', port = "@@Anna@@ has the following entity data: 9", row = "B84", why = "so it is all still there" },
+]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[37, 1, 1]], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], true, true, 1]',
+]
+
+# B84
+[[case]]
+world = "watching"
+name = "who only watches moves nothing in their own grid"
+players = ["Anna"]
+ticks = 14
+not_survival = "The game mode is what this is about"
+do = [
+  'gamemode spectator @@Anna@@',
+  'item replace entity @@Anna@@ container.0 with minecraft:oak_log 9',
+]
+watch = [
+  'heard Anna',
+  'command /data get entity @@Anna@@ Inventory[0].count',
+]
+expect_text = ["jei:recipe_transfer_result"]
+on_purpose = [
+  { watch = 'heard Anna', port = [[["gameMode.changed", {}, [[["gameMode.spectator", {}, []]]]]], ["message", "jei:recipe_transfer_result", [1, false]]], row = "B84", why = "a spectator moves nothing" },
+  { watch = 'command /data get entity @@Anna@@ Inventory[0].count', port = "@@Anna@@ has the following entity data: 9", row = "B84", why = "so it is all still there" },
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:recipe_transfer_counted_with_result [[[36, 1, 1]], [1, 2, 3, 4], [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44], false, true, 1]',
+]
+
+[[case]]
+world = "cheating"
+name = "an operator gives"
+players = ["Anna", "Bert", "Cleo"]
+ticks = 12
+do = [
+  'op @@Anna@@',
+  'op @@Bert@@',
+  '!wait 1',
+]
+watch = [
+  'player Anna',
+  'heard Anna',
+  'heard Bert',
+  'heard Cleo',
+  'items all',
+]
+expect_text = ["commands.give.success.single", "chat.type.admin", "minecraft:diamond"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna message jei:request_cheat_permission []',
+  '!Bert message jei:request_cheat_permission []',
+  '!Cleo message jei:request_cheat_permission []',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 64}, 0]',
+]
+[[case.step]]
+at = 4
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:dragon_egg", "count": 1}, 0]',
+  '!Anna message jei:give_item_stack [{"id": "minecraft:enchanted_book", "count": 1}, 0]',
+  '!Anna message jei:give_item_stack [{"id": "minecraft:nether_star", "count": 1}, 0]',
+]
+
+# B48. What does not fit lies on the ground
+[[case]]
+world = "cheating"
+name = "an operator with a full bag gives"
+players = ["Anna"]
+ticks = 12
+do = [
+  'op @@Anna@@',
+  '!wait 1',
+  'item replace entity @@Anna@@ container.1 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.2 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.3 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.4 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.5 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.6 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.7 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.8 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.9 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.10 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.11 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.12 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.13 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.14 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.15 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.16 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.17 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.18 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.19 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.20 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.21 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.22 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.23 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.24 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.25 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.26 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.27 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.28 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.29 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.30 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.31 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.32 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.33 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.34 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.35 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.0 with minecraft:stone 60',
+]
+watch = [
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:stone"]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:stone", "count": 10}, 0]',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 3}, 0]',
+]
+
+# B48, B50. The second is the command of the game itself. Not read at ticks 2 and 5: Java shows an
+# item for one tick then, and Horizon does not, with its own command neither
+[[case]]
+world = "cheating"
+name = "a creative player with a full bag gives"
+players = ["Anna"]
+ticks = 12
+read = [0, 1, 3, 4, 6, 7, 8, 9, 10, 11, 12]
+not_survival = "The game mode is what this is about"
+do = [
+  'gamemode creative @@Anna@@',
+  'item replace entity @@Anna@@ container.0 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.1 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.2 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.3 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.4 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.5 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.6 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.7 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.8 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.9 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.10 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.11 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.12 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.13 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.14 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.15 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.16 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.17 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.18 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.19 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.20 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.21 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.22 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.23 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.24 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.25 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.26 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.27 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.28 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.29 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.30 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.31 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.32 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.33 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.34 with minecraft:dirt 64',
+  'item replace entity @@Anna@@ container.35 with minecraft:dirt 64',
+]
+watch = [
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:dirt"]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 3}, 0]',
+]
+[[case.step]]
+at = 5
+do = [
+  'give @@Anna@@ minecraft:emerald 3',
+]
+
+# B48. More of the same up to a stack, and something else in its place
+[[case]]
+world = "cheating"
+name = "on the mouse"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:crafting_table',
+  'op @@Anna@@',
+  '!wait 1',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:stone", "minecraft:diamond"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:stone", "count": 40}, 1]',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:stone", "count": 40}, 1]',
+]
+[[case.step]]
+at = 4
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:stone", "count": 1}, 1]',
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 2}, 1]',
+]
+[[case.step]]
+at = 5
+do = [
+  '!Anna click 10 0',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B48. Only the item that the message names
+[[case]]
+world = "cheating"
+name = "throwing away what is on the mouse"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:crafting_table',
+  'op @@Anna@@',
+  '!wait 1',
+  'item replace entity @@Anna@@ container.0 with minecraft:stone 5',
+  'item replace entity @@Anna@@ container.1 with minecraft:diamond 5',
+  'item replace entity @@Anna@@ container.2 with minecraft:dirt 5',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:diamond"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna click 37 0',
+  '!Anna message jei:delete_player_item [{"id": "minecraft:stone", "count": 1}]',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna click 38 0',
+  '!Anna message jei:delete_player_item [{"id": "minecraft:stone", "count": 5}]',
+]
+[[case.step]]
+at = 4
+do = [
+  '!Anna click 38 0',
+]
+[[case.step]]
+at = 5
+do = [
+  '!Anna message jei:delete_player_item [{"id": "minecraft:dirt", "count": 1}]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B48. What lay there is gone, and the same again says nothing
+[[case]]
+world = "cheating"
+name = "in the hotbar"
+players = ["Anna"]
+ticks = 12
+do = [
+  'op @@Anna@@',
+  '!wait 1',
+  'item replace entity @@Anna@@ container.2 with minecraft:dirt 5',
+  'item replace entity @@Anna@@ container.3 with minecraft:stone 5',
+]
+watch = [
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:diamond"]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:set_hotbar_item_stack [{"id": "minecraft:diamond", "count": 3}, 0]',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:set_hotbar_item_stack [{"id": "minecraft:diamond", "count": 3}, 2]',
+]
+[[case.step]]
+at = 4
+do = [
+  '!Anna message jei:set_hotbar_item_stack [{"id": "minecraft:stone", "count": 5}, 3]',
+]
+[[case.step]]
+at = 5
+do = [
+  '!Anna message jei:set_hotbar_item_stack [{"id": "minecraft:stone", "count": 6}, 3]',
+  '!Anna message jei:set_hotbar_item_stack [{"id": "minecraft:apple", "count": 64}, 8]',
+]
+
+# B50
+[[case]]
+world = "cheating"
+name = "who may not cheat"
+players = ["Anna"]
+ticks = 14
+do = [
+  'setblock ~2 ~ ~ minecraft:crafting_table',
+  'item replace entity @@Anna@@ container.0 with minecraft:stone 5',
+]
+watch = [
+  'menu Anna',
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["cheat_permission", "permission.op", "permission.creative"]
+[[case.step]]
+at = 1
+do = [
+  '!Anna use_on 2 0 0 4',
+]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:request_cheat_permission []',
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 1]',
+  '!Anna message jei:set_hotbar_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+]
+[[case.step]]
+at = 4
+do = [
+  '!Anna click 37 0',
+  '!Anna message jei:delete_player_item [{"id": "minecraft:stone", "count": 5}]',
+]
+[[case.step]]
+at = 6
+do = [
+  '!Anna close',
+]
+
+# B50
+[[case]]
+world = "cheating"
+name = "a creative player cheats, and not any more in survival"
+players = ["Anna"]
+ticks = 12
+not_survival = "The game mode is what this is about"
+do = [
+  'gamemode creative @@Anna@@',
+]
+watch = [
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:diamond", "cheat_permission"]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:request_cheat_permission []',
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+]
+[[case.step]]
+at = 4
+do = [
+  'gamemode survival @@Anna@@',
+]
+[[case.step]]
+at = 5
+do = [
+  '!Anna message jei:request_cheat_permission []',
+  '!Anna message jei:give_item_stack [{"id": "minecraft:stone", "count": 1}, 0]',
+]
+
+# B50
+[[case]]
+world = "cheating"
+name = "an operator and not any more"
+players = ["Anna"]
+ticks = 12
+do = [
+  'op @@Anna@@',
+  '!wait 1',
+]
+watch = [
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:diamond", "cheat_permission"]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+]
+[[case.step]]
+at = 4
+do = [
+  'deop @@Anna@@',
+  '!wait 1',
+]
+[[case.step]]
+at = 5
+do = [
+  '!Anna message jei:request_cheat_permission []',
+  '!Anna message jei:give_item_stack [{"id": "minecraft:stone", "count": 1}, 0]',
+]
+
+# B48
+[[case]]
+world = "cheating"
+name = "an operator who only watches"
+players = ["Anna"]
+ticks = 12
+not_survival = "The game mode is what this is about"
+do = [
+  'op @@Anna@@',
+  'gamemode spectator @@Anna@@',
+  '!wait 1',
+]
+watch = [
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:diamond"]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:set_hotbar_item_stack [{"id": "minecraft:stone", "count": 4}, 3]',
+]
+[[case.step]]
+at = 4
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:dirt", "count": 2}, 1]',
+]
+[[case.step]]
+at = 5
+do = [
+  '!Anna close',
+]
+
+# B49
+[[case]]
+world = "cheating"
+name = "the name in its team"
+players = ["Anna", "Bert"]
+ticks = 12
+do = [
+  'team add red@@x+0@@',
+  'team modify red@@x+0@@ color red',
+  'team modify red@@x+0@@ prefix "[R] "',
+  'team join red@@x+0@@ @@Anna@@',
+  'op @@Anna@@',
+  'op @@Bert@@',
+  '!wait 1',
+]
+watch = [
+  'player Anna',
+  'heard Anna',
+  'heard Bert',
+]
+expect_text = ["[R] ", "minecraft:diamond"]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+]
+
+# B49. Read only while the rule is on: with regions Horizon answers our own `data get` with nothing while it is off
+[[case]]
+world = "quiet"
+name = "nothing is said"
+players = ["Anna", "Bert"]
+ticks = 12
+read = [0, 8, 9, 10, 11, 12]
+do = [
+  'op @@Anna@@',
+  'op @@Bert@@',
+  '!wait 1',
+]
+watch = [
+  'player Anna',
+  'heard Anna',
+  'heard Bert',
+]
+expect_text = ["minecraft:diamond"]
+[[case.step]]
+at = 1
+do = [
+  'gamerule send_command_feedback false',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+]
+[[case.step]]
+at = 6
+do = [
+  'gamerule send_command_feedback true',
+]
+
+# B50, B58
+[[case]]
+world = "give"
+name = "who may use the give command"
+players = ["Anna", "Bert", "Cleo"]
+ticks = 12
+not_survival = "The game mode is what this is about"
+do = [
+  'op @@Anna@@',
+  'gamemode creative @@Bert@@',
+  '!wait 1',
+]
+watch = [
+  'player Anna',
+  'player Bert',
+  'player Cleo',
+  'heard Anna',
+  'heard Bert',
+  'heard Cleo',
+]
+expect_text = ["permission.give", "minecraft:diamond"]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:request_cheat_permission []',
+  '!Bert message jei:request_cheat_permission []',
+  '!Cleo message jei:request_cheat_permission []',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+  '!Bert message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+  '!Cleo message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+]
+
+# B50, B58
+[[case]]
+world = "nobody"
+name = "nobody may"
+players = ["Anna", "Bert", "Cleo"]
+ticks = 12
+not_survival = "The game mode is what this is about"
+do = [
+  'op @@Anna@@',
+  'gamemode creative @@Bert@@',
+  '!wait 1',
+]
+watch = [
+  'player Anna',
+  'player Bert',
+  'player Cleo',
+  'heard Anna',
+  'heard Bert',
+  'heard Cleo',
+]
+expect_text = ["cheat_permission"]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:request_cheat_permission []',
+  '!Bert message jei:request_cheat_permission []',
+  '!Cleo message jei:request_cheat_permission []',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+  '!Bert message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+  '!Cleo message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+]
+
+# B50, B58
+[[case]]
+world = "operators"
+name = "operators, but no creative players"
+players = ["Anna", "Bert", "Cleo"]
+ticks = 12
+not_survival = "The game mode is what this is about"
+do = [
+  'op @@Anna@@',
+  'gamemode creative @@Bert@@',
+  '!wait 1',
+]
+watch = [
+  'player Anna',
+  'player Bert',
+  'player Cleo',
+  'heard Anna',
+  'heard Bert',
+  'heard Cleo',
+]
+expect_text = ["permission.op", "minecraft:diamond"]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:request_cheat_permission []',
+  '!Bert message jei:request_cheat_permission []',
+  '!Cleo message jei:request_cheat_permission []',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+  '!Bert message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+  '!Cleo message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+]
+
+# B50, B58
+[[case]]
+world = "creative"
+name = "creative players, but no operators"
+players = ["Anna", "Bert", "Cleo"]
+ticks = 12
+not_survival = "The game mode is what this is about"
+do = [
+  'op @@Anna@@',
+  'gamemode creative @@Bert@@',
+  '!wait 1',
+]
+watch = [
+  'player Anna',
+  'player Bert',
+  'player Cleo',
+  'heard Anna',
+  'heard Bert',
+  'heard Cleo',
+]
+expect_text = ["permission.creative", "minecraft:diamond"]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:request_cheat_permission []',
+  '!Bert message jei:request_cheat_permission []',
+  '!Cleo message jei:request_cheat_permission []',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+  '!Bert message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+  '!Cleo message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+]
+
+# B58. They are taken over
+[[case]]
+world = "older"
+name = "the settings of an older JEI"
+players = ["Anna", "Bert", "Cleo"]
+ticks = 12
+not_survival = "The game mode is what this is about"
+do = [
+  'op @@Anna@@',
+  'gamemode creative @@Bert@@',
+  '!wait 1',
+]
+watch = [
+  'player Anna',
+  'player Bert',
+  'player Cleo',
+  'heard Anna',
+  'heard Bert',
+  'heard Cleo',
+]
+expect_text = ["permission.creative", "permission.give"]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:request_cheat_permission []',
+  '!Bert message jei:request_cheat_permission []',
+  '!Cleo message jei:request_cheat_permission []',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+  '!Bert message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+  '!Cleo message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+]
+
+# B58
+[[case]]
+world = "pack"
+name = "the settings that a pack gives to new worlds"
+players = ["Anna", "Bert", "Cleo"]
+ticks = 12
+not_survival = "The game mode is what this is about"
+do = [
+  'op @@Anna@@',
+  'gamemode creative @@Bert@@',
+  '!wait 1',
+]
+watch = [
+  'player Anna',
+  'player Bert',
+  'player Cleo',
+  'heard Anna',
+  'heard Bert',
+  'heard Cleo',
+]
+expect_text = ["permission.op", "permission.give"]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:request_cheat_permission []',
+  '!Bert message jei:request_cheat_permission []',
+  '!Cleo message jei:request_cheat_permission []',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+  '!Bert message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+  '!Cleo message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+]
+
+# B58. What can not be read counts as its first value
+[[case]]
+world = "broken"
+name = "settings that are wrong"
+players = ["Anna", "Bert", "Cleo"]
+ticks = 12
+not_survival = "The game mode is what this is about"
+do = [
+  'op @@Anna@@',
+  'gamemode creative @@Bert@@',
+  '!wait 1',
+]
+watch = [
+  'player Anna',
+  'player Bert',
+  'player Cleo',
+  'heard Anna',
+  'heard Bert',
+  'heard Cleo',
+]
+expect_text = ["permission.op"]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:request_cheat_permission []',
+  '!Bert message jei:request_cheat_permission []',
+  '!Cleo message jei:request_cheat_permission []',
+]
+[[case.step]]
+at = 3
+do = [
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+  '!Bert message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+  '!Cleo message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+]
+
+# B58
+[[case]]
+world = "changes"
+name = "the settings change while playing"
+players = ["Anna"]
+ticks = 120
+do = [
+  'op @@Anna@@',
+  '!wait 1',
+]
+watch = [
+  'player Anna',
+  'heard Anna',
+  'items all',
+]
+expect_text = ["minecraft:diamond", "cheat_permission"]
+[[case.step]]
+at = 2
+do = [
+  '!Anna message jei:request_cheat_permission []',
+  '!Anna message jei:give_item_stack [{"id": "minecraft:diamond", "count": 1}, 0]',
+]
+[[case.step]]
+at = 10
+do = [
+  '!files refused',
+  '!wait 3',
+]
+[[case.step]]
+at = 50
+do = [
+  '!wait 1',
+  '!Anna message jei:request_cheat_permission []',
+  '!Anna message jei:give_item_stack [{"id": "minecraft:stone", "count": 1}, 0]',
+]
+[[case.step]]
+at = 52
+do = [
+  '!files allowed',
+  '!wait 3',
+]
+[[case.step]]
+at = 110
+do = [
+  '!wait 1',
+  '!Anna message jei:request_cheat_permission []',
+  '!Anna message jei:give_item_stack [{"id": "minecraft:apple", "count": 1}, 0]',
+]
+
+# B42. Who sends it is thrown out: moving none, a place in the hotbar that is not there (two), an empty item (two), a byte too many (two), one too few, a way of giving
+# that does not exist, moving less than none. Nobody here may cheat: the message is read first
+[[case]]
+world = "thrown out"
+name = "what the original refuses"
+players = ["Anna", "Bert", "Cleo", "Dora", "Emil", "Finn", "Gina", "Hugo", "Ines", "Jana", "Karl"]
+ticks = 8
+not_with = { parallel = "The same as with regions", regions = "With the clock running a run stops when a player is thrown out", reopen = "Nobody who was thrown out comes back after the restart, in Java neither" }
+do = [
+  '!Bert message jei:recipe_transfer_counted_with_result [[[36, 1, 0]], [1], [36], false, true, 1]',
+  '!Cleo message jei:set_hotbar_item_stack [{"id": "minecraft:stone", "count": 1}, 9]',
+  '!Dora message jei:set_hotbar_item_stack [{"id": "minecraft:stone", "count": 1}, -1]',
+  '!Emil message jei:give_item_stack raw 0000',
+  '!Finn message jei:recipe_transfer_counted_with_result raw 00000000000100',
+  '!Gina message jei:recipe_transfer_counted_with_result raw 0000000000',
+  '!Hugo message jei:request_cheat_permission raw 00',
+  '!Ines message jei:delete_player_item raw 00',
+  '!Jana message jei:give_item_stack [{"id": "minecraft:stone", "count": 1}, 2]',
+  '!Karl message jei:recipe_transfer_counted_with_result [[[36, 1, -1]], [1], [36], false, true, 1]',
+]
+watch = [
+  'heard Anna',
+]
+expect_text = ["Bert_0", "Cleo_0", "Dora_0", "Emil_0", "Finn_0", "Gina_0", "Hugo_0", "Ines_0", "Jana_0", "Karl_0", "cheat_permission"]
+[[case.step]]
+at = 5
+do = [
+  '!Anna message jei:request_cheat_permission []',
+]

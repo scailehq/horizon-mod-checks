@@ -1,0 +1,78 @@
+# Programs that only this mod has. See tools/twin/README.md and docs/checks.md.
+
+[[test]]
+name = "the names of tags"
+program = "tools/jei-texts/texts.py"
+
+[[setting]]
+name = [
+    "searchCompletionEnabled",
+    "maxSearchCompletionRows",
+    "overlaysEnabled",
+    "ingredientSortStages",
+    "toastReflowEnabled",
+    "compactInventoryEffects",
+    "hideIngredientsWhenNotSearching",
+    "bookmarkOutputAsRecipe",
+    "dragToRearrangeBookmarksEnabled",
+    "bookmarkTooltipPreview",
+    "bookmarkTooltipIngredients",
+    "holdShiftToShowBookmarkTooltipFeatures",
+    "guiResizeEnabled",
+    "smoothScrollingEnabled",
+    "recipeSlotCyclingEnabled",
+    "showTagRecipesEnabled",
+    "recipeGuiHeight",
+    "recipeGuiWidth",
+    "maxRecipeGuiColumns",
+    "navigationMode",
+    "recipeSortingBookmarks",
+    "recipeSortingCraftable",
+    "enableRecipesGuiIngredientsSummary",
+    "showCreativeTabNamesEnabled",
+    "tagContentTooltipEnabled",
+    "hideSingleTagContentTooltipEnabled",
+    "lookupFluidContentsEnabled",
+    "lookupBlockTagsEnabled",
+    "enabled",
+    "maxRows",
+    "maxColumns",
+    "maxIngredients",
+    "displaySide",
+    "giveMode",
+    "cheatToHotbarUsingHotkeysEnabled",
+    "showHiddenIngredients",
+    "debugIngredientsEnabled",
+    "debugGuis",
+    "debugInputs",
+    "debugInfoTooltipsEnabled",
+    "modNameSearchMode",
+    "tagSearchMode",
+    "tooltipSearchMode",
+    "colorSearchMode",
+    "identifierSearchMode",
+    "creativeTabSearchMode",
+    "searchAdvancedTooltips",
+    "searchModIds",
+    "searchModAliases",
+    "searchShortModNames",
+    "searchIngredientAliases",
+    "horizontalAlignment",
+    "verticalAlignment",
+    "layoutMode",
+    "navigationVisibility",
+    "shrinkToFit",
+    "searchColors",
+    "modNameFormat",
+    "dragDelayInMilliseconds",
+    "smoothScrollRate",
+]
+why = "only the player's own window reads it: changed in both real windows and looked at there"
+
+[[setting]]
+name = [
+    "catchRenderErrorsEnabled",
+    "recipeSyncWarningEnabled",
+    "logSuffixTreeStats",
+]
+why = "only the player's own window reads it, and how it feels or what it logs can't be seen in a picture. NOT TESTED, MOD.md says so too"

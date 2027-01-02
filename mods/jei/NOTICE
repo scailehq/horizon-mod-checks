@@ -1,0 +1,19 @@
+Just Enough Items for Horizon is a port of Just Enough Items 29.54.0.123 to Horizon.
+
+Original author: mezz, with the people who helped on https://github.com/mezz/JustEnoughItems
+Original licence: MIT License, reproduced in LICENSE
+The translations, pictures, colours and icon.png are the original's, by mezz, its helpers and its translators.
+
+Changed: the code was written anew in Rust for Horizon after the original's Java code.
+
+The settings files are written the way MezzConfig 0.7.6 writes them, https://github.com/mezz/MezzConfig, by mezz, also
+under the MIT License. None of its files are in here.
+
+412 names of tags in assets/jei/lang/en_us.json are from NeoForge 26.1.2.130, assets/c/lang/en_us.json,
+https://github.com/neoforged/NeoForge, by the NeoForged team and contributors, under the GNU Lesser General Public
+License, version 2.1. Horizon doesn't have these names. They are unchanged.
+
+The shared tags in data/c and data/neoforge are from the same NeoForge, under the same licence. They are the ones that Horizon doesn't
+have, with the same things in them.
+
+mezz didn't make or support this version. Report its problems to whoever gave you this pack.

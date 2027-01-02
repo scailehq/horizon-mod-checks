@@ -20,7 +20,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 
 MODS = Path(__file__).resolve().parents[2] / 'mods'
-SETTING = r'\.\s*define(?:InRange|InList|Enum|List|ListAllowEmpty)?\(\s*(?:List\.of\(|Arrays\.asList\()?\s*"([^"]+)"'
+SETTING = r'\.\s*(?:define(?:InRange|InList|Enum|List|ListAllowEmpty)?|add(?:Boolean|Integer|Long|Float|Double|String|Enum|List|EnumList))\(\s*(?:List\.of\(|Arrays\.asList\()?\s*"([^"]+)"'
 FOUND = {'setting': SETTING, 'command': r'(?<!Component\.)\bliteral\(\s*"([^"]+)"', 'event': r'@SubscribeEvent[^{;]*?\(\s*(?:final\s+)?([\w.]+)',
          'event, by addListener': r'addListener\([^;]*?(\w+)::(\w+)', 'event, by Fabric': r'(\w+)\.EVENT\.register|\b(\w+)\.\w+\.register\(',
          'message': r'(?:implements|,)\s*CustomPacketPayload\b()', 'key': r'new KeyMapping\(\s*"([^"]+)"'}

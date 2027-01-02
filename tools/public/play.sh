@@ -4,6 +4,11 @@ set -e
 mkdir -p "$TWIN_RECORDED"; touch "$RUNNER_TEMP/begin"
 export BUILDS=$PWD/builds CHECKS_SAVED=$RUNNER_TEMP/saved
 printf '%s' "$PIECES" > "$RUNNER_TEMP/pieces.json"
+# The whole pack: every mod in one game, see tools/pack/apart.py
+if [ "$MOD" = pack ]; then
+  mkdir -p "$RUNNER_TEMP/part" "$RUNNER_TEMP/recorded"
+  exec python3 tools/pack/apart.py play "$RUNNER_TEMP/pieces.json" "$RUNNER_TEMP/part"
+fi
 code=0
 lscpu | grep 'Model name' > "$RUNNER_TEMP/busy" || true  # GitHub has several kinds, and some things only show on one
 vmstat -t 10 >> "$RUNNER_TEMP/busy" & busy=$!
@@ -11,6 +16,8 @@ python3 tools/workshop/checks.py "$MOD" --pieces "$RUNNER_TEMP/pieces.json" || c
 kill "$busy"
 # Where the time went: which server waited and played when, and how busy the computer was
 echo "::group::What the computer did"; sort "/tmp/twin-room-$(id -u)/timeline" 2>/dev/null || true; cat "$RUNNER_TEMP/busy"; echo "::endgroup::"
+# Which situations noticed each planted mistake, to compare one run with another
+python3 -c 'import json, sys; [print("noticed", json.dumps([b["name"], b["took"], sorted(b["noticed"])])) for f in sys.argv[1:] for b in json.load(open(f))]' $(ls "$HZ"/checks/*/"$MOD"/mistakes-*/breaks.json 2>/dev/null) || true
 df -h /
 cat "$HZ"/checks/*/setup.log || true
 mkdir -p "$RUNNER_TEMP/part"

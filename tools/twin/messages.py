@@ -4,7 +4,7 @@ import json
 import re
 import struct
 
-from bot import BotError, Reader, string, varint
+from bot import BotError, Number, Reader, string, varint
 
 
 def text(words):
@@ -51,7 +51,7 @@ def item(value, items):
 PLAIN = {'byte': 'B', 'bool': '?', 'int': 'i', 'long': 'q', 'float': 'f', 'double': 'd'}  # always as many bytes, whatever the number is
 WRITE = {'string': string, 'number': varint, 'tag': whole, 'tags': lambda all_: varint(len(all_)) + b''.join(map(whole, all_)),
          **{kind: functools.partial(struct.pack, '>' + form) for kind, form in PLAIN.items()}}
-READ = {'string': Reader.string, 'number': Reader.varint, 'tag': Reader.nbt, 'tags': lambda reader: [reader.nbt() for _ in range(reader.varint())],
+READ = {'string': Reader.string, 'entity': lambda reader: Number(reader.varint()), 'number': Reader.varint, 'tag': Reader.nbt, 'tags': lambda reader: [reader.nbt() for _ in range(reader.varint())],
         **{kind: functools.partial(Reader.unpack, form=form) for kind, form in PLAIN.items()}}
 
 
@@ -71,8 +71,8 @@ def parts_of(layout):
                 raise ValueError(f'a list without an end, or with nothing in it: {layout!r}')
             words.pop(0)
             return word, inside
-        if word not in WRITE and word != 'item':
-            raise ValueError(f'a message is made of {", ".join(WRITE)}, item, [a list] and ?what can be missing, not {word!r}')
+        if word not in WRITE and word not in ('item', 'entity'):
+            raise ValueError(f'a message is made of {", ".join(WRITE)}, item, entity, [a list] and ?what can be missing, not {word!r}')
         return word
 
     out = []
@@ -82,6 +82,8 @@ def parts_of(layout):
 
 
 def put(part, value, items):
+    if part == 'entity':
+        raise ValueError('an entity can only be read, not sent to a server')
     if part == 'item':
         return item(value, items)
     if isinstance(part, str):
@@ -105,6 +107,19 @@ def get(part, reader):
         return get(inside[0], reader) if reader.unpack('?') else None
     rows = [[get(one, reader) for one in inside] for _ in range(reader.varint())]
     return [one for one, in rows] if len(inside) == 1 else rows
+
+
+SOME = {'string': 'odd', 'tag': {}, 'tags': [{}], 'bool': True, 'item': {'id': 'minecraft:stone', 'count': 1}}
+
+
+def some(layout, **other):
+    """Something that fits in a message, as `words`. None when nothing is in it. `other` says what one kind of part is instead."""
+    def one(part):
+        if isinstance(part, str):
+            return other.get(part, SOME.get(part, 1))
+        kind, inside = part
+        return one(inside[0]) if kind == '?' else [one(inside[0]) if len(inside) == 1 else [one(each) for each in inside]]
+    return json.dumps([one(part) for part in parts_of(layout)]) if parts_of(layout) else None
 
 
 def write(layout, words, items=None):
@@ -142,12 +157,22 @@ def side(messages, name, ours):
     row = messages[name]
     if isinstance(row, str):
         return name, row, []
+    if ours and 'ours_raw' in row:
+        return row.get('ours_channel', name), None, []
     return (row.get('ours_channel', name), row['ours'], row.get('ours_first', [])) if ours else (name, row['java'], [])
 
 
 def send(messages, name, words, ours, items):
     """(channel, bytes) of `!Anna message NAME [...]`."""
+    if words.startswith('cut '):  # a whole one without its last byte
+        channel, data = send(messages, name, words[4:], ours, items)
+        return channel, data[:-1]
     channel, layout, first = side(messages, name, ours)
+    if layout is None and not words.startswith('raw '):  # ours says the same in another way: the script has the bytes for each
+        said = {json.dumps(json.loads(one)): of for one, of in messages[name]['ours_raw'].items()}
+        if json.dumps(json.loads(words)) not in said:
+            raise ValueError(f'{name}: `ours_raw` has no {words}')
+        return channel, bytes.fromhex(said[json.dumps(json.loads(words))])
     if not words.startswith('raw '):
         words = json.dumps([*first, *json.loads(words)])
     return channel, write(layout, words, None if ours else items)
@@ -158,6 +183,8 @@ def readers(messages, ours):
     by_channel = {}
     for name in messages:
         channel, layout, first = side(messages, name, ours)
+        if layout is None:  # only sent
+            continue
         by_channel.setdefault(channel, []).append((name, layout, first))
 
     def heard(channel, rows, data):
@@ -172,10 +199,13 @@ def readers(messages, ours):
 def check(messages):
     channels = {}
     for name, row in messages.items():
-        if not isinstance(row, str) and (set(row) - {'java', 'ours', 'ours_channel', 'ours_first'} or not {'java', 'ours'} <= set(row)):
-            raise ValueError(f'{name}: say what is in it in `java` and in `ours`, and when needed `ours_channel` and `ours_first`')
+        if not isinstance(row, str) and set(row) - {'ours_channel'} != {'java', 'ours_raw'} and (
+                set(row) - {'java', 'ours', 'ours_channel', 'ours_first'} or not {'java', 'ours'} <= set(row)):
+            raise ValueError(f'{name}: say what is in it in `java` and in `ours`, and when needed `ours_channel` and `ours_first`. Or `ours_raw` in place of `ours`')
         for ours in (False, True):
             channel, layout, first = side(messages, name, ours)
+            if layout is None:
+                continue
             try:
                 parts = parts_of(layout)
             except ValueError as error:

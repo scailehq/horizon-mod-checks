@@ -1,0 +1,21 @@
+[package]
+name = "mod-jei"
+version = "0.1.5"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+# The pinned SDK's API crate, fetched into .horizon/sdk/ by any `cargo horizon-mod` command (the
+# launcher builds against its own copy of the same build).
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+
+[dev-dependencies]
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api", features = ["testing"] }
+
+[lints.clippy]
+# Those with a text in them are few at a time, and other mods make them: a box would only be in their way.
+large_enum_variant = "allow"
+# `from_json`, `to_start` and such are JEI's own words.
+wrong_self_convention = "allow"
+# Functions that are given to JEI, written out where they are used.
+type_complexity = "allow"

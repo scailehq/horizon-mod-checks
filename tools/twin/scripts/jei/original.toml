@@ -1,0 +1,13 @@
+# Just Enough Items for NeoForge 26.1.2, the version All the Mods 11 uses.
+neoforge = "26.1.2.130"
+url = "https://cdn.modrinth.com/data/u6dRKJwZ/versions/dptdI3yM/jei-26.1.2-neoforge-29.54.0.123.jar"
+sha512 = "9ce3a996bbf87d167a3d718dd45eef6ba17bbb632a4cfad158c73877c87e93e78bd3bc94e632d259dfe158714c3ec181482f9b91f98a6e79f2c048fade1cdea8"
+repository = "https://github.com/mezz/JustEnoughItems"
+commit = "b2e590a3879963eb2cf0945a95c3d45f31a5d3a2"
+source_roots = ["Common/src/main/java", "Gui/src/main/java", "Library/src/main/java", "NeoForge/src/main/java"]
+
+# JEI doesn't start without it.
+[[beside]]
+mod = "mezz_config"
+url = "https://cdn.modrinth.com/data/7tEfOcA7/versions/lAPeodig/mezz_config-26.1.2-neoforge-0.7.6-standalone.jar"
+sha512 = "d2c409dccdcb98ced8fe5aec0bf9230653f7c4ae957d88bcedab4f39623506b669800a346dfa0f162dafdc2fc00ea8435bc0134f1313956e7d4d744711e9a11d"

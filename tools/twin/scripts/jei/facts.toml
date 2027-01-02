@@ -1,0 +1,8 @@
+# What facts.py finds different, each with its reason.
+
+[[different]]
+fact = "tag.*"
+ids = "en_us"
+java = "(nothing)"
+shown_by = "the names of tags"
+why = "Not a difference in the game: in Java NeoForge brings the names of these tags, and Horizon has none, so ours has them itself, with the same words"

@@ -1,6 +1,0 @@
-# Programs of its own, see docs/checks.md.
-
-[[test]]
-name = "colors on a map, and how high somebody jumps"
-program = "tools/blocks/seen.py"
-options = ["--map", "allthecompressed:{acacia,birch,cherry,jungle,mangrove,oak,spruce,dark_oak}_log_{1..9}x[axis={x,y,z}]", "--jump", "allthecompressed:{honey_block,soul_sand}_{1..9}x"]

@@ -19,5 +19,8 @@ logs/
 # Python
 __pycache__/
 
+# What every mod is asked, written by tools/twin/ordinary.py before each test
+tools/twin/scripts/*/ordinary.toml
+
 # The versions handed over, which the checks play
 !/builds/**/*.hmod

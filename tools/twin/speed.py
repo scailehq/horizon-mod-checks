@@ -14,6 +14,7 @@ SCRIPT.toml has one `[[scene]]` or more:
     count = "item"           a kind of entity that must still be there at the end, once for each copy
     at_most = 5000           with `count`: instead of all of them, no more than this may be left with the mod in, which
                              shows that the mod really did something
+    row = "B12", up_to = 8   it may cost more than in Java: a row of PORT.md that a decision allows, and the most ms a tick it may cost
     dimensions, files        as in a world of the twin run
 
 Instead of scenes it can say `nothing = "why"`, for a mod that does nothing by itself.
@@ -54,6 +55,7 @@ AGAIN = 8  # and how many more readings of each game count when it looks slower 
 CAUGHT = 10  # seconds of the start that a play for just the first seconds writes down
 AT_FIRST = 1.5, 100  # and the same for the slowest tick of the first seconds
 TICK = 50  # milliseconds there are for one
+SAME = 1.05  # two plays of the same game differ by about this much
 
 
 class NotMeasured(RuntimeError):
@@ -256,6 +258,11 @@ def clearly(java, port, limits):
     return port > java * limits[0] and port - java > limits[1]
 
 
+def falls_behind(row):
+    """Ours needs more than the time there is for a tick, and Java doesn't. A hair over it beside a Java that is a hair under it is the same."""
+    return row['port']['mean'] > TICK >= row['java']['mean'] and row['port']['mean'] > SAME * row['java']['mean']
+
+
 def judge(row):
     """`cost` is what the mod adds, and `any` what Horizon adds for any native mod. Less than nothing is noise."""
     def more_than(one, other, what='mean'):
@@ -265,8 +272,7 @@ def judge(row):
     cost = {'java': more_than('java', 'java_plain'), 'port': more_than('port', without), 'any': more_than(without, 'port_plain'),
             'java_first': more_than('java', 'java_plain', 'first'), 'port_first': more_than('port', without, 'first')}
     slower = clearly(cost['java'], cost['port'], CLEARLY) or clearly(cost['java_first'], cost['port_first'], AT_FIRST)
-    too_long = row['port']['mean'] > TICK >= row['java']['mean']
-    return cost, 'slower' if slower or too_long else 'fine'
+    return cost, 'slower' if slower or falls_behind(row) else 'fine'
 
 
 def size(scene, copies):
@@ -322,7 +328,7 @@ def played(play, sides, read_on, read_all=None):
         first[side] |= said
 
     def slow_while_it_runs():
-        return clearly(judge(first)[0]['java'], judge(first)[0]['port'], CLEARLY) or first['port']['mean'] > TICK >= first['java']['mean']
+        return clearly(judge(first)[0]['java'], judge(first)[0]['port'], CLEARLY) or falls_behind(first)
     ours, original = ('port', 'port_idle' if 'port_idle' in sides else 'port_plain'), ('java_plain', 'java')
     for some in (ours, original):
         if slow_while_it_runs():

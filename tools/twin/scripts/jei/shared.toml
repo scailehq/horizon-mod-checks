@@ -1,0 +1,376 @@
+# Everything in this mod that all regions share, and why that is safe. tools/twin/shared.py finds what is missing here.
+
+[[shared]]
+file = "src/api/layout.rs"
+name = "index"
+why = "Which part of a recipe the player points at. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/api/plugin.rs"
+name = "PLUGINS"
+why = "Mods put themselves in while the game loads, before any region exists. After that it is only read, and only by the player's own game"
+
+[[shared]]
+file = "src/api/plugin.rs"
+name = "no_gui"
+why = "Whether another mod switched JEI's own window off. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/api/plugin.rs"
+name = "no_effect_areas"
+why = "Whether another mod switched the room for effects off. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/color.rs"
+name = "KNOWN"
+why = "The colors of the items' pictures, for searching by color. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/config/mod.rs"
+name = "NOW"
+why = "The player's settings. Read whole and changed whole, and only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/config/mod.rs"
+name = "DEBUG_NOW"
+why = "The settings for finding mistakes, read whole and changed whole. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/config/mod.rs"
+name = "COLORS_NOW"
+why = "The names of colors, read whole and changed whole. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/config/mod.rs"
+name = "UNSAVED"
+why = "One yes or no: a setting still has to be written to its file. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/config/sorting.rs"
+name = "state"
+why = "The order of mods or kinds from its file. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/gui/colors.rs"
+name = "NOW"
+why = "The colors of windows and texts from the resource packs. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/gui/grid_tooltip.rs"
+name = "state"
+why = "How far the grid in a tooltip is scrolled. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/ingredients/mod.rs"
+name = "kinds"
+why = "Every item and fluid in the list. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/ingredients/mod.rs"
+name = "listeners"
+why = "Which mods want to hear of new ingredients. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/ingredients/mod.rs"
+name = "fuels"
+why = "What burns, looked up once. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/ingredients/mod.rs"
+name = "crashing_pictures"
+why = "Whose picture went wrong once, so it isn't tried again. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/ingredients/mod.rs"
+name = "crashing_tooltips"
+why = "Whose tooltip went wrong once, so it isn't tried again. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/ingredients/mod.rs"
+name = "crashing_decorators"
+why = "Which mod's drawing went wrong once, so it isn't tried again. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/ingredients/visibility.rs"
+name = "removed"
+why = "What was taken out of the list. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/ingredients/visibility.rs"
+name = "hidden"
+why = "What a mod hides. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/ingredients/visibility.rs"
+name = "by_player"
+why = "What the player hid. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/input.rs"
+name = "HELD"
+why = "Which keys are held down. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/jei.rs"
+name = "RUNNING"
+why = "JEI as it runs now, or none. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/jei.rs"
+name = "edit_mode"
+why = "One yes or no: the player is hiding things. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/jei.rs"
+name = "pause"
+why = "Which key pauses the pictures that change. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/jei.rs"
+name = "recipes"
+why = "All pages and recipes, filled once at the start. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/jei.rs"
+name = "transfers"
+why = "How recipes go into each window, filled once at the start. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/jei.rs"
+name = "screens"
+why = "What mods said about their windows, filled once at the start. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/jei.rs"
+name = "actions"
+why = "What another mod asked for, until the next picture. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/jei.rs"
+name = "extensions"
+why = "What mods add to Minecraft's own pages, filled once at the start. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/link.rs"
+name = "TYPING"
+why = "One yes or no: the player types in the search box. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/link.rs"
+name = "BOOK_TABS"
+why = "How many tabs the recipe book shows. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/link.rs"
+name = "TOASTS"
+why = "How much room the pop-ups take. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/link.rs"
+name = "TOASTS_NOW"
+why = "How much room the pop-ups take in the picture being drawn. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/link.rs"
+name = "SAID"
+why = "The line of the chat that the mouse is on. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/link.rs"
+name = "OPERATOR"
+why = "One yes or no: the list shows an operator's things. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/link.rs"
+name = "PICK_UP"
+why = "What the player just clicked, for the game to pick up. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/link.rs"
+name = "IMAGES"
+why = "The pictures in the tooltip being drawn. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/list/element.rs"
+name = "dragged"
+why = "One yes or no: this bookmark is being dragged. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/list/keep.rs"
+name = "HideList"
+why = "What the player hid, as it stands in its file. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/list/preview.rs"
+name = "Preview"
+why = "The small recipe in a bookmark's tooltip. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/log.rs"
+name = "CONTAIN"
+why = "Written once while the game starts, before any region exists, and only read after that"
+
+[[shared]]
+file = "src/mod_names.rs"
+name = "format"
+why = "How a mod's name looks in a tooltip. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/mod_names.rs"
+name = "other"
+why = "How another mod writes the mod's name, looked up once. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/mod_names.rs"
+name = "aliases"
+why = "Other names of mods for the search. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/net.rs"
+name = "ASKED"
+why = "What players asked for in this tick. Each region takes out only what its own players asked, all in one go under the lock, so nothing is done twice"
+
+[[shared]]
+file = "src/net.rs"
+name = "LEFT"
+why = "Recipes for a window that Horizon lets a mod change. A region puts one in whole, and takes out only those of the players it holds, in one go under the lock. The server's own tick only forgets who left the server"
+
+[[shared]]
+file = "src/net.rs"
+name = "ANSWERS"
+why = "What still has to be told to a player: who, which number, yes or no. A region puts a line in whole, and only the server's own tick takes them out, all at once"
+
+[[shared]]
+file = "src/net.rs"
+name = "GIVEN"
+why = "What a player got and still has to be said. A region adds its line and fills in names under one lock, and only the server's own tick takes out what is ready"
+
+[[shared]]
+file = "src/net.rs"
+name = "RESULT"
+why = "Written once while the mod loads, before any region exists, and only read after that"
+
+[[shared]]
+file = "src/net.rs"
+name = "MAY_CHEAT"
+why = "Written once while the mod loads, before any region exists, and only read after that"
+
+[[shared]]
+file = "src/net.rs"
+name = "HIDDEN"
+why = "Written once while the mod loads, before any region exists, and only read after that"
+
+[[shared]]
+file = "src/net.rs"
+name = "HIDDEN_NOW"
+why = "Which tabs the server hides. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/net.rs"
+name = "HIDDEN_CHANGED"
+why = "One yes or no: the server hides other tabs than before. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/net.rs"
+name = "TOLD"
+why = "What the server said about cheating. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/net.rs"
+name = "NOT_TOLD"
+why = "Who still has to hear which tabs are hidden. Joining adds a player whole, and the server's own tick takes all out at once and puts back who isn't there yet. Hearing it twice changes nothing"
+
+[[shared]]
+file = "src/overlay.rs"
+name = "wanted"
+why = "One yes or no: another mod changed something in the lists. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/overlay.rs"
+name = "state"
+why = "What the lists show, for other mods to read. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/overlay.rs"
+name = "hidden"
+why = "What the player hid, for other mods to read. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/recipes.rs"
+name = "decorators"
+why = "What mods draw on a page. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/recipes.rs"
+name = "found"
+why = "Which recipes were found for something, so a second look is quick. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/recipes.rs"
+name = "plugins"
+why = "Which mods find recipes by themselves. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/recipes.rs"
+name = "hidden_pages"
+why = "Which pages a mod hides. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/recipes.rs"
+name = "order"
+why = "The pages in the order of the settings. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/recipes.rs"
+name = "all_visible"
+why = "The pages that are shown when nothing was looked up. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/server.rs"
+name = "NOW"
+why = "Who may cheat. It is replaced whole and copied whole under its lock, so nobody sees half of a change"
+
+[[shared]]
+file = "src/server.rs"
+name = "WATCHED"
+why = "When the settings file was last looked at. Only the start of the server and its own tick use it, never a region"
+
+[[shared]]
+file = "src/transfer/mod.rs"
+name = "LAST"
+why = "The number of the last request, one higher each time. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/transfer/mod.rs"
+name = "waiting"
+why = "Requests that the server didn't answer yet. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/ui.rs"
+name = "changes"
+why = "New ingredients that the list still has to show. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/vanilla/brewing.rs"
+name = "Brews"
+why = "Which potion is made of which, looked up once. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/vanilla/fireworks.rs"
+name = "accepted"
+why = "Which items fit a firework recipe, looked up once. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/vanilla/fireworks.rs"
+name = "samples"
+why = "Example fireworks, made once. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/window/pinned.rs"
+name = "slots"
+why = "The slots of a tooltip that stays open. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"
+
+[[shared]]
+file = "src/window/shown.rs"
+name = "LAST"
+why = "A number for each recipe on the screen, one higher each time. Only the player's own game makes and uses it, on the one thread that draws. A server never starts this part of JEI"

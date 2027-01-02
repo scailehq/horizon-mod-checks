@@ -1,0 +1,11 @@
+# How much the mod costs, see tools/twin/speed.py. On a server JEI adds nothing of its own to the world. Every tick ours looks whether a
+# player asked for something, and once in 10 ticks whether the settings file changed. So this shows what the mod costs all the time.
+# What it costs on the player's own computer, the search above all, isn't measured by any check: see "What could be faster" in its MOD.md.
+
+[[scene]]
+name = "dirt lying about"
+copies = [1000]
+hour = 200
+apart = 2
+do = ['summon item ~ ~ ~ {Item:{id:"minecraft:dirt",count:1},Motion:[0.0d,0.0d,0.0d],PickupDelay:32767s,Age:-32768s}']
+count = "item"

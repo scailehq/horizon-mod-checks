@@ -1,0 +1,140 @@
+id = "jei"
+name = "Just Enough Items-H"
+version = "0.1.5"
+description = "JEI is an item and recipe viewing mod for Minecraft, built from the ground up for stability and performance."
+homepage = "https://www.curseforge.com/minecraft/mc-mods/jei"
+authors = ["mezz (original mod)", "scaileflorida"]
+license = "MIT"
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+namespaces = ["neoforge"]
+ported_from = { id = "jei", version = "29.54.0.123-neoforge", license = "MIT", url = "https://modrinth.com/mod/jei" }
+
+[native]
+game = "26.4.1"
+horizon = "fbf1ec3bd1fa6b7749fb4e9c66f58f94a2e6c5b6"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"
+
+# Moving a recipe into a window with a crafting grid, and putting an item on a player's mouse: Horizon has no way for a
+# mod to do either.
+[[native.module]]
+id = "fill"
+file = "crates/horizon-client/src/game/network/lan_crafting.rs"
+name = "fnr_jei_fill"
+source = "src/game/fill.rs"
+
+[[native.module]]
+id = "stations"
+file = "crates/horizon-client/src/game/network/lan_stations.rs"
+name = "fnr_jei_stations"
+source = "src/game/stations.rs"
+
+[[native.mixin]]
+id = "asked"
+target = "horizon_client::game::lan_actions::tick::Game::tick_guests"
+kind = "HEAD"
+helper = "src/mixins/asked.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+# What Horizon tells no mod: whether the player types in a box of the screen, the tabs on the recipe book, the words below
+# the mouse in the chat, and where the pop-ups are.
+[[native.module]]
+id = "look"
+file = "crates/horizon-client/src/game/native_hooks/shared.rs"
+name = "fnr_jei_look"
+source = "src/game/look.rs"
+
+[[native.module]]
+id = "book"
+file = "crates/horizon-client/src/game/items/recipe_book.rs"
+name = "fnr_jei_book"
+source = "src/game/book.rs"
+
+# The contents of a bundle, and what an item's mod draws in its tooltip.
+[[native.module]]
+id = "images"
+file = "crates/horizon-client/src/game/blocks/stations.rs"
+name = "fnr_jei_images"
+source = "src/game/images.rs"
+
+[[native.mixin]]
+id = "item_name"
+target = "horizon_client::game::stations::Game::styled_stack_name"
+kind = "HEAD"
+helper = "src/mixins/item_name.rs"
+bindings = [
+  { name = "game", ty = "&Game<'_>", value = "self" },
+  { name = "item", ty = "&ItemStack", value = "stack" },
+]
+
+[[native.mixin]]
+id = "frame"
+target = "horizon_client::game::native_hooks::screen_render_stages::Game::native_screen_render_pre"
+kind = "HEAD"
+helper = "src/mixins/frame.rs"
+bindings = [{ name = "game", ty = "&Game<'_>", value = "self" }]
+
+[[native.mixin]]
+id = "before_key"
+target = "horizon_client::game::native_hooks::base::Game::native_screen_key_pressed_pre"
+kind = "HEAD"
+helper = "src/mixins/before_key.rs"
+bindings = [{ name = "game", ty = "&Game<'_>", value = "self" }]
+
+[[native.mixin]]
+id = "toasts"
+target = "horizon_client::game::hud_room::Game::draw_every_toast"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/toasts.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+  { name = "hidden", ty = "bool", value = "hidden" },
+]
+
+[[native.mixin]]
+id = "narrator_toast"
+target = "horizon_client::game::narrator::Game::draw_narrator_toast"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/narrator_toast.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+]
+
+[[native.mixin]]
+id = "mod_toasts"
+target = "horizon_client::game::native_hooks::client_toasts::Game::draw_mod_toasts"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/mod_toasts.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+]
+
+# A mistake in another mod's page mustn't look like a crash of the game.
+[[native.mixin]]
+id = "careful"
+target = "horizon_client::game::native_hooks::client_tick_pre::Game::native_client_tick_pre"
+kind = "HEAD"
+helper = "src/mixins/careful.rs"
+bindings = []
+
+# What other mods add to the creative tabs has to be there when JEI makes its list, also for who never opens the creative inventory.
+[[native.mixin]]
+id = "tabs_at_login"
+target = "horizon_client::game::native_hooks::client_player_logging_in::Game::native_client_player_logging_in"
+kind = "HEAD"
+helper = "src/mixins/tabs.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+[[native.mixin]]
+id = "tabs_at_recipes"
+target = "horizon_client::game::native_hooks::base::Game::native_recipes_received"
+kind = "HEAD"
+helper = "src/mixins/tabs.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
